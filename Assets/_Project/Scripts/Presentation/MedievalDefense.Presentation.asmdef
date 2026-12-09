@@ -3,6 +3,7 @@
   "references": [
     "MedievalDefense.Application",
     "Unity.InputSystem",
-    "Unity.UGUI"
+    "Unity.UGUI",
+    "MedievalDefense.Domain"
   ]
 }

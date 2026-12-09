@@ -1,0 +1,133 @@
+using System;
+using UnityEngine;
+
+namespace MedievalDefense.Domain
+{
+    public enum EnemyLifecycle { Inactive, Alive, Dead, ReachedDestination }
+    public enum EnemyOutcome { None, Died, ReachedDestination }
+
+    public readonly struct EnemyStats
+    {
+        public readonly string Id;
+        public readonly float MaximumHealth;
+        public readonly float BaseSpeed;
+        public readonly int CastleDamage;
+        public readonly int KillReward;
+
+        public EnemyStats(string id, float maximumHealth, float baseSpeed, int castleDamage, int killReward)
+        {
+            if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Enemy identifier is required.", nameof(id));
+            if (!Finite(maximumHealth) || maximumHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maximumHealth));
+            if (!Finite(baseSpeed) || baseSpeed <= 0) throw new ArgumentOutOfRangeException(nameof(baseSpeed));
+            if (castleDamage < 0) throw new ArgumentOutOfRangeException(nameof(castleDamage));
+            if (killReward < 0) throw new ArgumentOutOfRangeException(nameof(killReward));
+            Id = id;
+            MaximumHealth = maximumHealth;
+            BaseSpeed = baseSpeed;
+            CastleDamage = castleDamage;
+            KillReward = killReward;
+        }
+
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+    }
+
+    public sealed class EnemyRuntime
+    {
+        private static int nextRuntimeId;
+        private int generation;
+        private EnemyStats stats;
+        private Route route;
+        private float health;
+        private float distance;
+        private float speedMultiplier;
+        private EnemyLifecycle state;
+
+        public int RuntimeId { get; } = ++nextRuntimeId;
+        public int Generation => generation;
+        public EnemyLifecycle State => state;
+        public string EnemyId => stats.Id;
+        public Route Route => route;
+        public float Health => health;
+        public float MaximumHealth => stats.MaximumHealth;
+        public float BaseSpeed => stats.BaseSpeed;
+        public float EffectiveSpeed => stats.BaseSpeed * speedMultiplier;
+        public int CastleDamage => stats.CastleDamage;
+        public int KillReward => stats.KillReward;
+        public float DistanceTravelled => distance;
+        public float RemainingDistance => route == null ? 0 : route.Remaining(distance);
+        public Vector2 Position => route == null ? Vector2.zero : route.EvaluatePosition(distance);
+        public Vector2 Direction => route == null ? Vector2.zero : route.EvaluateDirection(distance);
+
+        public EnemyRuntime() { state = EnemyLifecycle.Inactive; }
+
+        public EnemyLease Activate(EnemyStats definition, Route assignedRoute)
+        {
+            if (state != EnemyLifecycle.Inactive) throw new InvalidOperationException("Enemy is already leased.");
+            if (assignedRoute == null) throw new ArgumentNullException(nameof(assignedRoute));
+            stats = definition;
+            route = assignedRoute;
+            health = definition.MaximumHealth;
+            distance = 0;
+            speedMultiplier = 1;
+            state = EnemyLifecycle.Alive;
+            generation++;
+            return new EnemyLease(this, generation);
+        }
+
+        public bool IsLeaseCurrent(int token) => state != EnemyLifecycle.Inactive && generation == token;
+
+        public EnemyOutcome Tick(int token, float deltaTime)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return EnemyOutcome.None;
+            if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0) throw new ArgumentOutOfRangeException(nameof(deltaTime));
+            if (deltaTime == 0) return EnemyOutcome.None;
+            float step = EffectiveSpeed * deltaTime;
+            if (float.IsInfinity(step)) step = float.MaxValue;
+            distance = Mathf.Min(route.TotalLength, distance + step);
+            if (distance < route.TotalLength) return EnemyOutcome.None;
+            state = EnemyLifecycle.ReachedDestination;
+            return EnemyOutcome.ReachedDestination;
+        }
+
+        public EnemyOutcome TakeDamage(int token, float amount)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return EnemyOutcome.None;
+            if (float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0) return EnemyOutcome.None;
+            health = Mathf.Max(0, health - amount);
+            if (health > 0) return EnemyOutcome.None;
+            state = EnemyLifecycle.Dead;
+            return EnemyOutcome.Died;
+        }
+
+        public bool SetSpeedMultiplier(int token, float multiplier)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return false;
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0) return false;
+            speedMultiplier = multiplier;
+            return true;
+        }
+
+        public bool Release(int token)
+        {
+            if (!IsLeaseCurrent(token)) return false;
+            route = null;
+            stats = default;
+            health = 0;
+            distance = 0;
+            speedMultiplier = 0;
+            state = EnemyLifecycle.Inactive;
+            return true;
+        }
+    }
+
+    public readonly struct EnemyLease
+    {
+        public readonly EnemyRuntime Enemy;
+        public readonly int Generation;
+        public EnemyLease(EnemyRuntime enemy, int generation) { Enemy = enemy; Generation = generation; }
+        public bool IsCurrent => Enemy != null && Enemy.IsLeaseCurrent(Generation);
+        public EnemyOutcome Tick(float deltaTime) => Enemy == null ? EnemyOutcome.None : Enemy.Tick(Generation, deltaTime);
+        public EnemyOutcome TakeDamage(float amount) => Enemy == null ? EnemyOutcome.None : Enemy.TakeDamage(Generation, amount);
+        public bool SetSpeedMultiplier(float multiplier) => Enemy != null && Enemy.SetSpeedMultiplier(Generation, multiplier);
+    }
+}
