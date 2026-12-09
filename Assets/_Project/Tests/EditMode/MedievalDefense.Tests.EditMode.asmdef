@@ -1,0 +1,20 @@
+{
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "name": "MedievalDefense.Tests.EditMode",
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "references": [
+    "MedievalDefense.Presentation",
+    "Unity.InputSystem",
+    "Unity.UGUI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Universal.2D.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

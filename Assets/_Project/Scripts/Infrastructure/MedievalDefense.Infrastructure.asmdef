@@ -1,0 +1,7 @@
+{
+  "name": "MedievalDefense.Infrastructure",
+  "references": [
+    "MedievalDefense.Domain",
+    "MedievalDefense.Application"
+  ]
+}

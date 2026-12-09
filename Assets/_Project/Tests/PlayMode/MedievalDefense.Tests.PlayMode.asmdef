@@ -1,0 +1,15 @@
+{
+  "name": "MedievalDefense.Tests.PlayMode",
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "references": [
+    "MedievalDefense.Presentation",
+    "Unity.InputSystem",
+    "Unity.UGUI"
+  ]
+}

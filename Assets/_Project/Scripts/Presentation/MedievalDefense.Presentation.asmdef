@@ -1,0 +1,8 @@
+{
+  "name": "MedievalDefense.Presentation",
+  "references": [
+    "MedievalDefense.Application",
+    "Unity.InputSystem",
+    "Unity.UGUI"
+  ]
+}
