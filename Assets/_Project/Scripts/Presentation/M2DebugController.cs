@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace MedievalDefense.Presentation
 {
-    public sealed class M2DebugController : MonoBehaviour
+    public sealed class M2DebugController : MonoBehaviour, IPlacementInputController
     {
         private static Material circleMaterial;
         [SerializeField] private EnemyDefinition goblin;
@@ -68,7 +68,21 @@ namespace MedievalDefense.Presentation
         public bool IsPointerActive(int pointerId) => activePointer == pointerId;
         public void EndPointer(int pointerId)
         {
-            if (activePointer == pointerId) activePointer = int.MinValue;
+            if (activePointer != pointerId) return;
+            activePointer = int.MinValue;
+            ClearGesturePreview();
+        }
+
+        public void ReleasePointer(int pointerId, Vector2 screenPosition, bool overBattlefield)
+        {
+            if (activePointer != pointerId) return;
+            activePointer = int.MinValue;
+            if (overBattlefield && pendingTower != null)
+            {
+                ProposeAtScreen(screenPosition);
+                ConfirmPlacement();
+            }
+            if (pendingTower != null) ClearGesturePreview();
         }
 
         private void Awake()
@@ -94,6 +108,16 @@ namespace MedievalDefense.Presentation
         }
 
         private void Update() => Simulate(Time.unscaledDeltaTime);
+
+        private void OnApplicationFocus(bool focus)
+        {
+            if (!focus) { activePointer = int.MinValue; ClearGesturePreview(); }
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused) { activePointer = int.MinValue; ClearGesturePreview(); }
+        }
 
         public void Simulate(float deltaTime)
         {
@@ -170,16 +194,23 @@ namespace MedievalDefense.Presentation
             return true;
         }
 
-        public void ConfirmPlacementButton() => ConfirmPlacement();
-
         public void CancelPlacement()
         {
+            activePointer = int.MinValue;
             pendingTower = null; previewHasPosition = false;
             if (preview != null)
             {
                 preview.SetActive(false);
                 Destroy(preview);
             }
+            preview = null; previewRenderer = null; previewFootprint = null; previewRange = null;
+            Refresh();
+        }
+
+        public void ClearGesturePreview()
+        {
+            previewHasPosition = false;
+            if (preview != null) { preview.SetActive(false); Destroy(preview); }
             preview = null; previewRenderer = null; previewFootprint = null; previewRange = null;
             Refresh();
         }
@@ -335,7 +366,7 @@ namespace MedievalDefense.Presentation
             if (selectedTower != null)
                 selectedText.text = $"{selectedTower.Stats.DisplayName}  DMG {selectedTower.Stats.Damage}  INT {selectedTower.Stats.AttackInterval:0.0}s  RANGE {selectedTower.Stats.Range:0.0}  DEALT {selectedTower.TotalDamageDealt:0}";
             else if (pendingTower != null)
-                selectedText.text = previewHasPosition ? $"{pendingTower.DisplayName}: {combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)}  •  CONFIRM or CANCEL" :
+                selectedText.text = previewHasPosition ? $"{pendingTower.DisplayName}: {combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)}  •  Release to place" :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield";
             else selectedText.text = "Tap a tower to inspect it, or select Archer / Cannon to place.";
         }

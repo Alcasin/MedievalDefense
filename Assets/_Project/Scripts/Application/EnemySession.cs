@@ -68,9 +68,12 @@ namespace MedievalDefense.Application
         }
 
         public EnemyLease Spawn(int routeIndex)
+            => Spawn(routeIndex, stats);
+
+        public EnemyLease Spawn(int routeIndex, EnemyStats enemyStats)
         {
             if ((uint)routeIndex >= routes.Length) throw new ArgumentOutOfRangeException(nameof(routeIndex));
-            var lease = Pool.Acquire(stats, routes[routeIndex]);
+            var lease = Pool.Acquire(enemyStats, routes[routeIndex]);
             active.Add(lease);
             SpawnedCount++;
             Spawned?.Invoke(lease);
@@ -88,7 +91,7 @@ namespace MedievalDefense.Application
         }
 
         // Commands from UI are applied before the next Tick; terminal damage therefore wins over arrival.
-        public void Tick(float deltaTime)
+        public void Tick(float deltaTime, Func<bool> shouldStop = null)
         {
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0) throw new ArgumentOutOfRangeException(nameof(deltaTime));
             if (pendingSpawns > 0)
@@ -104,6 +107,7 @@ namespace MedievalDefense.Application
             }
             for (int i = active.Count - 1; i >= 0; i--)
             {
+                if (shouldStop != null && shouldStop()) break;
                 var lease = active[i];
                 var outcome = lease.Tick(deltaTime);
                 if (outcome != EnemyOutcome.None) Resolve(i, outcome);

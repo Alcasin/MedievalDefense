@@ -1,0 +1,211 @@
+using System;
+using System.Collections.Generic;
+using MedievalDefense.Domain;
+using UnityEngine;
+
+namespace MedievalDefense.Application
+{
+    public enum LevelState { Initialization, Preparation, Combat, TacticalPause, WaveComplete, Victory, Defeat }
+    public enum PurchaseFailure { None, InvalidState, UnknownTower, Unaffordable, InvalidPlacement, CreationFailed }
+
+    public sealed class LevelSession
+    {
+        private readonly LevelPlan plan;
+        private readonly Dictionary<TowerRuntime, int> investments = new Dictionary<TowerRuntime, int>();
+        private WaveScheduler wave;
+        private GoldWallet wallet;
+        private int nextWaveIndex;
+        private int purchaseSerial;
+        private bool autoStartReady;
+        private float soldTowerDamage;
+
+        public EnemySession Enemies { get; }
+        public CombatSession Combat { get; }
+        public SimulationClock Clock { get; } = new SimulationClock();
+        public GoldWallet Wallet => wallet;
+        public WaveScheduler Wave => wave;
+        public LevelState State { get; private set; } = LevelState.Initialization;
+        public bool AutoStart { get; private set; }
+        public int CurrentWaveIndex => nextWaveIndex;
+        public int CurrentWaveNumber => Math.Min(nextWaveIndex + 1, plan.Waves.Length);
+        public int TotalWaves => plan.Waves.Length;
+        public int CompletedWaves { get; private set; }
+        public int TowersPurchased { get; private set; }
+        public int TowersSold { get; private set; }
+        public float ActualDamageDealt
+        {
+            get
+            {
+                float total = soldTowerDamage;
+                foreach (var tower in Combat.Towers) total += tower.TotalDamageDealt;
+                return total;
+            }
+        }
+        public WavePlan UpcomingWave => State == LevelState.Preparation && nextWaveIndex < plan.Waves.Length ? plan.Waves[nextWaveIndex] : null;
+        public event Action<LevelState> StateChanged;
+
+        public LevelSession(LevelPlan plan, Route routeA, Route routeB, PlacementValidator placement,
+            int enemyPoolCapacity = 24, int projectilePoolCapacity = 32)
+        {
+            this.plan = plan ?? throw new ArgumentNullException(nameof(plan));
+            if (routeA == null || routeB == null) throw new ArgumentNullException(nameof(routeA));
+            var defaultEnemy = plan.Waves[0].Groups[0].Enemy;
+            Enemies = new EnemySession(defaultEnemy, routeA, routeB, plan.StartingCastleHealth, enemyPoolCapacity);
+            Combat = new CombatSession(Enemies, placement, projectilePoolCapacity);
+            Enemies.Removed += OnEnemyRemoved;
+            Enemies.Castle.Depleted += OnCastleDepleted;
+            Retry();
+        }
+
+        public bool CanManageTowers => State == LevelState.Preparation || State == LevelState.Combat || State == LevelState.TacticalPause;
+        public bool CanStartWave => State == LevelState.Preparation && nextWaveIndex < plan.Waves.Length;
+
+        public bool StartWave()
+        {
+            if (!CanStartWave || wave.IsActive) return false;
+            wave = new WaveScheduler();
+            if (!wave.Start(plan.Waves[nextWaveIndex])) return false;
+            autoStartReady = false;
+            SetState(LevelState.Combat);
+            return true;
+        }
+
+        public bool SetAutoStart(bool enabled)
+        {
+            if (State == LevelState.Victory || State == LevelState.Defeat) return false;
+            AutoStart = enabled; return true;
+        }
+
+        public bool SetSpeed(int speed) => State != LevelState.Victory && State != LevelState.Defeat && Clock.SetSpeed(speed);
+
+        public bool Pause()
+        {
+            if (State != LevelState.Combat) return false;
+            SetState(LevelState.TacticalPause); return true;
+        }
+
+        public bool Resume()
+        {
+            if (State != LevelState.TacticalPause) return false;
+            SetState(LevelState.Combat); return true;
+        }
+
+        public int AdvanceFrame(float unscaledDeltaTime)
+        {
+            if (float.IsNaN(unscaledDeltaTime) || float.IsInfinity(unscaledDeltaTime) || unscaledDeltaTime < 0)
+                throw new ArgumentOutOfRangeException(nameof(unscaledDeltaTime));
+            if (State == LevelState.Preparation && AutoStart && autoStartReady && CompletedWaves > 0)
+                StartWave();
+            return State == LevelState.Combat ? Clock.AdvanceFrame(unscaledDeltaTime, FixedTick) : 0;
+        }
+
+        private bool FixedTick(float deltaTime)
+        {
+            wave.Tick(deltaTime, group => Enemies.Spawn(group.RouteIndex, group.Enemy));
+            if (State == LevelState.Defeat) return false;
+            Combat.Tick(deltaTime, () => State == LevelState.Defeat);
+            if (State == LevelState.Defeat) return false;
+            if (!wave.IsResolved) return true;
+            if (!wave.Complete()) return true;
+            CompletedWaves++;
+            SetState(LevelState.WaveComplete);
+            if (!wallet.TryCredit(plan.Waves[nextWaveIndex].CompletionReward, "wave:" + nextWaveIndex))
+                throw new InvalidOperationException("Wave reward could not be credited.");
+            nextWaveIndex++;
+            Clock.ClearAccumulator();
+            if (nextWaveIndex >= plan.Waves.Length)
+            {
+                SetState(LevelState.Victory);
+                return false;
+            }
+            autoStartReady = true;
+            SetState(LevelState.Preparation);
+            return false;
+        }
+
+        public bool TryPurchase(string towerId, Vector2 position, out TowerRuntime tower, out PurchaseFailure failure)
+        {
+            tower = null;
+            if (!CanManageTowers) { failure = PurchaseFailure.InvalidState; return false; }
+            if (!plan.TryGetTower(towerId, out var stats)) { failure = PurchaseFailure.UnknownTower; return false; }
+            if (Combat.CheckPlacement(stats, position) != PlacementFailure.None)
+            { failure = PurchaseFailure.InvalidPlacement; return false; }
+            if (!wallet.CanSpend(stats.PurchasePrice)) { failure = PurchaseFailure.Unaffordable; return false; }
+            try
+            {
+                if (!Combat.TryPlace(stats, position, out tower, out _))
+                { failure = PurchaseFailure.InvalidPlacement; return false; }
+            }
+            catch
+            {
+                tower = null; failure = PurchaseFailure.CreationFailed; return false;
+            }
+            string key = "buy:" + ++purchaseSerial;
+            if (!wallet.TrySpend(stats.PurchasePrice, key))
+            {
+                Combat.RemoveTower(tower);
+                tower = null; failure = PurchaseFailure.Unaffordable; return false;
+            }
+            investments.Add(tower, stats.PurchasePrice);
+            TowersPurchased++;
+            failure = PurchaseFailure.None;
+            return true;
+        }
+
+        public int GetSaleRefund(TowerRuntime tower)
+        {
+            return tower != null && tower.IsActive && investments.TryGetValue(tower, out var spent)
+                ? (int)((long)spent * 70 / 100) : 0;
+        }
+
+        public bool TrySell(TowerRuntime tower, out int refund)
+        {
+            refund = 0;
+            if (!CanManageTowers || tower == null || !tower.IsActive || !investments.TryGetValue(tower, out var spent)) return false;
+            int amount = (int)((long)spent * 70 / 100);
+            string key = "sell:" + tower.RuntimeId;
+            if (wallet.HasTransaction(key) || !wallet.CanCredit(amount) || !Combat.RemoveTower(tower)) return false;
+            if (!wallet.TryCredit(amount, key)) throw new InvalidOperationException("Sale refund could not be credited.");
+            soldTowerDamage += tower.TotalDamageDealt;
+            investments.Remove(tower);
+            TowersSold++; refund = amount;
+            return true;
+        }
+
+        public void Retry()
+        {
+            if (wave != null) wave.Stop();
+            Combat.Reset();
+            wave = new WaveScheduler();
+            wallet = new GoldWallet(plan.StartingGold);
+            Clock.Reset();
+            nextWaveIndex = 0; purchaseSerial = 0; autoStartReady = false; AutoStart = false;
+            CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; soldTowerDamage = 0;
+            investments.Clear();
+            SetState(LevelState.Preparation);
+        }
+
+        private void OnEnemyRemoved(EnemyLease lease, EnemyOutcome outcome)
+        {
+            wave?.OnEnemyRemoved(lease, outcome);
+            if (outcome != EnemyOutcome.Died || State != LevelState.Combat) return;
+            int reward = lease.Enemy.KillReward;
+            if (!wallet.TryCredit(reward, "kill:" + lease.Enemy.RuntimeId + ":" + lease.Generation))
+                throw new InvalidOperationException("Kill reward could not be credited.");
+        }
+
+        private void OnCastleDepleted()
+        {
+            if (State == LevelState.Victory || State == LevelState.Defeat || State == LevelState.Initialization) return;
+            wave?.Stop();
+            Clock.ClearAccumulator();
+            SetState(LevelState.Defeat);
+        }
+
+        private void SetState(LevelState state)
+        {
+            if (State == state) return;
+            State = state; StateChanged?.Invoke(state);
+        }
+    }
+}

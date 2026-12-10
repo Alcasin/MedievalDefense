@@ -42,18 +42,19 @@ namespace MedievalDefense.Tests.PlayMode
             archerShop.OnPointerClick(new PointerEventData(eventSystem) { pointerId = 1 });
             Assert.AreEqual(controller.Archer, controller.PendingTower);
             var screen = Camera.main.WorldToScreenPoint(ArcherSpot);
-            var data = new PointerEventData(eventSystem) { pointerId = 1, position = screen };
+            var data = new PointerEventData(eventSystem) { pointerId = 1, position = screen,
+                pointerCurrentRaycast = new RaycastResult { gameObject = surface.gameObject } };
             surface.OnPointerDown(data);
-            surface.OnPointerUp(data);
             Assert.IsTrue(controller.HasPreview);
             Assert.AreEqual(0, controller.Combat.ActiveTowerCount);
-            Assert.IsTrue(controller.ConfirmPlacement());
+            surface.OnPointerUp(data);
             Assert.AreEqual(1, controller.Combat.ActiveTowerCount);
             Assert.IsFalse(controller.HasPreview);
+            Assert.IsNull(controller.PendingTower);
         }
 
         [UnityTest]
-        public IEnumerator DragPreviewInvalidConfirmationCancellationAndRemovalWork()
+        public IEnumerator DragPreviewInvalidReleaseCancellationAndRemovalWork()
         {
             yield return Load();
             var controller = Controller();
@@ -64,13 +65,17 @@ namespace MedievalDefense.Tests.PlayMode
             var eventSystem = EventSystem.current;
             var data = new PointerEventData(eventSystem) { pointerId = 42, position = Camera.main.WorldToScreenPoint(new Vector2(-1.9f, -2.6f)) };
             cannonShop.OnBeginDrag(data);
+            data.pointerCurrentRaycast = new RaycastResult { gameObject = Object.FindFirstObjectByType<BattlefieldInputSurface>().gameObject };
+            cannonShop.OnDrag(data);
             Assert.IsTrue(controller.HasPreview);
-            Assert.IsFalse(controller.ConfirmPlacement());
+            cannonShop.OnEndDrag(data);
             Assert.AreEqual(0, controller.Combat.ActiveTowerCount);
+            Assert.IsFalse(controller.HasPreview);
+            Assert.AreEqual(controller.Cannon, controller.PendingTower);
             data.position = Camera.main.WorldToScreenPoint(CannonSpot);
+            cannonShop.OnBeginDrag(data);
             cannonShop.OnDrag(data);
             cannonShop.OnEndDrag(data);
-            Assert.IsTrue(controller.ConfirmPlacement());
             Assert.AreEqual(1, controller.Combat.ActiveTowerCount);
             var tower = controller.Combat.Towers[0];
             controller.SelectTowerAt(tower.Position);
@@ -194,7 +199,7 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator SerializedConfirmRemoveAndResetButtonsInvokeController()
+        public IEnumerator SerializedCancelRemoveAndResetButtonsInvokeController()
         {
             yield return Load();
             var controller = Controller();
@@ -207,7 +212,14 @@ namespace MedievalDefense.Tests.PlayMode
             }
             controller.ChooseArcher();
             controller.ProposeAtWorld(ArcherSpot);
-            FindButton("CONFIRM").onClick.Invoke();
+            FindButton("CANCEL").onClick.Invoke();
+            Assert.AreEqual(0, controller.Combat.ActiveTowerCount);
+            Assert.IsNull(controller.PendingTower);
+            controller.ChooseArcher();
+            var surface = Object.FindFirstObjectByType<BattlefieldInputSurface>();
+            var data = new PointerEventData(EventSystem.current) { pointerId = 89, position = Camera.main.WorldToScreenPoint(ArcherSpot) };
+            data.pointerCurrentRaycast = new RaycastResult { gameObject = surface.gameObject };
+            surface.OnPointerDown(data); surface.OnPointerUp(data);
             Assert.AreEqual(1, controller.Combat.ActiveTowerCount);
             controller.SelectTowerAt(ArcherSpot);
             FindButton("REMOVE TOWER").onClick.Invoke();

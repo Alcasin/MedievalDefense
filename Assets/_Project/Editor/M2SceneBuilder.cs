@@ -87,9 +87,8 @@ namespace MedievalDefense.Editor
             var controls = Panel(safe, "M2 Debug Controls", false, 280);
             Shop(controls.transform, font, "ARCHER", 0, archer, controller);
             Shop(controls.transform, font, "CANNON", 1, cannon, controller);
-            Button(controls.transform, font, "CONFIRM", 2, 0, controller.ConfirmPlacementButton);
-            Button(controls.transform, font, "CANCEL", 3, 0, controller.CancelPlacement);
-            Button(controls.transform, font, "REMOVE TOWER", 4, 0, controller.RemoveSelectedTowerButton);
+            Button(controls.transform, font, "CANCEL", 2, 0, controller.CancelPlacement);
+            Button(controls.transform, font, "REMOVE TOWER", 3, 0, controller.RemoveSelectedTowerButton);
             Button(controls.transform, font, "SPAWN A", 0, 1, controller.SpawnRouteA);
             Button(controls.transform, font, "SPAWN B", 1, 1, controller.SpawnRouteB);
             Button(controls.transform, font, "GROUP A+B", 2, 1, controller.SpawnGroup);
@@ -171,7 +170,7 @@ namespace MedievalDefense.Editor
             return obj;
         }
 
-        private static GameObject Panel(Transform parent, string name, bool top, float height)
+        internal static GameObject Panel(Transform parent, string name, bool top, float height)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
             obj.transform.SetParent(parent, false);
@@ -183,7 +182,7 @@ namespace MedievalDefense.Editor
             return obj;
         }
 
-        private static Text TextLabel(Transform parent, string name, Font font, int size, float y, float height)
+        internal static Text TextLabel(Transform parent, string name, Font font, int size, float y, float height)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Text));
             obj.transform.SetParent(parent, false);
@@ -198,7 +197,7 @@ namespace MedievalDefense.Editor
             return text;
         }
 
-        private static RectTransform ControlRect(Transform parent, string name, int column, int row)
+        internal static RectTransform ControlRect(Transform parent, string name, int column, int row)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
             obj.transform.SetParent(parent, false);
@@ -211,7 +210,7 @@ namespace MedievalDefense.Editor
             return rect;
         }
 
-        private static void Button(Transform parent, Font font, string label, int column, int row, UnityEngine.Events.UnityAction action)
+        internal static void Button(Transform parent, Font font, string label, int column, int row, UnityEngine.Events.UnityAction action)
         {
             var rect = ControlRect(parent, label, column, row);
             var button = rect.gameObject.AddComponent<Button>();
@@ -237,7 +236,7 @@ namespace MedievalDefense.Editor
             text.GetComponent<RectTransform>().offsetMax = Vector2.zero;
         }
 
-        private static void SetReference(Object target, string name, Object value)
+        internal static void SetReference(Object target, string name, Object value)
         {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(name).objectReferenceValue = value;

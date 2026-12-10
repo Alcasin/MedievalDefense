@@ -37,7 +37,15 @@ namespace MedievalDefense.Application
             if (reason != PlacementFailure.None) { tower = null; return false; }
             tower = new TowerRuntime(stats, position);
             towers.Add(tower);
-            TowerPlaced?.Invoke(tower);
+            try { TowerPlaced?.Invoke(tower); }
+            catch
+            {
+                towers.Remove(tower);
+                tower.Remove();
+                try { TowerRemoved?.Invoke(tower); } catch { /* Preserve the original creation failure. */ }
+                tower = null;
+                throw;
+            }
             return true;
         }
 
@@ -50,12 +58,13 @@ namespace MedievalDefense.Application
         }
 
         // Stable order: enemies move/arrive, towers acquire/fire, projectiles track/impact.
-        public void Tick(float deltaTime)
+        public void Tick(float deltaTime, Func<bool> shouldStop = null)
         {
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0)
                 throw new ArgumentOutOfRangeException(nameof(deltaTime));
             if (deltaTime == 0) return;
-            Enemies.Tick(deltaTime);
+            Enemies.Tick(deltaTime, shouldStop);
+            if (shouldStop != null && shouldStop()) return;
             for (int i = 0; i < towers.Count; i++)
             {
                 var tower = towers[i];
