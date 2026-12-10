@@ -11,6 +11,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/M1_RouteAndEnemy.unity
     guid: 36e4344f296c829469e38952e801e0ea
+  - enabled: 1
+    path: Assets/_Project/Scenes/M2_TowerPlacementAndCombat.unity
+    guid: 5e85400b72f3359419b6c2cd4a5594c7
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0
