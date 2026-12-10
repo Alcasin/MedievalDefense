@@ -1,6 +1,6 @@
 # MedievalDefense
 
-An offline portrait medieval fantasy tower defense project for Android / Google Play. The current milestone is **M4.1: combat VFX lifecycle**, following M4's advanced combat and seven base towers. Visuals are geometric placeholders.
+An offline portrait medieval fantasy tower defense project for Android / Google Play. The current milestone is **M5.1: boss HUD layout and terminal projectile cleanup**. Visuals are geometric placeholders.
 
 ## Project and architecture
 
@@ -80,8 +80,49 @@ Tesla arcs, Frost bursts, and Bomb explosion rings have short simulation-time li
 
 The automated M4 winning scenario buys ten Archers before wave 1 at `(0,-2.5)`, `(-0.9,-2.5)`, `(0.9,-2.5)`, `(0,-1.5)`, `(-1.2,1.5)`, `(1.9,2.4)`, `(-1.5,2.7)`, `(0.9,3.1)`, `(1.6,-0.3)`, and `(-1.35,0.5)`, then starts each wave manually. It achieves Victory with 86 kills, no escapes, and 30 castle health. The M4 no-tower scenario reaches Defeat. These are provisional balance fixtures; the seven-tower shop is intended for experimentation.
 
+## M5 enemy roster development level
+
+Open [M5_EnemyRoster.unity](Assets/_Project/Scenes/M5_EnemyRoster.unity) at 1080 × 1920 portrait. It reuses the seven-tower shop, two routes and shared castle, Release-to-Place, economy, wave preview, manual and Auto Start, 1x–3x speed, Tactical Pause, tower sale, Victory, Defeat, and Retry. [M5_ProvisionalLevel.asset](Assets/_Project/Data/M5_ProvisionalLevel.asset), [wave assets](Assets/_Project/Data/M5_Waves), [enemy definitions](Assets/_Project/Data/M5_Enemies), and six replaceable enemy prefabs are separate from M0–M4 data. `MedievalDefense.Editor.M5SceneBuilder.Build` regenerates M5 assets and the scene. The M5 scene adds a short bend to route A near the castle to let a normal defense sustain damage through the boss's final phase.
+
+| Enemy | Health | Speed | Armor | Kill gold | Castle damage | Radius | Behavior |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Goblin | 30 | 1.4 | 0 | 5 | 1 | 0.20 | Existing approved baseline |
+| Skeleton | 12 | 1.6 | 0 | 2 | 1 | 0.16 | Dense wave groups; no special movement |
+| Armored Orc | 100 | 1.0 | 12 | 12 | 2 | 0.27 | Shared physical armor formula |
+| Stone Golem | 300 | 0.65 | 4 | 25 | 4 | 0.38 | High-health tank; ordinary Slow applies |
+| Troll | 160 | 0.9 | 0 | 16 | 3 | 0.30 | 8 HP/s after 2 damage-free simulation seconds |
+| Dark Shaman | 80 | 1.2 | 0 | 18 | 2 | 0.23 | 1.8 radius; 5 HP/s heal and 20% Haste |
+| Ogre Warlord | 1500 | 0.55 | 10 | 100 | 20 | 0.50 | Boss phases; 50% Slow resistance |
+
+Healing accepts a living, current-generation lease, rejects invalid amounts, and clamps to configured maximum health. It grants no gold and never reverses damage already attributed to a tower. Effective damage restarts Troll's 2-second regeneration delay; Shaman healing does not. Regeneration and healing use fixed simulation ticks, so Tactical Pause and Preparation freeze them. A Shaman supports nearby living non-Shaman enemies but never itself or another Shaman. Multiple auras use the strongest healing rate and strongest Haste independently; they never add. Leaving range, death, arrival, Retry, and pool release clear support. Auras use the shared radius query and do not create repeated combat VFX.
+
+Movement uses `BaseSpeed × PhaseMultiplier × (1 + Haste) × (1 − StrongestSlow × (1 − SlowResistance))`. Ordinary enemies have zero resistance. The Ogre's Normal, Enraged (at or below 50% health), and Berserk (at or below 25%) multipliers are 1, 1.4, and 1.8. Phase progression is irreversible for one lease, even after healing, and resets when pooled. The boss HUD bar shows current health and phase while an active boss exists; the lowest runtime ID is shown if a test creates several bosses. Enemy view pools are separated by definition, while runtime leases safely reuse objects across definitions. Views, aura circles, Haste and regeneration tints, boss bar, phase colors, and timed combat effects clear or hide on their corresponding lifecycle transitions.
+
+Each 30 Hz tick processes scheduled spawning; aura membership from a pre-movement position snapshot; Slow duration and damage-free timer progression; Haste-modified movement and castle arrival; a fresh aura snapshot; survivor regeneration and one strongest-rate Shaman heal; tower targeting and attacks; projectile movement and impacts; immediate boss-phase, death, and reward callbacks; then wave completion or terminal transition. A Shaman arriving in a movement phase can contribute to that tick's pre-movement Haste, but cannot heal afterward. A Shaman killed by tower damage removes its Haste immediately; healing has already run for that tick. Castle depletion stops further combat work. Tactical Pause runs none of these phases. No new gameplay clock is used.
+
+M5 starts with **1,700 gold** and **30 castle health**. Each completed wave awards **300 gold**. This M5-only increase from the suggested 100 supports purchasing sustained damage for the 1,500-health boss without changing approved tower or enemy statistics. `A` and `B` below are route IDs; `+` denotes a group's initial delay in seconds.
+
+| Wave | Route A groups | Route B groups |
+| --- | --- | --- |
+| 1 | 6 Goblins, 0.8 s | 6 Goblins, 0.8 s, +0.3 |
+| 2 | 18 Skeletons, 0.22 s | 18 Skeletons, 0.22 s, +0.12 |
+| 3 | 2 Armored Orcs, 1.4 s; 6 Goblins, 0.45 s, +0.5 | 2 Armored Orcs, 1.4 s, +0.35 |
+| 4 | 1 Stone Golem | 1 Stone Golem, +0.5 |
+| 5 | 2 Trolls, 2.2 s; 6 Goblins, 0.55 s, +0.4 | 2 Trolls, 2.2 s, +0.7 |
+| 6 | 1 Dark Shaman, +0.2; 2 Armored Orcs, 1.2 s | 1 Dark Shaman, +0.5; 2 Trolls, 1.8 s |
+| 7 | 10 Skeletons, 0.28 s; 1 Stone Golem, +0.8 | 2 Armored Orcs, 1.4 s, +0.3; 2 Dark Shamans, 3 s, +0.5; 1 Troll, +1.5 |
+| 8 | 1 Ogre Warlord | 1 Dark Shaman, +0.4; 2 Armored Orcs, 1.2 s, +0.4; 8 Skeletons, 0.3 s, +0.8 |
+
+The deterministic normal-play test starts with six Archers at `(0,-2.5)`, `(-0.9,-2.5)`, `(0.9,-2.5)`, `(0,-1.5)`, `(-1.2,1.5)`, `(1.9,2.4)`, plus Bomb and two Infernos near the routes. It purchases Tesla after wave 1, Frost after wave 2, and Infernos before waves 4 and 6. Before wave 8 it sells the six Archers, Bomb, Tesla, and earlier Frost, then buys two Frost towers and six Infernos along route A. It uses only the normal shop and sale rules. The automated result was **Victory, 8/8 waves, 101 kills, 3 arrivals, 25 castle health, 3,982 gold earned (including refunds), 5,070 spent, 612 remaining, and the Ogre killed after Enraged and Berserk**. A separate no-tower run reaches Defeat through enemy arrivals.
+
+## M5.1 layout and terminal cleanup
+
+The boss health bar occupies the serialized **Boss Health Area** inside the Canvas Safe Area, 11 reference UI units below the 285-unit upper HUD. It stretches from 8% to 92% of Safe Area width and is 30 reference UI units tall. It remains hidden without a living boss. The M5 scene builder recreates this slot; the bar keeps its name, health, phase, and phase colors. At the 1080 × 1920 Canvas reference resolution, automated RectTransform bounds checks confirm that the bar does not intersect the header, its status/details/preview text, or the bottom controls. Rendered Game View and device appearance still need manual inspection.
+
+Victory and Defeat now cancel any remaining Archer, Cannon, Bomb, and Ballista projectiles through `CombatSession.CancelProjectiles`. Cancellation removes each active lease from the registry, emits the existing cancelled removal event to hide its view, and returns it to the projectile pool. It cannot inflict damage, trigger a Bomb blast, grant gold, or change the finalized result. Repeated cancellation and subsequent Retry are safe. A cancellation requested during projectile iteration is deferred until the iteration exits, preventing collection mutation during traversal. The HUD reads zero active shots when the terminal result appears. Inferno locks and M4.1 temporary effects already had terminal cleanup and retain it. Preparation, Tactical Pause, tower sale, and ordinary wave transitions still preserve valid in-flight projectiles.
+
 ## Verification and limits
 
-Use **Window → General → Test Runner** for EditMode and PlayMode tests. Batch mode supports `-runTests -testPlatform editmode` or `playmode` with `-testResults` paths. The full M4.1 runs passed **56/56 EditMode** and **30/30 PlayMode** tests, including M0–M3.1 regressions, new attack behaviors, armor, status and lease safety, M4 gameplay, VFX lifecycle regressions, and a 200-enemy/50-tower mixed-combat 3x fixture. The stress fixture is not an Android FPS benchmark.
+Use **Window → General → Test Runner** for EditMode and PlayMode tests. Batch mode supports `-runTests -testPlatform editmode` or `playmode` with `-testResults` paths. The full M5.1 runs passed **74/74 EditMode** and **39/39 PlayMode** tests, retaining the earlier 66/35 coverage. M5.1 tests cover all four projectile categories, Victory and Defeat cleanup, boss-arrival Victory with a pending shot, pool and reward safety, cancellation during iteration, pause and ordinary wave transitions, boss HUD bounds and visibility, and zero-shot terminal presentation. M5 coverage includes healing, support, phases, normal-play Victory and Defeat, and a 200-enemy/50-tower 3x fixture. These tests are not an Android FPS benchmark.
 
-M4 does not include upgrades, specializations, new production enemies, campaign progression, persistent currency, final art, audio, or Android performance validation. Visual layout at 1080 × 1920 and real touch behavior still require manual Game View and device QA.
+M5 does not include upgrades, specializations, Freeze, Armor Break, flying or hidden enemies, tower-targeting enemies, campaign progression, persistent currency, final art, audio, or Android performance validation. Visual layout at 1080 × 1920 and real touch behavior still require manual Game View and device QA.

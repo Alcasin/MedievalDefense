@@ -20,6 +20,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/M4_AdvancedCombat.unity
     guid: bb09d2c1da979f843a3e75a1f72ac3ff
+  - enabled: 1
+    path: Assets/_Project/Scenes/M5_EnemyRoster.unity
+    guid: 8e133439b28e25343979ae3d8eb10d2e
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

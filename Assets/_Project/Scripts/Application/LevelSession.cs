@@ -116,7 +116,6 @@ namespace MedievalDefense.Application
             Clock.ClearAccumulator();
             if (nextWaveIndex >= plan.Waves.Length)
             {
-                Combat.ClearBeams();
                 SetState(LevelState.Victory);
                 return false;
             }
@@ -200,7 +199,6 @@ namespace MedievalDefense.Application
         {
             if (State == LevelState.Victory || State == LevelState.Defeat || State == LevelState.Initialization) return;
             wave?.Stop();
-            Combat.ClearBeams();
             Clock.ClearAccumulator();
             SetState(LevelState.Defeat);
         }
@@ -208,7 +206,13 @@ namespace MedievalDefense.Application
         private void SetState(LevelState state)
         {
             if (State == state) return;
-            State = state; StateChanged?.Invoke(state);
+            State = state;
+            if (state == LevelState.Victory || state == LevelState.Defeat)
+            {
+                Combat.ClearBeams();
+                Combat.CancelProjectiles();
+            }
+            StateChanged?.Invoke(state);
         }
     }
 }

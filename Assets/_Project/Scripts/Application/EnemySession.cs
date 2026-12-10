@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MedievalDefense.Domain;
+using UnityEngine;
 
 namespace MedievalDefense.Application
 {
@@ -46,6 +47,10 @@ namespace MedievalDefense.Application
         private int pendingNextRoute;
         private float pendingInterval;
         private float pendingTimer;
+        private bool moving;
+        private readonly List<EnemyLease> auraCandidates = new List<EnemyLease>();
+        private readonly Dictionary<EnemyLease, SupportStrength> support = new Dictionary<EnemyLease, SupportStrength>();
+        private struct SupportStrength { public float Healing; public float Haste; }
 
         public CastleHealth Castle { get; }
         public EnemyPool Pool { get; }
@@ -57,6 +62,7 @@ namespace MedievalDefense.Application
         public IReadOnlyList<EnemyLease> Active => active;
         public event Action<EnemyLease> Spawned;
         public event Action<EnemyLease, EnemyOutcome> Removed;
+        public event Action<EnemyLease, BossPhase> BossPhaseChanged;
 
         public EnemySession(EnemyStats enemyStats, Route routeA, Route routeB, int castleHealth, int initialPoolCapacity = 24)
         {
@@ -105,12 +111,24 @@ namespace MedievalDefense.Application
                     pendingTimer += pendingInterval;
                 }
             }
+            EvaluateSupport(); // Snapshot before movement; all recipients see the same pre-move positions.
+            moving = true;
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 if (shouldStop != null && shouldStop()) break;
                 var lease = active[i];
                 var outcome = lease.Tick(deltaTime);
                 if (outcome != EnemyOutcome.None) Resolve(i, outcome);
+            }
+            moving = false;
+            if (shouldStop != null && shouldStop()) return;
+            EvaluateSupport(); // Re-evaluate after arrivals, then heal only survivors in current range.
+            for (int i = 0; i < active.Count; i++)
+            {
+                var lease = active[i];
+                lease.Regenerate(deltaTime);
+                if (support.TryGetValue(lease, out var strength) && strength.Healing > 0)
+                    lease.Heal(strength.Healing * deltaTime);
             }
         }
 
@@ -124,7 +142,9 @@ namespace MedievalDefense.Application
         {
             int index = FindActive(lease);
             if (index < 0) return false;
+            var previousPhase = lease.Enemy.Phase;
             var outcome = lease.TakeDamage(amount);
+            if (lease.Enemy.Phase != previousPhase) BossPhaseChanged?.Invoke(lease, lease.Enemy.Phase);
             if (outcome == EnemyOutcome.Died) Resolve(index, outcome);
             return outcome == EnemyOutcome.Died || (amount > 0 && !float.IsNaN(amount) && !float.IsInfinity(amount));
         }
@@ -143,6 +163,8 @@ namespace MedievalDefense.Application
         {
             pendingSpawns = 0;
             pendingTimer = 0;
+            moving = false;
+            support.Clear(); auraCandidates.Clear();
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 var lease = active[i];
@@ -167,6 +189,7 @@ namespace MedievalDefense.Application
         private void Resolve(int index, EnemyOutcome outcome)
         {
             var lease = active[index];
+            bool wasSupport = lease.Enemy.IsSupport;
             if (outcome == EnemyOutcome.Died) KilledCount++;
             else if (outcome == EnemyOutcome.ReachedDestination)
             {
@@ -174,8 +197,36 @@ namespace MedievalDefense.Application
                 Castle.ApplyDamage(lease.Enemy.CastleDamage);
             }
             active.RemoveAt(index);
+            support.Remove(lease);
+            auraCandidates.Clear();
             Removed?.Invoke(lease, outcome);
             Pool.Release(lease);
+            if (wasSupport && !moving) EvaluateSupport();
+        }
+
+        private void EvaluateSupport()
+        {
+            support.Clear();
+            for (int i = 0; i < active.Count; i++)
+            {
+                var source = active[i];
+                if (!EnemyQueries.Eligible(source) || !source.Enemy.IsSupport) continue;
+                EnemyQueries.InRadius(source.Enemy.Position, source.Enemy.AuraRadius, active, auraCandidates);
+                for (int j = 0; j < auraCandidates.Count; j++)
+                {
+                    var target = auraCandidates[j];
+                    if (target.Equals(source) || target.Enemy.IsSupport) continue;
+                    support.TryGetValue(target, out var strength);
+                    strength.Healing = Mathf.Max(strength.Healing, source.Enemy.AuraHealingRate);
+                    strength.Haste = Mathf.Max(strength.Haste, source.Enemy.AuraHaste);
+                    support[target] = strength;
+                }
+            }
+            for (int i = 0; i < active.Count; i++)
+            {
+                var lease = active[i];
+                lease.SetHaste(support.TryGetValue(lease, out var strength) ? strength.Haste : 0);
+            }
         }
     }
 }

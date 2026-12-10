@@ -23,6 +23,7 @@ namespace MedievalDefense.Presentation
         [SerializeField] private Transform towerContainer;
         [SerializeField] private Transform projectileContainer;
         [SerializeField] private Text statusText;
+        [SerializeField] private RectTransform bossHudArea;
         [SerializeField] private Text detailsText;
         [SerializeField] private Text wavePreviewText;
         [SerializeField] private Text resultText;
@@ -42,7 +43,12 @@ namespace MedievalDefense.Presentation
         private static Material circleMaterial;
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, float> enemyHealth = new Dictionary<int, float>();
-        private readonly Stack<GameObject> freeEnemyViews = new Stack<GameObject>();
+        private readonly Dictionary<string, Stack<GameObject>> enemyViewPools = new Dictionary<string, Stack<GameObject>>();
+        private readonly Dictionary<int, string> enemyViewTypes = new Dictionary<int, string>();
+        private readonly Dictionary<string, EnemyDefinition> enemyDefinitions = new Dictionary<string, EnemyDefinition>();
+        private Image bossHealthFill;
+        private GameObject bossHealthRoot;
+        private Text bossHealthLabel;
         private readonly Dictionary<int, GameObject> towerViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Stack<GameObject> freeProjectileViews = new Stack<GameObject>();
@@ -90,6 +96,10 @@ namespace MedievalDefense.Presentation
             var b = routeB.BuildRoute();
             var plan = level.ToPlan(a, b);
             waveSummaries = BuildWaveSummaries();
+            foreach (var waveDefinition in level.Waves)
+                foreach (var group in waveDefinition.Groups)
+                    enemyDefinitions[group.Enemy.EnemyId] = group.Enemy;
+            CreateBossHealthBar();
             var placement = new PlacementValidator(buildableBounds, new[] { a, b }, roadHalfWidth,
                 new[] { new PlacementCircle(a.Start, 0.4f), new PlacementCircle(b.Start, 0.4f) },
                 new PlacementCircle(a.End, 0.55f), new[] { staticObstacle });
@@ -132,10 +142,16 @@ namespace MedievalDefense.Presentation
                 view.transform.position = lease.Enemy.Position;
                 var renderer = view.GetComponent<SpriteRenderer>();
                 float previous = enemyHealth[lease.Enemy.RuntimeId];
+                var baseColor = EnemyVisualDefinition(lease.Enemy.EnemyId).PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+                if (lease.Enemy.IsBoss)
+                    baseColor = lease.Enemy.Phase == BossPhase.Berserk ? new Color(1f, 0.2f, 0.12f) :
+                        lease.Enemy.Phase == BossPhase.Enraged ? new Color(1f, 0.55f, 0.12f) : baseColor;
                 renderer.color = lease.Enemy.Health < previous ? Color.red : lease.Enemy.StrongestSlow > 0 ?
-                    new Color(0.45f, 0.85f, 1f) : goblin.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+                    new Color(0.45f, 0.85f, 1f) : lease.Enemy.Health > previous || lease.Enemy.IsRegenerating ?
+                    new Color(0.4f, 1f, 0.5f) : lease.Enemy.Haste > 0 ? new Color(0.95f, 0.95f, 0.45f) : baseColor;
                 enemyHealth[lease.Enemy.RuntimeId] = lease.Enemy.Health;
             }
+            UpdateBossHealthBar();
             foreach (var lease in session.Combat.Projectiles)
                 if (projectileViews.TryGetValue(lease.Projectile.RuntimeId, out var view))
                     view.transform.position = lease.Projectile.Position;
@@ -309,6 +325,7 @@ namespace MedievalDefense.Presentation
             CancelPlacement(); ClearSelection();
             session.Retry();
             ClearTimedVisuals();
+            UpdateBossHealthBar();
             previewExpanded = true; message = null;
             resultPanel.SetActive(false);
             Refresh();
@@ -326,6 +343,7 @@ namespace MedievalDefense.Presentation
                 { beam.Outer.gameObject.SetActive(false); beam.Inner.gameObject.SetActive(false); }
                 resultPanel.SetActive(true);
             }
+            UpdateBossHealthBar();
             Refresh();
         }
 
@@ -368,18 +386,83 @@ namespace MedievalDefense.Presentation
 
         private void OnEnemySpawned(EnemyLease lease)
         {
-            var view = freeEnemyViews.Count > 0 ? freeEnemyViews.Pop() : Instantiate(goblin.PlaceholderPrefab, enemyContainer);
+            string id = lease.Enemy.EnemyId;
+            if (!enemyViewPools.TryGetValue(id, out var pool))
+            { pool = new Stack<GameObject>(); enemyViewPools.Add(id, pool); }
+            var definition = EnemyVisualDefinition(id);
+            var view = pool.Count > 0 ? pool.Pop() : Instantiate(definition.PlaceholderPrefab, enemyContainer);
             view.transform.position = lease.Enemy.Position;
-            view.GetComponent<SpriteRenderer>().color = goblin.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+            view.GetComponent<SpriteRenderer>().color = definition.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+            if (lease.Enemy.IsSupport && view.transform.Find("Support Aura") == null)
+                Circle("Support Aura", view.transform, Vector2.zero, lease.Enemy.AuraRadius,
+                    new Color(0.45f, 0.9f, 0.55f, 0.48f), true);
             view.SetActive(true);
             enemyViews.Add(lease.Enemy.RuntimeId, view);
+            enemyViewTypes.Add(lease.Enemy.RuntimeId, id);
             enemyHealth.Add(lease.Enemy.RuntimeId, lease.Enemy.Health);
         }
         private void OnEnemyRemoved(EnemyLease lease, EnemyOutcome outcome)
         {
             if (!enemyViews.Remove(lease.Enemy.RuntimeId, out var view)) return;
             enemyHealth.Remove(lease.Enemy.RuntimeId);
-            view.SetActive(false); freeEnemyViews.Push(view);
+            string id = enemyViewTypes[lease.Enemy.RuntimeId]; enemyViewTypes.Remove(lease.Enemy.RuntimeId);
+            view.SetActive(false); enemyViewPools[id].Push(view);
+            UpdateBossHealthBar();
+        }
+
+        private EnemyDefinition EnemyVisualDefinition(string id)
+            => enemyDefinitions.TryGetValue(id, out var definition) ? definition : goblin;
+
+        private void CreateBossHealthBar()
+        {
+            bossHealthRoot = new GameObject("Boss Health Bar", typeof(RectTransform), typeof(Image));
+            bossHealthRoot.transform.SetParent(bossHudArea != null ? bossHudArea : statusText.transform.parent.parent, false);
+            var rect = bossHealthRoot.GetComponent<RectTransform>();
+            if (bossHudArea != null)
+            {
+                rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+                rect.offsetMin = rect.offsetMax = Vector2.zero;
+            }
+            else
+            {
+                rect.anchorMin = new Vector2(0.08f, 1); rect.anchorMax = new Vector2(0.92f, 1);
+                rect.pivot = new Vector2(0.5f, 1);
+                rect.anchoredPosition = new Vector2(0, -296); rect.sizeDelta = new Vector2(0, 30);
+            }
+            var background = bossHealthRoot.GetComponent<Image>();
+            background.color = new Color(0.16f, 0.1f, 0.1f, 0.9f);
+            background.raycastTarget = false;
+            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(bossHealthRoot.transform, false);
+            bossHealthFill = fill.GetComponent<Image>(); bossHealthFill.color = new Color(0.85f, 0.26f, 0.13f);
+            bossHealthFill.raycastTarget = false;
+            var fillRect = fill.GetComponent<RectTransform>();
+            fillRect.anchorMin = Vector2.zero; fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = fillRect.offsetMax = Vector2.zero;
+            var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            label.transform.SetParent(bossHealthRoot.transform, false);
+            bossHealthLabel = label.GetComponent<Text>();
+            bossHealthLabel.font = statusText.font; bossHealthLabel.fontSize = 18;
+            bossHealthLabel.alignment = TextAnchor.MiddleCenter; bossHealthLabel.color = Color.white;
+            var labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            bossHealthRoot.SetActive(false);
+        }
+
+        private void UpdateBossHealthBar()
+        {
+            if (bossHealthRoot == null) return;
+            EnemyLease boss = default;
+            foreach (var lease in session.Enemies.Active)
+                if (lease.IsCurrent && lease.Enemy.IsBoss && lease.Enemy.State == EnemyLifecycle.Alive &&
+                    (!boss.IsCurrent || lease.Enemy.RuntimeId < boss.Enemy.RuntimeId)) boss = lease;
+            bool show = boss.IsCurrent && session.State != LevelState.Victory && session.State != LevelState.Defeat;
+            bossHealthRoot.SetActive(show);
+            if (!show) return;
+            bossHealthFill.fillAmount = boss.Enemy.Health / boss.Enemy.MaximumHealth;
+            bossHealthFill.type = Image.Type.Filled; bossHealthFill.fillMethod = Image.FillMethod.Horizontal;
+            bossHealthLabel.text = $"OGRE WARLORD  {boss.Enemy.Health:0}/{boss.Enemy.MaximumHealth:0}  {boss.Enemy.Phase.ToString().ToUpperInvariant()}";
         }
         private void OnTowerPlaced(TowerRuntime tower)
         {
@@ -577,6 +660,12 @@ namespace MedievalDefense.Presentation
         {
             if (session == null) return;
             ClearTimedVisuals();
+            if (bossHealthRoot != null) { bossHealthRoot.SetActive(false); Destroy(bossHealthRoot); }
+            foreach (var view in enemyViews.Values)
+                if (view != null) { view.SetActive(false); Destroy(view); }
+            foreach (var pool in enemyViewPools.Values)
+                foreach (var view in pool)
+                    if (view != null) Destroy(view);
             session.Enemies.Spawned -= OnEnemySpawned; session.Enemies.Removed -= OnEnemyRemoved;
             session.Combat.TowerPlaced -= OnTowerPlaced; session.Combat.TowerRemoved -= OnTowerRemoved;
             session.Combat.ProjectileLaunched -= OnProjectileLaunched; session.Combat.ProjectileRemoved -= OnProjectileRemoved;

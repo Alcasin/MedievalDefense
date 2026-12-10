@@ -7,6 +7,7 @@ namespace MedievalDefense.Domain
     public enum EnemyLifecycle { Inactive, Alive, Dead, ReachedDestination }
     public enum EnemyOutcome { None, Died, ReachedDestination }
     public enum StatusEffectType { Slow }
+    public enum BossPhase { Normal, Enraged, Berserk }
 
     public readonly struct EnemyStats
     {
@@ -17,9 +18,24 @@ namespace MedievalDefense.Domain
         public readonly int KillReward;
         public readonly float PhysicalArmor;
         public readonly float CollisionRadius;
+        public readonly float RegenerationRate;
+        public readonly float RegenerationDelay;
+        public readonly float AuraRadius;
+        public readonly float AuraHealingRate;
+        public readonly float AuraHaste;
+        public readonly float SlowResistance;
+        public readonly bool IsBoss;
+        public readonly float EnrageThreshold;
+        public readonly float BerserkThreshold;
+        public readonly float EnrageSpeedMultiplier;
+        public readonly float BerserkSpeedMultiplier;
 
         public EnemyStats(string id, float maximumHealth, float baseSpeed, int castleDamage, int killReward,
-            float physicalArmor = 0, float collisionRadius = 0.2f)
+            float physicalArmor = 0, float collisionRadius = 0.2f, float regenerationRate = 0,
+            float regenerationDelay = 0, float auraRadius = 0, float auraHealingRate = 0,
+            float auraHaste = 0, float slowResistance = 0, bool isBoss = false,
+            float enrageThreshold = 0.5f, float berserkThreshold = 0.25f,
+            float enrageSpeedMultiplier = 1.4f, float berserkSpeedMultiplier = 1.8f)
         {
             if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Enemy identifier is required.", nameof(id));
             if (!Finite(maximumHealth) || maximumHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maximumHealth));
@@ -28,6 +44,16 @@ namespace MedievalDefense.Domain
             if (killReward < 0) throw new ArgumentOutOfRangeException(nameof(killReward));
             if (!Finite(physicalArmor) || physicalArmor < 0) throw new ArgumentOutOfRangeException(nameof(physicalArmor));
             if (!Finite(collisionRadius) || collisionRadius <= 0) throw new ArgumentOutOfRangeException(nameof(collisionRadius));
+            if (!Finite(regenerationRate) || regenerationRate < 0 || !Finite(regenerationDelay) || regenerationDelay < 0 ||
+                !Finite(auraRadius) || auraRadius < 0 || !Finite(auraHealingRate) || auraHealingRate < 0 ||
+                !Finite(auraHaste) || auraHaste < 0 || !Finite(slowResistance) || slowResistance < 0 || slowResistance > 1 ||
+                (auraRadius == 0 && (auraHealingRate > 0 || auraHaste > 0)))
+                throw new ArgumentOutOfRangeException(nameof(auraRadius));
+            if (isBoss && (!Finite(enrageThreshold) || !Finite(berserkThreshold) ||
+                berserkThreshold <= 0 || enrageThreshold <= berserkThreshold || enrageThreshold >= 1 ||
+                !Finite(enrageSpeedMultiplier) || !Finite(berserkSpeedMultiplier) ||
+                enrageSpeedMultiplier < 1 || berserkSpeedMultiplier < enrageSpeedMultiplier))
+                throw new ArgumentOutOfRangeException(nameof(enrageThreshold));
             Id = id;
             MaximumHealth = maximumHealth;
             BaseSpeed = baseSpeed;
@@ -35,6 +61,11 @@ namespace MedievalDefense.Domain
             KillReward = killReward;
             PhysicalArmor = physicalArmor;
             CollisionRadius = collisionRadius;
+            RegenerationRate = regenerationRate; RegenerationDelay = regenerationDelay;
+            AuraRadius = auraRadius; AuraHealingRate = auraHealingRate; AuraHaste = auraHaste;
+            SlowResistance = slowResistance; IsBoss = isBoss;
+            EnrageThreshold = enrageThreshold; BerserkThreshold = berserkThreshold;
+            EnrageSpeedMultiplier = enrageSpeedMultiplier; BerserkSpeedMultiplier = berserkSpeedMultiplier;
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
@@ -49,6 +80,9 @@ namespace MedievalDefense.Domain
         private float health;
         private float distance;
         private float speedMultiplier;
+        private float haste;
+        private float timeSinceDamage;
+        private BossPhase phase;
         private EnemyLifecycle state;
         private readonly List<SlowEffect> slows = new List<SlowEffect>();
 
@@ -68,7 +102,27 @@ namespace MedievalDefense.Domain
         public float Health => health;
         public float MaximumHealth => stats.MaximumHealth;
         public float BaseSpeed => stats.BaseSpeed;
-        public float EffectiveSpeed => stats.BaseSpeed * speedMultiplier * (1f - StrongestSlow);
+        public float EffectiveSpeed
+        {
+            get
+            {
+                float speed = stats.BaseSpeed * speedMultiplier * PhaseMultiplier * (1f + haste) *
+                    (1f - StrongestSlow * (1f - stats.SlowResistance));
+                return float.IsNaN(speed) ? 0 : float.IsInfinity(speed) ? float.MaxValue : Mathf.Max(0, speed);
+            }
+        }
+        public float PhaseMultiplier => phase == BossPhase.Berserk ? stats.BerserkSpeedMultiplier :
+            phase == BossPhase.Enraged ? stats.EnrageSpeedMultiplier : 1f;
+        public BossPhase Phase => phase;
+        public bool IsBoss => stats.IsBoss;
+        public bool IsSupport => stats.AuraRadius > 0;
+        public float AuraRadius => stats.AuraRadius;
+        public float AuraHealingRate => stats.AuraHealingRate;
+        public float AuraHaste => stats.AuraHaste;
+        public float Haste => haste;
+        public float TimeSinceDamage => timeSinceDamage;
+        public bool IsRegenerating => state == EnemyLifecycle.Alive && stats.RegenerationRate > 0 &&
+            health < stats.MaximumHealth && timeSinceDamage >= stats.RegenerationDelay;
         public float PhysicalArmor => stats.PhysicalArmor;
         public float CollisionRadius => stats.CollisionRadius;
         public int ActiveSlowCount => slows.Count;
@@ -91,6 +145,8 @@ namespace MedievalDefense.Domain
 
         public EnemyRuntime() { state = EnemyLifecycle.Inactive; }
 
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
         public EnemyLease Activate(EnemyStats definition, Route assignedRoute)
         {
             if (state != EnemyLifecycle.Inactive) throw new InvalidOperationException("Enemy is already leased.");
@@ -100,6 +156,7 @@ namespace MedievalDefense.Domain
             health = definition.MaximumHealth;
             distance = 0;
             speedMultiplier = 1;
+            haste = 0; timeSinceDamage = 0; phase = BossPhase.Normal;
             slows.Clear();
             state = EnemyLifecycle.Alive;
             generation++;
@@ -120,6 +177,7 @@ namespace MedievalDefense.Domain
                 if (effect.Remaining <= 0) slows.RemoveAt(i);
                 else slows[i] = effect;
             }
+            timeSinceDamage += deltaTime;
             float step = EffectiveSpeed * deltaTime;
             if (float.IsInfinity(step)) step = float.MaxValue;
             distance = Mathf.Min(route.TotalLength, distance + step);
@@ -132,10 +190,42 @@ namespace MedievalDefense.Domain
         {
             if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return EnemyOutcome.None;
             if (float.IsNaN(amount) || float.IsInfinity(amount) || amount <= 0) return EnemyOutcome.None;
+            float previous = health;
             health = Mathf.Max(0, health - amount);
+            if (health < previous) timeSinceDamage = 0;
+            UpdatePhase();
             if (health > 0) return EnemyOutcome.None;
             state = EnemyLifecycle.Dead;
             return EnemyOutcome.Died;
+        }
+
+        public float Heal(int token, float amount)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive || !Finite(amount) || amount <= 0) return 0;
+            float restored = Mathf.Min(amount, stats.MaximumHealth - health);
+            health += restored;
+            return restored;
+        }
+
+        public float Regenerate(int token, float deltaTime)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive || !Finite(deltaTime) || deltaTime < 0) return 0;
+            return IsRegenerating ? Heal(token, stats.RegenerationRate * deltaTime) : 0;
+        }
+
+        public bool SetHaste(int token, float amount)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive || !Finite(amount) || amount < 0) return false;
+            haste = amount; return true;
+        }
+
+        private void UpdatePhase()
+        {
+            if (!stats.IsBoss || health <= 0) return;
+            float fraction = health / stats.MaximumHealth;
+            var reached = fraction <= stats.BerserkThreshold ? BossPhase.Berserk :
+                fraction <= stats.EnrageThreshold ? BossPhase.Enraged : BossPhase.Normal;
+            if (reached > phase) phase = reached;
         }
 
         public bool SetSpeedMultiplier(int token, float multiplier)
@@ -172,6 +262,7 @@ namespace MedievalDefense.Domain
             health = 0;
             distance = 0;
             speedMultiplier = 0;
+            haste = 0; timeSinceDamage = 0; phase = BossPhase.Normal;
             slows.Clear();
             state = EnemyLifecycle.Inactive;
             return true;
@@ -186,6 +277,9 @@ namespace MedievalDefense.Domain
         public bool IsCurrent => Enemy != null && Enemy.IsLeaseCurrent(Generation);
         public EnemyOutcome Tick(float deltaTime) => Enemy == null ? EnemyOutcome.None : Enemy.Tick(Generation, deltaTime);
         public EnemyOutcome TakeDamage(float amount) => Enemy == null ? EnemyOutcome.None : Enemy.TakeDamage(Generation, amount);
+        public float Heal(float amount) => Enemy == null ? 0 : Enemy.Heal(Generation, amount);
+        public float Regenerate(float deltaTime) => Enemy == null ? 0 : Enemy.Regenerate(Generation, deltaTime);
+        public bool SetHaste(float amount) => Enemy != null && Enemy.SetHaste(Generation, amount);
         public bool SetSpeedMultiplier(float multiplier) => Enemy != null && Enemy.SetSpeedMultiplier(Generation, multiplier);
         public bool ApplySlow(int source, float strength, float duration) =>
             Enemy != null && Enemy.ApplySlow(Generation, source, strength, duration);
