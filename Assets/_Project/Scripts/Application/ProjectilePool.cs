@@ -25,6 +25,22 @@ namespace MedievalDefense.Application
             catch { free.Push(projectile); throw; }
         }
 
+        public ProjectileLease AcquireFixedArea(TowerRuntime source, EnemyLease target, UnityEngine.Vector2 destination, float lifetime = 12)
+        {
+            if (free.Count == 0) Add();
+            var projectile = free.Pop();
+            try { return projectile.ActivateFixedArea(source, target, destination, lifetime); }
+            catch { free.Push(projectile); throw; }
+        }
+
+        public ProjectileLease AcquirePiercing(TowerRuntime source, EnemyLease target, UnityEngine.Vector2 direction, float lifetime = 12)
+        {
+            if (free.Count == 0) Add();
+            var projectile = free.Pop();
+            try { return projectile.ActivatePiercing(source, target, direction, lifetime); }
+            catch { free.Push(projectile); throw; }
+        }
+
         public bool Release(ProjectileLease lease)
         {
             if (!lease.IsCurrent || !lease.Projectile.Release(lease.Generation)) return false;

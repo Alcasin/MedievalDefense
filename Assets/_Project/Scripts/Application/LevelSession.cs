@@ -17,7 +17,7 @@ namespace MedievalDefense.Application
         private int nextWaveIndex;
         private int purchaseSerial;
         private bool autoStartReady;
-        private float soldTowerDamage;
+        private readonly List<TowerRuntime> soldTowers = new List<TowerRuntime>();
 
         public EnemySession Enemies { get; }
         public CombatSession Combat { get; }
@@ -36,8 +36,9 @@ namespace MedievalDefense.Application
         {
             get
             {
-                float total = soldTowerDamage;
+                float total = 0;
                 foreach (var tower in Combat.Towers) total += tower.TotalDamageDealt;
+                foreach (var tower in soldTowers) total += tower.TotalDamageDealt;
                 return total;
             }
         }
@@ -115,6 +116,7 @@ namespace MedievalDefense.Application
             Clock.ClearAccumulator();
             if (nextWaveIndex >= plan.Waves.Length)
             {
+                Combat.ClearBeams();
                 SetState(LevelState.Victory);
                 return false;
             }
@@ -166,7 +168,7 @@ namespace MedievalDefense.Application
             string key = "sell:" + tower.RuntimeId;
             if (wallet.HasTransaction(key) || !wallet.CanCredit(amount) || !Combat.RemoveTower(tower)) return false;
             if (!wallet.TryCredit(amount, key)) throw new InvalidOperationException("Sale refund could not be credited.");
-            soldTowerDamage += tower.TotalDamageDealt;
+            soldTowers.Add(tower);
             investments.Remove(tower);
             TowersSold++; refund = amount;
             return true;
@@ -180,7 +182,7 @@ namespace MedievalDefense.Application
             wallet = new GoldWallet(plan.StartingGold);
             Clock.Reset();
             nextWaveIndex = 0; purchaseSerial = 0; autoStartReady = false; AutoStart = false;
-            CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; soldTowerDamage = 0;
+            CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; soldTowers.Clear();
             investments.Clear();
             SetState(LevelState.Preparation);
         }
@@ -198,6 +200,7 @@ namespace MedievalDefense.Application
         {
             if (State == LevelState.Victory || State == LevelState.Defeat || State == LevelState.Initialization) return;
             wave?.Stop();
+            Combat.ClearBeams();
             Clock.ClearAccumulator();
             SetState(LevelState.Defeat);
         }

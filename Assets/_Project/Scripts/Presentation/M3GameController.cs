@@ -13,6 +13,8 @@ namespace MedievalDefense.Presentation
         [SerializeField] private EnemyDefinition goblin;
         [SerializeField] private TowerDefinition archer;
         [SerializeField] private TowerDefinition cannon;
+        [SerializeField] private TowerDefinition[] extraTowers;
+        [SerializeField] private Image[] extraShopImages;
         [SerializeField] private RouteAuthoring routeA;
         [SerializeField] private RouteAuthoring routeB;
         [SerializeField] private Camera worldCamera;
@@ -44,6 +46,10 @@ namespace MedievalDefense.Presentation
         private readonly Dictionary<int, GameObject> towerViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Stack<GameObject> freeProjectileViews = new Stack<GameObject>();
+        private readonly Dictionary<int, BeamVisual> beamViews = new Dictionary<int, BeamVisual>();
+        private readonly List<TimedVisual> timedVisuals = new List<TimedVisual>();
+        private struct BeamVisual { public LineRenderer Outer; public LineRenderer Inner; }
+        private struct TimedVisual { public GameObject View; public double Expiration; }
         private LevelSession session;
         private TowerDefinition pendingTower;
         private GameObject preview;
@@ -94,6 +100,8 @@ namespace MedievalDefense.Presentation
             session.Combat.TowerRemoved += OnTowerRemoved;
             session.Combat.ProjectileLaunched += OnProjectileLaunched;
             session.Combat.ProjectileRemoved += OnProjectileRemoved;
+            session.Combat.AreaTriggered += OnAreaTriggered;
+            session.Combat.ChainJumped += OnChainJumped;
             session.StateChanged += OnStateChanged;
             autoLabel = autoButton.GetComponentInChildren<Text>();
             speedLabel = speedButton.GetComponentInChildren<Text>();
@@ -124,12 +132,37 @@ namespace MedievalDefense.Presentation
                 view.transform.position = lease.Enemy.Position;
                 var renderer = view.GetComponent<SpriteRenderer>();
                 float previous = enemyHealth[lease.Enemy.RuntimeId];
-                renderer.color = lease.Enemy.Health < previous ? Color.red : goblin.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+                renderer.color = lease.Enemy.Health < previous ? Color.red : lease.Enemy.StrongestSlow > 0 ?
+                    new Color(0.45f, 0.85f, 1f) : goblin.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
                 enemyHealth[lease.Enemy.RuntimeId] = lease.Enemy.Health;
             }
             foreach (var lease in session.Combat.Projectiles)
                 if (projectileViews.TryGetValue(lease.Projectile.RuntimeId, out var view))
                     view.transform.position = lease.Projectile.Position;
+            foreach (var tower in session.Combat.Towers)
+            {
+                if (!beamViews.TryGetValue(tower.RuntimeId, out var beam)) continue;
+                EnemyLease target = default;
+                int stage = 0;
+                bool active = (session.State == LevelState.Combat || session.State == LevelState.TacticalPause) &&
+                    session.Combat.TryGetBeam(tower, out target, out stage);
+                beam.Outer.gameObject.SetActive(active); beam.Inner.gameObject.SetActive(active);
+                if (!active) continue;
+                beam.Outer.SetPosition(0, tower.Position); beam.Outer.SetPosition(1, target.Enemy.Position);
+                beam.Inner.SetPosition(0, tower.Position); beam.Inner.SetPosition(1, target.Enemy.Position);
+                beam.Outer.widthMultiplier = stage == 3 ? 0.22f : stage == 2 ? 0.15f : 0.1f;
+                beam.Inner.widthMultiplier = stage == 3 ? 0.1f : stage == 2 ? 0.07f : 0.045f;
+                beam.Outer.startColor = beam.Outer.endColor = stage == 3 ? new Color(1f, 0.85f, 0.2f) :
+                    stage == 2 ? new Color(1f, 0.48f, 0.05f) : new Color(0.95f, 0.24f, 0.03f);
+                beam.Inner.startColor = beam.Inner.endColor = stage == 3 ? Color.white :
+                    stage == 2 ? new Color(1f, 0.9f, 0.35f) : new Color(1f, 0.65f, 0.18f);
+            }
+            for (int i = timedVisuals.Count - 1; i >= 0; i--)
+            {
+                if (session.Clock.SimulationTime < timedVisuals[i].Expiration) continue;
+                RetireTimedVisual(timedVisuals[i].View);
+                timedVisuals.RemoveAt(i);
+            }
         }
 
         public bool TryBeginPointer(int pointerId)
@@ -275,6 +308,7 @@ namespace MedievalDefense.Presentation
             activePointer = int.MinValue;
             CancelPlacement(); ClearSelection();
             session.Retry();
+            ClearTimedVisuals();
             previewExpanded = true; message = null;
             resultPanel.SetActive(false);
             Refresh();
@@ -282,9 +316,14 @@ namespace MedievalDefense.Presentation
 
         private void OnStateChanged(LevelState state)
         {
+            if (state == LevelState.WaveComplete || state == LevelState.Preparation ||
+                state == LevelState.Victory || state == LevelState.Defeat)
+                ClearTimedVisuals();
             if (state == LevelState.Victory || state == LevelState.Defeat)
             {
                 CancelPlacement(); ClearSelection();
+                foreach (var beam in beamViews.Values)
+                { beam.Outer.gameObject.SetActive(false); beam.Inner.gameObject.SetActive(false); }
                 resultPanel.SetActive(true);
             }
             Refresh();
@@ -344,24 +383,37 @@ namespace MedievalDefense.Presentation
         }
         private void OnTowerPlaced(TowerRuntime tower)
         {
-            var definition = tower.Stats.Id == archer.TowerId ? archer : cannon;
+            var definition = FindTowerDefinition(tower.Stats.Id);
             var view = Instantiate(definition.PlaceholderPrefab, towerContainer);
             view.transform.position = tower.Position;
             towerViews.Add(tower.RuntimeId, view);
+            if (tower.Stats.Behavior == AttackBehavior.InfernoBeam)
+            {
+                beamViews.Add(tower.RuntimeId, new BeamVisual
+                {
+                    Outer = MakeBeamLine("Inferno Outer", 16), Inner = MakeBeamLine("Inferno Inner", 17)
+                });
+            }
         }
         private void OnTowerRemoved(TowerRuntime tower)
         {
             if (towerViews.Remove(tower.RuntimeId, out var view)) { view.SetActive(false); Destroy(view); }
+            if (beamViews.Remove(tower.RuntimeId, out var beam))
+            { Destroy(beam.Outer.gameObject); Destroy(beam.Inner.gameObject); }
             if (selectedTower == tower) ClearSelection();
         }
         private void OnProjectileLaunched(ProjectileLease lease)
         {
             var view = freeProjectileViews.Count > 0 ? freeProjectileViews.Pop() : new GameObject("Projectile", typeof(SpriteRenderer));
             view.transform.SetParent(projectileContainer, false);
-            var definition = lease.Projectile.Source.Stats.Id == archer.TowerId ? archer : cannon;
+            var definition = FindTowerDefinition(lease.Projectile.Source.Stats.Id);
             var renderer = view.GetComponent<SpriteRenderer>();
             renderer.sprite = squareSprite; renderer.color = definition.ProjectileColor; renderer.sortingOrder = 15;
-            view.transform.localScale = Vector3.one * definition.ProjectileVisualSize;
+            view.transform.localScale = lease.Projectile.Kind == ProjectileKind.Piercing ?
+                new Vector3(definition.ProjectileVisualSize * 2.5f, definition.ProjectileVisualSize * 0.6f, 1) :
+                Vector3.one * definition.ProjectileVisualSize;
+            if (lease.Projectile.Kind == ProjectileKind.Piercing)
+                view.transform.right = lease.Projectile.Direction;
             view.transform.position = lease.Projectile.Position;
             view.SetActive(true);
             projectileViews.Add(lease.Projectile.RuntimeId, view);
@@ -372,13 +424,66 @@ namespace MedievalDefense.Presentation
             view.SetActive(false); freeProjectileViews.Push(view);
         }
 
+        private TowerDefinition FindTowerDefinition(string id)
+        {
+            if (id == archer.TowerId) return archer;
+            if (id == cannon.TowerId) return cannon;
+            if (extraTowers != null)
+                foreach (var definition in extraTowers)
+                    if (definition != null && definition.TowerId == id) return definition;
+            throw new InvalidOperationException("Tower definition missing for " + id);
+        }
+
+        private LineRenderer MakeBeamLine(string name, int order)
+        {
+            var obj = new GameObject(name, typeof(LineRenderer));
+            obj.transform.SetParent(towerContainer, false);
+            var line = obj.GetComponent<LineRenderer>();
+            line.useWorldSpace = true; line.positionCount = 2; line.sortingOrder = order;
+            if (circleMaterial == null) circleMaterial = new Material(Shader.Find("Sprites/Default"));
+            line.sharedMaterial = circleMaterial; obj.SetActive(false);
+            return line;
+        }
+
+        private void OnAreaTriggered(Vector2 center, float radius, AttackBehavior behavior)
+        {
+            var color = behavior == AttackBehavior.FrostBurst ? new Color(0.35f, 0.8f, 1f, 0.9f) :
+                new Color(1f, 0.55f, 0.15f, 0.9f);
+            var ring = Circle(behavior == AttackBehavior.FrostBurst ? "Frost Burst" : "Bomb Explosion",
+                projectileContainer, center, radius, color);
+            timedVisuals.Add(new TimedVisual { View = ring.gameObject, Expiration = session.Clock.SimulationTime + 0.2 });
+        }
+
+        private void OnChainJumped(Vector2 start, Vector2 end)
+        {
+            var line = MakeBeamLine("Tesla Arc", 18);
+            line.transform.SetParent(projectileContainer, false);
+            line.widthMultiplier = 0.06f; line.startColor = line.endColor = new Color(0.4f, 0.9f, 1f);
+            line.SetPosition(0, start); line.SetPosition(1, end); line.gameObject.SetActive(true);
+            timedVisuals.Add(new TimedVisual { View = line.gameObject, Expiration = session.Clock.SimulationTime + 0.15 });
+        }
+
+        private void ClearTimedVisuals()
+        {
+            for (int i = timedVisuals.Count - 1; i >= 0; i--)
+                RetireTimedVisual(timedVisuals[i].View);
+            timedVisuals.Clear();
+        }
+
+        private static void RetireTimedVisual(GameObject view)
+        {
+            if (view == null) return;
+            view.SetActive(false);
+            Destroy(view);
+        }
+
         private void Refresh()
         {
             if (session == null) return;
             statusText.text = $"CASTLE {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}   GOLD {session.Wallet.Current}   WAVE {session.CurrentWaveNumber}/{session.TotalWaves}   {session.State}   {session.Clock.Speed}x\n" +
                 $"ENEMIES {session.Enemies.ActiveCount}   TOWERS {session.Combat.ActiveTowerCount}   SHOTS {session.Combat.ActiveProjectileCount}   KILLS {session.Enemies.KilledCount}   ESCAPED {session.Enemies.ReachedCount}";
             if (selectedTower != null)
-                detailsText.text = $"{selectedTower.Stats.DisplayName}  DMG {selectedTower.Stats.Damage}  INT {selectedTower.Stats.AttackInterval:0.0}s  RANGE {selectedTower.Stats.Range:0.0}  DEALT {selectedTower.TotalDamageDealt:0}  SELL +{session.GetSaleRefund(selectedTower)}";
+                detailsText.text = $"{selectedTower.Stats.DisplayName}  DMG {selectedTower.Stats.Damage}  INT {selectedTower.Stats.AttackInterval:0.0}s  RANGE {selectedTower.Stats.Range:0.0}  {SpecialDescription(selectedTower.Stats)}  DEALT {selectedTower.TotalDamageDealt:0}  SELL +{session.GetSaleRefund(selectedTower)}";
             else if (pendingTower != null)
                 detailsText.text = previewHasPosition ? $"{pendingTower.DisplayName}: {session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)}  {message ?? "Release to place"}" :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield. {message}";
@@ -393,6 +498,11 @@ namespace MedievalDefense.Presentation
                 new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
             cannonShopImage.color = !terminal && session.Wallet.Current >= cannon.ToStats().PurchasePrice ?
                 new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
+            if (extraTowers != null && extraShopImages != null)
+                for (int i = 0; i < extraTowers.Length && i < extraShopImages.Length; i++)
+                    if (extraTowers[i] != null && extraShopImages[i] != null)
+                        extraShopImages[i].color = !terminal && session.Wallet.Current >= extraTowers[i].ToStats().PurchasePrice ?
+                            new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
             sellButton.interactable = session.CanManageTowers && selectedTower != null;
             startButton.interactable = session.CanStartWave;
             pauseButton.interactable = session.State == LevelState.Combat || session.State == LevelState.TacticalPause;
@@ -410,6 +520,19 @@ namespace MedievalDefense.Presentation
                     $"Gold earned {session.Wallet.TotalEarned}   Spent {session.Wallet.TotalSpent}\n" +
                     $"Towers bought {session.TowersPurchased}   Sold {session.TowersSold}\n" +
                     $"Actual damage {session.ActualDamageDealt:0}";
+        }
+
+        private static string SpecialDescription(TowerStats stats)
+        {
+            switch (stats.Behavior)
+            {
+                case AttackBehavior.FixedAreaProjectile: return $"BLAST {stats.EffectRadius:0.0}";
+                case AttackBehavior.FrostBurst: return $"SLOW {stats.SlowStrength:P0} / {stats.SlowDuration:0.0}s";
+                case AttackBehavior.ChainLightning: return $"CHAIN {stats.MaxTargets} / {stats.JumpDistance:0.0}";
+                case AttackBehavior.PiercingProjectile: return $"PIERCE {stats.MaxTargets} / {stats.MaxTravelDistance:0.0}";
+                case AttackBehavior.InfernoBeam: return "LOCK 8/20/40 DPS";
+                default: return stats.DamageType.ToString().ToUpperInvariant();
+            }
         }
 
         private string[] BuildWaveSummaries()
@@ -453,9 +576,11 @@ namespace MedievalDefense.Presentation
         private void OnDestroy()
         {
             if (session == null) return;
+            ClearTimedVisuals();
             session.Enemies.Spawned -= OnEnemySpawned; session.Enemies.Removed -= OnEnemyRemoved;
             session.Combat.TowerPlaced -= OnTowerPlaced; session.Combat.TowerRemoved -= OnTowerRemoved;
             session.Combat.ProjectileLaunched -= OnProjectileLaunched; session.Combat.ProjectileRemoved -= OnProjectileRemoved;
+            session.Combat.AreaTriggered -= OnAreaTriggered; session.Combat.ChainJumped -= OnChainJumped;
             session.StateChanged -= OnStateChanged;
         }
     }

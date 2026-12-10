@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d80bfdabadffa43ae01d4a9507fcdb, type: 3}
+  m_Name: M4_ProvisionalLevel
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
+  levelId: m4_advanced_combat
+  displayName: Advanced Combat Test Level
+  startingGold: 1700
+  startingCastleHealth: 30
+  routeAId: route_a
+  routeBId: route_b
+  waves:
+  - {fileID: 11400000, guid: ab4b1d6fb58ae6142944ac56fdaecc21, type: 2}
+  - {fileID: 11400000, guid: 12f48801b1034084998fc2689c403a63, type: 2}
+  - {fileID: 11400000, guid: d25d22abd4aa44d4b86b65a1c178e8f5, type: 2}
+  - {fileID: 11400000, guid: ada965a263389144ebde779ffcf0a820, type: 2}
+  - {fileID: 11400000, guid: a054d6728d8479d43bdd19147f3bcd98, type: 2}
+  - {fileID: 11400000, guid: a7d0844ccd04c9b41b2354ba284c2db2, type: 2}
+  availableTowers:
+  - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
+  - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}
+  - {fileID: 11400000, guid: 3de0d6e8a03b22e418aa98d99d1640b7, type: 2}
+  - {fileID: 11400000, guid: a576b7530085c8b43ba59d377ee3ad0d, type: 2}
+  - {fileID: 11400000, guid: 8577d7944a96b6248ae8be96b92c98f7, type: 2}
+  - {fileID: 11400000, guid: 443818a03815a424aa49ad42657c5be2, type: 2}
+  - {fileID: 11400000, guid: bcb9b17daa6e5ac4d9e477c7c1973818, type: 2}

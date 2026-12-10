@@ -12,6 +12,8 @@ namespace MedievalDefense.Application
         [SerializeField, Min(0.01f)] private float baseSpeed = 1.4f;
         [SerializeField, Min(0)] private int castleDamage = 1;
         [SerializeField, Min(0)] private int killReward = 5;
+        [SerializeField, Min(0)] private float physicalArmor;
+        [SerializeField, Min(0.01f)] private float collisionRadius = 0.2f;
         [SerializeField] private GameObject placeholderPrefab;
 
         public string EnemyId => enemyId;
@@ -21,7 +23,8 @@ namespace MedievalDefense.Application
         public int CastleDamage => castleDamage;
         public int KillReward => killReward;
         public GameObject PlaceholderPrefab => placeholderPrefab;
-        public EnemyStats ToStats() => new EnemyStats(enemyId, maximumHealth, baseSpeed, castleDamage, killReward);
+        public EnemyStats ToStats() => new EnemyStats(enemyId, maximumHealth, baseSpeed, castleDamage, killReward,
+            physicalArmor, collisionRadius);
 
         private void OnValidate()
         {
@@ -29,6 +32,8 @@ namespace MedievalDefense.Application
             baseSpeed = Mathf.Max(0.01f, baseSpeed);
             castleDamage = Mathf.Max(0, castleDamage);
             killReward = Mathf.Max(0, killReward);
+            physicalArmor = Mathf.Max(0, physicalArmor);
+            collisionRadius = Mathf.Max(0.01f, collisionRadius);
         }
     }
 }

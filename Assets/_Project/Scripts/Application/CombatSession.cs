@@ -7,8 +7,20 @@ namespace MedievalDefense.Application
 {
     public sealed class CombatSession
     {
+        private sealed class BeamLock
+        {
+            public EnemyLease Target;
+            public float Duration;
+            public float DamageTimer;
+            public int Stage = 1;
+        }
+
         private readonly List<TowerRuntime> towers = new List<TowerRuntime>();
         private readonly List<ProjectileLease> projectiles = new List<ProjectileLease>();
+        private readonly List<EnemyLease> areaCandidates = new List<EnemyLease>();
+        private readonly List<SegmentHit> segmentCandidates = new List<SegmentHit>();
+        private readonly HashSet<EnemyLease> chainHits = new HashSet<EnemyLease>();
+        private readonly Dictionary<TowerRuntime, BeamLock> beams = new Dictionary<TowerRuntime, BeamLock>();
         public EnemySession Enemies { get; }
         public PlacementValidator Placement { get; }
         public ProjectilePool ProjectilePool { get; }
@@ -20,6 +32,8 @@ namespace MedievalDefense.Application
         public event Action<TowerRuntime> TowerRemoved;
         public event Action<ProjectileLease> ProjectileLaunched;
         public event Action<ProjectileLease, ProjectileOutcome> ProjectileRemoved;
+        public event Action<Vector2, float, AttackBehavior> AreaTriggered;
+        public event Action<Vector2, Vector2> ChainJumped;
 
         public CombatSession(EnemySession enemies, PlacementValidator placement, int initialProjectileCapacity = 32)
         {
@@ -52,12 +66,22 @@ namespace MedievalDefense.Application
         public bool RemoveTower(TowerRuntime tower)
         {
             if (tower == null || !towers.Remove(tower)) return false;
+            beams.Remove(tower);
             tower.Remove();
             TowerRemoved?.Invoke(tower);
             return true;
         }
 
-        // Stable order: enemies move/arrive, towers acquire/fire, projectiles track/impact.
+        public bool TryGetBeam(TowerRuntime tower, out EnemyLease target, out int stage)
+        {
+            if (tower != null && tower.IsActive && beams.TryGetValue(tower, out var beam) && EnemyQueries.Eligible(beam.Target))
+            { target = beam.Target; stage = beam.Stage; return true; }
+            target = default; stage = 0; return false;
+        }
+
+        public void ClearBeams() => beams.Clear();
+
+        // Spawns are scheduled by LevelSession before this call. Movement/arrival precedes attacks and projectile impacts.
         public void Tick(float deltaTime, Func<bool> shouldStop = null)
         {
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0)
@@ -68,33 +92,139 @@ namespace MedievalDefense.Application
             for (int i = 0; i < towers.Count; i++)
             {
                 var tower = towers[i];
+                if (tower.Stats.Behavior == AttackBehavior.InfernoBeam) { TickInferno(tower, deltaTime); continue; }
                 tower.AdvanceCooldown(deltaTime);
                 if (tower.Cooldown > 0) continue;
                 var target = FirstTargeting.Select(tower.Position, tower.Stats.Range, Enemies.Active);
                 if (!target.IsCurrent || !tower.TryFire()) continue;
-                var projectile = ProjectilePool.Acquire(tower, target);
-                projectiles.Add(projectile);
-                ProjectileLaunched?.Invoke(projectile);
+                Fire(tower, target);
             }
             for (int i = projectiles.Count - 1; i >= 0; i--)
             {
                 var lease = projectiles[i];
-                var result = lease.Tick(deltaTime);
-                if (result == ProjectileOutcome.None) continue;
-                if (result == ProjectileOutcome.Impact)
+                var projectile = lease.Projectile;
+                var outcome = lease.Tick(deltaTime);
+                if (projectile.Kind == ProjectileKind.Piercing)
                 {
-                    var projectile = lease.Projectile;
-                    var target = projectile.Target;
-                    if (target.IsCurrent && target.Enemy.State == EnemyLifecycle.Alive)
+                    EnemyQueries.AlongSegment(projectile.PreviousPosition, projectile.Position,
+                        projectile.Source.Stats.CollisionRadius, Enemies.Active, projectile.HitHistory, segmentCandidates);
+                    for (int hit = 0; hit < segmentCandidates.Count && projectile.HitCount < projectile.Source.Stats.MaxTargets; hit++)
                     {
-                        float actual = Mathf.Min(target.Enemy.Health, projectile.Damage);
-                        if (Enemies.Damage(target, projectile.Damage)) projectile.Source.RecordDamage(actual);
+                        var enemy = segmentCandidates[hit].Lease;
+                        if (!EnemyQueries.Eligible(enemy) || !projectile.MarkHit(enemy)) continue;
+                        ApplyDamage(projectile.Source, enemy, projectile.Damage, projectile.Source.Stats.DamageType);
                     }
+                    if (projectile.HitCount >= projectile.Source.Stats.MaxTargets) outcome = ProjectileOutcome.Impact;
                 }
+                else if (outcome == ProjectileOutcome.Impact && projectile.Kind == ProjectileKind.FixedArea)
+                {
+                    DamageArea(projectile.Source, projectile.Destination, projectile.Source.Stats.EffectRadius,
+                        projectile.Damage, projectile.Source.Stats.DamageType, false);
+                    AreaTriggered?.Invoke(projectile.Destination, projectile.Source.Stats.EffectRadius, AttackBehavior.FixedAreaProjectile);
+                }
+                else if (outcome == ProjectileOutcome.Impact)
+                    ApplyDamage(projectile.Source, projectile.Target, projectile.Damage, projectile.Source.Stats.DamageType);
+                if (outcome == ProjectileOutcome.None) continue;
                 projectiles.RemoveAt(i);
-                ProjectileRemoved?.Invoke(lease, result);
+                ProjectileRemoved?.Invoke(lease, outcome);
                 ProjectilePool.Release(lease);
             }
+        }
+
+        private void Fire(TowerRuntime tower, EnemyLease target)
+        {
+            switch (tower.Stats.Behavior)
+            {
+                case AttackBehavior.SingleTargetTrackingProjectile:
+                    Launch(ProjectilePool.Acquire(tower, target)); break;
+                case AttackBehavior.FixedAreaProjectile:
+                    Launch(ProjectilePool.AcquireFixedArea(tower, target, target.Enemy.Position)); break;
+                case AttackBehavior.FrostBurst:
+                    Vector2 center = target.Enemy.Position;
+                    DamageArea(tower, center, tower.Stats.EffectRadius, tower.Stats.Damage,
+                        tower.Stats.DamageType, true);
+                    AreaTriggered?.Invoke(center, tower.Stats.EffectRadius, AttackBehavior.FrostBurst);
+                    break;
+                case AttackBehavior.ChainLightning:
+                    Chain(tower, target); break;
+                case AttackBehavior.PiercingProjectile:
+                    Vector2 direction = target.Enemy.Position - tower.Position;
+                    if (direction.sqrMagnitude > 0) Launch(ProjectilePool.AcquirePiercing(tower, target, direction));
+                    break;
+            }
+        }
+
+        private void Launch(ProjectileLease lease)
+        {
+            projectiles.Add(lease);
+            ProjectileLaunched?.Invoke(lease);
+        }
+
+        private void DamageArea(TowerRuntime source, Vector2 center, float radius, float raw, DamageType type, bool slow)
+        {
+            EnemyQueries.InRadius(center, radius, Enemies.Active, areaCandidates);
+            for (int i = 0; i < areaCandidates.Count; i++)
+            {
+                var enemy = areaCandidates[i];
+                if (!EnemyQueries.Eligible(enemy)) continue;
+                ApplyDamage(source, enemy, raw, type);
+                if (slow && EnemyQueries.Eligible(enemy))
+                    enemy.ApplySlow(source.RuntimeId, source.Stats.SlowStrength, source.Stats.SlowDuration);
+            }
+        }
+
+        private void Chain(TowerRuntime source, EnemyLease first)
+        {
+            chainHits.Clear();
+            var current = first;
+            float raw = source.Stats.Damage;
+            for (int count = 0; count < source.Stats.MaxTargets && EnemyQueries.Eligible(current); count++)
+            {
+                Vector2 point = current.Enemy.Position;
+                if (count == 0) ChainJumped?.Invoke(source.Position, point);
+                chainHits.Add(current);
+                ApplyDamage(source, current, raw, source.Stats.DamageType);
+                if (count + 1 >= source.Stats.MaxTargets) break;
+                var next = EnemyQueries.Nearest(point, source.Stats.JumpDistance, Enemies.Active, chainHits);
+                if (!next.IsCurrent) break;
+                ChainJumped?.Invoke(point, next.Enemy.Position);
+                current = next;
+                raw *= source.Stats.DamageFalloff;
+            }
+        }
+
+        private void TickInferno(TowerRuntime tower, float deltaTime)
+        {
+            if (!beams.TryGetValue(tower, out var beam))
+            { beam = new BeamLock(); beams.Add(tower, beam); }
+            if (!EnemyQueries.Eligible(beam.Target) ||
+                (beam.Target.Enemy.Position - tower.Position).sqrMagnitude >
+                (tower.Stats.Range + 0.0001f) * (tower.Stats.Range + 0.0001f))
+            { beam.Target = default; beam.Duration = 0; beam.DamageTimer = 0; beam.Stage = 1; }
+            if (!beam.Target.IsCurrent)
+                beam.Target = FirstTargeting.Select(tower.Position, tower.Stats.Range, Enemies.Active);
+            if (!beam.Target.IsCurrent) return;
+            beam.Duration += deltaTime;
+            beam.DamageTimer += deltaTime;
+            beam.Stage = beam.Duration + 0.000001f >= 4f ? 3 : beam.Duration + 0.000001f >= 2f ? 2 : 1;
+            while (beam.DamageTimer + 0.000001f >= tower.Stats.AttackInterval && EnemyQueries.Eligible(beam.Target))
+            {
+                float intervalStart = beam.Duration - beam.DamageTimer;
+                beam.DamageTimer -= tower.Stats.AttackInterval;
+                float dps = intervalStart + 0.000001f >= 4f ? tower.Stats.Stage3Dps :
+                    intervalStart + 0.000001f >= 2f ? tower.Stats.Stage2Dps : tower.Stats.Damage;
+                ApplyDamage(tower, beam.Target, dps * tower.Stats.AttackInterval, tower.Stats.DamageType);
+                tower.RecordBeamTick();
+            }
+        }
+
+        private void ApplyDamage(TowerRuntime source, EnemyLease target, float raw, DamageType type)
+        {
+            if (!EnemyQueries.Eligible(target)) return;
+            float resolved = DamageResolver.Resolve(raw, target.Enemy.PhysicalArmor, type);
+            float actual = Mathf.Min(target.Enemy.Health, resolved);
+            if (actual <= 0) return;
+            if (Enemies.Damage(target, resolved)) source.RecordDamage(actual);
         }
 
         public void Reset()
@@ -105,7 +235,7 @@ namespace MedievalDefense.Application
                 ProjectileRemoved?.Invoke(lease, ProjectileOutcome.Cancelled);
                 ProjectilePool.Release(lease);
             }
-            projectiles.Clear();
+            projectiles.Clear(); beams.Clear(); areaCandidates.Clear(); segmentCandidates.Clear(); chainHits.Clear();
             for (int i = towers.Count - 1; i >= 0; i--) RemoveTower(towers[i]);
             Enemies.Reset();
         }

@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MedievalDefense.Domain
 {
     public enum EnemyLifecycle { Inactive, Alive, Dead, ReachedDestination }
     public enum EnemyOutcome { None, Died, ReachedDestination }
+    public enum StatusEffectType { Slow }
 
     public readonly struct EnemyStats
     {
@@ -13,19 +15,26 @@ namespace MedievalDefense.Domain
         public readonly float BaseSpeed;
         public readonly int CastleDamage;
         public readonly int KillReward;
+        public readonly float PhysicalArmor;
+        public readonly float CollisionRadius;
 
-        public EnemyStats(string id, float maximumHealth, float baseSpeed, int castleDamage, int killReward)
+        public EnemyStats(string id, float maximumHealth, float baseSpeed, int castleDamage, int killReward,
+            float physicalArmor = 0, float collisionRadius = 0.2f)
         {
             if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Enemy identifier is required.", nameof(id));
             if (!Finite(maximumHealth) || maximumHealth <= 0) throw new ArgumentOutOfRangeException(nameof(maximumHealth));
             if (!Finite(baseSpeed) || baseSpeed <= 0) throw new ArgumentOutOfRangeException(nameof(baseSpeed));
             if (castleDamage < 0) throw new ArgumentOutOfRangeException(nameof(castleDamage));
             if (killReward < 0) throw new ArgumentOutOfRangeException(nameof(killReward));
+            if (!Finite(physicalArmor) || physicalArmor < 0) throw new ArgumentOutOfRangeException(nameof(physicalArmor));
+            if (!Finite(collisionRadius) || collisionRadius <= 0) throw new ArgumentOutOfRangeException(nameof(collisionRadius));
             Id = id;
             MaximumHealth = maximumHealth;
             BaseSpeed = baseSpeed;
             CastleDamage = castleDamage;
             KillReward = killReward;
+            PhysicalArmor = physicalArmor;
+            CollisionRadius = collisionRadius;
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
@@ -41,6 +50,15 @@ namespace MedievalDefense.Domain
         private float distance;
         private float speedMultiplier;
         private EnemyLifecycle state;
+        private readonly List<SlowEffect> slows = new List<SlowEffect>();
+
+        private struct SlowEffect
+        {
+            public StatusEffectType Type;
+            public int Source;
+            public float Strength;
+            public float Remaining;
+        }
 
         public int RuntimeId { get; } = ++nextRuntimeId;
         public int Generation => generation;
@@ -50,7 +68,20 @@ namespace MedievalDefense.Domain
         public float Health => health;
         public float MaximumHealth => stats.MaximumHealth;
         public float BaseSpeed => stats.BaseSpeed;
-        public float EffectiveSpeed => stats.BaseSpeed * speedMultiplier;
+        public float EffectiveSpeed => stats.BaseSpeed * speedMultiplier * (1f - StrongestSlow);
+        public float PhysicalArmor => stats.PhysicalArmor;
+        public float CollisionRadius => stats.CollisionRadius;
+        public int ActiveSlowCount => slows.Count;
+        public float StrongestSlow
+        {
+            get
+            {
+                float strongest = 0;
+                for (int i = 0; i < slows.Count; i++)
+                    if (slows[i].Type == StatusEffectType.Slow) strongest = Mathf.Max(strongest, slows[i].Strength);
+                return strongest;
+            }
+        }
         public int CastleDamage => stats.CastleDamage;
         public int KillReward => stats.KillReward;
         public float DistanceTravelled => distance;
@@ -69,6 +100,7 @@ namespace MedievalDefense.Domain
             health = definition.MaximumHealth;
             distance = 0;
             speedMultiplier = 1;
+            slows.Clear();
             state = EnemyLifecycle.Alive;
             generation++;
             return new EnemyLease(this, generation);
@@ -81,6 +113,13 @@ namespace MedievalDefense.Domain
             if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return EnemyOutcome.None;
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime) || deltaTime < 0) throw new ArgumentOutOfRangeException(nameof(deltaTime));
             if (deltaTime == 0) return EnemyOutcome.None;
+            for (int i = slows.Count - 1; i >= 0; i--)
+            {
+                var effect = slows[i];
+                effect.Remaining -= deltaTime;
+                if (effect.Remaining <= 0) slows.RemoveAt(i);
+                else slows[i] = effect;
+            }
             float step = EffectiveSpeed * deltaTime;
             if (float.IsInfinity(step)) step = float.MaxValue;
             distance = Mathf.Min(route.TotalLength, distance + step);
@@ -107,6 +146,24 @@ namespace MedievalDefense.Domain
             return true;
         }
 
+        public bool ApplySlow(int token, int source, float strength, float duration)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive) return false;
+            if (source < 0 || float.IsNaN(strength) || float.IsInfinity(strength) || strength < 0 || strength >= 1 ||
+                float.IsNaN(duration) || float.IsInfinity(duration) || duration <= 0) return false;
+            for (int i = 0; i < slows.Count; i++)
+            {
+                if (slows[i].Source != source) continue;
+                var effect = slows[i];
+                effect.Strength = strength;
+                effect.Remaining = duration;
+                slows[i] = effect;
+                return true;
+            }
+            slows.Add(new SlowEffect { Type = StatusEffectType.Slow, Source = source, Strength = strength, Remaining = duration });
+            return true;
+        }
+
         public bool Release(int token)
         {
             if (!IsLeaseCurrent(token)) return false;
@@ -115,12 +172,13 @@ namespace MedievalDefense.Domain
             health = 0;
             distance = 0;
             speedMultiplier = 0;
+            slows.Clear();
             state = EnemyLifecycle.Inactive;
             return true;
         }
     }
 
-    public readonly struct EnemyLease
+    public readonly struct EnemyLease : IEquatable<EnemyLease>
     {
         public readonly EnemyRuntime Enemy;
         public readonly int Generation;
@@ -129,5 +187,10 @@ namespace MedievalDefense.Domain
         public EnemyOutcome Tick(float deltaTime) => Enemy == null ? EnemyOutcome.None : Enemy.Tick(Generation, deltaTime);
         public EnemyOutcome TakeDamage(float amount) => Enemy == null ? EnemyOutcome.None : Enemy.TakeDamage(Generation, amount);
         public bool SetSpeedMultiplier(float multiplier) => Enemy != null && Enemy.SetSpeedMultiplier(Generation, multiplier);
+        public bool ApplySlow(int source, float strength, float duration) =>
+            Enemy != null && Enemy.ApplySlow(Generation, source, strength, duration);
+        public bool Equals(EnemyLease other) => Enemy == other.Enemy && Generation == other.Generation;
+        public override bool Equals(object obj) => obj is EnemyLease other && Equals(other);
+        public override int GetHashCode() => ((Enemy == null ? 0 : Enemy.RuntimeId) * 397) ^ Generation;
     }
 }

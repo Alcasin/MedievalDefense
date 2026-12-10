@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/M3_WavesEconomyVerticalSlice.unity
     guid: 36bed90d496de384ebfab7347436d24c
+  - enabled: 1
+    path: Assets/_Project/Scenes/M4_AdvancedCombat.unity
+    guid: bb09d2c1da979f843a3e75a1f72ac3ff
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

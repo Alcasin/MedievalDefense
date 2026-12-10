@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MedievalDefense.Domain
 {
-    public enum AttackBehavior { SingleTargetTrackingProjectile }
+    public enum AttackBehavior { SingleTargetTrackingProjectile, FixedAreaProjectile, FrostBurst, ChainLightning, PiercingProjectile, InfernoBeam }
 
     public readonly struct TowerStats
     {
@@ -16,10 +16,24 @@ namespace MedievalDefense.Domain
         public readonly float ProjectileSpeed;
         public readonly int PurchasePrice;
         public readonly AttackBehavior Behavior;
+        public readonly DamageType DamageType;
+        public readonly float EffectRadius;
+        public readonly float SlowStrength;
+        public readonly float SlowDuration;
+        public readonly int MaxTargets;
+        public readonly float JumpDistance;
+        public readonly float DamageFalloff;
+        public readonly float MaxTravelDistance;
+        public readonly float CollisionRadius;
+        public readonly float Stage2Dps;
+        public readonly float Stage3Dps;
 
         public TowerStats(string id, string displayName, float damage, float attackInterval,
             float range, float footprintRadius, float projectileSpeed, int purchasePrice,
-            AttackBehavior behavior = AttackBehavior.SingleTargetTrackingProjectile)
+            AttackBehavior behavior = AttackBehavior.SingleTargetTrackingProjectile,
+            DamageType damageType = DamageType.Physical, float effectRadius = 0, float slowStrength = 0,
+            float slowDuration = 0, int maxTargets = 0, float jumpDistance = 0, float damageFalloff = 0,
+            float maxTravelDistance = 0, float collisionRadius = 0, float stage2Dps = 0, float stage3Dps = 0)
         {
             if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("Tower ID is required.", nameof(id));
             if (string.IsNullOrWhiteSpace(displayName)) throw new ArgumentException("Display name is required.", nameof(displayName));
@@ -27,13 +41,35 @@ namespace MedievalDefense.Domain
                 !ValidPositive(footprintRadius) || !ValidPositive(projectileSpeed))
                 throw new ArgumentOutOfRangeException(nameof(damage), "Tower values must be positive and finite.");
             if (purchasePrice < 0) throw new ArgumentOutOfRangeException(nameof(purchasePrice));
-            if (behavior != AttackBehavior.SingleTargetTrackingProjectile) throw new ArgumentOutOfRangeException(nameof(behavior));
+            if (!Finite(effectRadius) || effectRadius < 0 || !Finite(slowStrength) || slowStrength < 0 || slowStrength >= 1 ||
+                !Finite(slowDuration) || slowDuration < 0 || maxTargets < 0 || !Finite(jumpDistance) || jumpDistance < 0 ||
+                !Finite(damageFalloff) || damageFalloff < 0 || !Finite(maxTravelDistance) || maxTravelDistance < 0 ||
+                !Finite(collisionRadius) || collisionRadius < 0 || !Finite(stage2Dps) || stage2Dps < 0 ||
+                !Finite(stage3Dps) || stage3Dps < 0)
+                throw new ArgumentOutOfRangeException(nameof(effectRadius), "Special attack values must be finite and nonnegative.");
+            if (!Enum.IsDefined(typeof(AttackBehavior), behavior) || !Enum.IsDefined(typeof(DamageType), damageType))
+                throw new ArgumentOutOfRangeException(nameof(behavior));
+            if ((behavior == AttackBehavior.FixedAreaProjectile || behavior == AttackBehavior.FrostBurst) && !ValidPositive(effectRadius))
+                throw new ArgumentOutOfRangeException(nameof(effectRadius));
+            if (behavior == AttackBehavior.FrostBurst && (!ValidPositive(slowDuration) || !Finite(slowStrength) || slowStrength < 0 || slowStrength >= 1))
+                throw new ArgumentOutOfRangeException(nameof(slowStrength));
+            if (behavior == AttackBehavior.ChainLightning && (maxTargets <= 0 || !ValidPositive(jumpDistance) ||
+                !ValidPositive(damageFalloff) || damageFalloff > 1)) throw new ArgumentOutOfRangeException(nameof(maxTargets));
+            if (behavior == AttackBehavior.PiercingProjectile && (maxTargets <= 0 || !ValidPositive(maxTravelDistance) ||
+                !ValidPositive(collisionRadius))) throw new ArgumentOutOfRangeException(nameof(maxTargets));
+            if (behavior == AttackBehavior.InfernoBeam && (!ValidPositive(stage2Dps) || !ValidPositive(stage3Dps) ||
+                stage2Dps < damage || stage3Dps < stage2Dps)) throw new ArgumentOutOfRangeException(nameof(stage2Dps));
             Id = id; DisplayName = displayName; Damage = damage; AttackInterval = attackInterval;
             Range = range; FootprintRadius = footprintRadius; ProjectileSpeed = projectileSpeed;
             PurchasePrice = purchasePrice; Behavior = behavior;
+            DamageType = damageType; EffectRadius = effectRadius; SlowStrength = slowStrength;
+            SlowDuration = slowDuration; MaxTargets = maxTargets; JumpDistance = jumpDistance;
+            DamageFalloff = damageFalloff; MaxTravelDistance = maxTravelDistance;
+            CollisionRadius = collisionRadius; Stage2Dps = stage2Dps; Stage3Dps = stage3Dps;
         }
 
         private static bool ValidPositive(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value > 0;
+        private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 
     public sealed class TowerRuntime
@@ -72,6 +108,11 @@ namespace MedievalDefense.Domain
         public void RecordDamage(float actualDamage)
         {
             if (Finite(actualDamage) && actualDamage > 0) TotalDamageDealt += actualDamage;
+        }
+
+        public void RecordBeamTick()
+        {
+            if (IsActive) ShotsFired++;
         }
 
         public void Remove() { IsActive = false; Cooldown = 0; }
