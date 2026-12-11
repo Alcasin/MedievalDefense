@@ -48,8 +48,9 @@ namespace MedievalDefense.Application
         public int StartingCastleHealth { get; }
         public WavePlan[] Waves { get; }
         public TowerStats[] Towers { get; }
+        public UpgradeCatalog Upgrades { get; }
         public LevelPlan(string id, string displayName, int startingGold, int startingCastleHealth,
-            WavePlan[] waves, TowerStats[] towers)
+            WavePlan[] waves, TowerStats[] towers, UpgradeSpec[] upgrades = null)
         {
             if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(displayName) ||
                 startingGold < 0 || startingCastleHealth <= 0 || waves == null || waves.Length == 0 ||
@@ -62,6 +63,7 @@ namespace MedievalDefense.Application
             Id = id; DisplayName = displayName; StartingGold = startingGold;
             StartingCastleHealth = startingCastleHealth;
             Waves = (WavePlan[])waves.Clone(); Towers = (TowerStats[])towers.Clone();
+            if (upgrades != null) Upgrades = new UpgradeCatalog(Towers, upgrades);
         }
 
         public bool TryGetTower(string id, out TowerStats stats)
@@ -105,6 +107,7 @@ namespace MedievalDefense.Application
         [SerializeField] private string routeBId;
         [SerializeField] private WaveDefinition[] waves;
         [SerializeField] private TowerDefinition[] availableTowers;
+        [SerializeField] private TowerUpgradeDefinition[] availableUpgrades;
         public string DisplayName => displayName;
         public WaveDefinition[] Waves => waves;
 
@@ -128,7 +131,23 @@ namespace MedievalDefense.Application
                 if (availableTowers[i] == null) throw new ArgumentException("Missing tower definition.");
                 towers[i] = availableTowers[i].ToStats();
             }
-            return new LevelPlan(levelId, displayName, startingGold, startingCastleHealth, plans, towers);
+            UpgradeSpec[] upgrades = null;
+            if (availableUpgrades != null && availableUpgrades.Length > 0)
+            {
+                upgrades = new UpgradeSpec[availableUpgrades.Length];
+                for (int i = 0; i < upgrades.Length; i++)
+                {
+                    if (availableUpgrades[i] == null) throw new ArgumentException("Missing upgrade definition.");
+                    bool found = false;
+                    foreach (var tower in towers)
+                    {
+                        if (tower.Id != availableUpgrades[i].TowerId) continue;
+                        upgrades[i] = availableUpgrades[i].ToSpec(tower); found = true; break;
+                    }
+                    if (!found) throw new ArgumentException("Upgrade references an unavailable tower.");
+                }
+            }
+            return new LevelPlan(levelId, displayName, startingGold, startingCastleHealth, plans, towers, upgrades);
         }
     }
 }

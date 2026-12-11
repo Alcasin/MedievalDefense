@@ -6,7 +6,7 @@ namespace MedievalDefense.Domain
 {
     public enum EnemyLifecycle { Inactive, Alive, Dead, ReachedDestination }
     public enum EnemyOutcome { None, Died, ReachedDestination }
-    public enum StatusEffectType { Slow }
+    public enum StatusEffectType { Slow, ArmorBreak }
     public enum BossPhase { Normal, Enraged, Berserk }
 
     public readonly struct EnemyStats
@@ -84,9 +84,11 @@ namespace MedievalDefense.Domain
         private float timeSinceDamage;
         private BossPhase phase;
         private EnemyLifecycle state;
-        private readonly List<SlowEffect> slows = new List<SlowEffect>();
+        private readonly List<TimedEffect> slows = new List<TimedEffect>();
+        private readonly List<TimedEffect> armorBreaks = new List<TimedEffect>();
+        private float freezeRemaining, freezeImmunity;
 
-        private struct SlowEffect
+        private struct TimedEffect
         {
             public StatusEffectType Type;
             public int Source;
@@ -106,7 +108,7 @@ namespace MedievalDefense.Domain
         {
             get
             {
-                float speed = stats.BaseSpeed * speedMultiplier * PhaseMultiplier * (1f + haste) *
+                float speed = (freezeRemaining > 0 ? 0 : stats.BaseSpeed) * speedMultiplier * PhaseMultiplier * (1f + haste) *
                     (1f - StrongestSlow * (1f - stats.SlowResistance));
                 return float.IsNaN(speed) ? 0 : float.IsInfinity(speed) ? float.MaxValue : Mathf.Max(0, speed);
             }
@@ -124,6 +126,18 @@ namespace MedievalDefense.Domain
         public bool IsRegenerating => state == EnemyLifecycle.Alive && stats.RegenerationRate > 0 &&
             health < stats.MaximumHealth && timeSinceDamage >= stats.RegenerationDelay;
         public float PhysicalArmor => stats.PhysicalArmor;
+        public float EffectivePhysicalArmor
+        {
+            get
+            {
+                float strongest = 0;
+                for (int i = 0; i < armorBreaks.Count; i++) strongest = Mathf.Max(strongest, armorBreaks[i].Strength);
+                return Mathf.Max(0, stats.PhysicalArmor * (1f - strongest));
+            }
+        }
+        public bool IsFrozen => freezeRemaining > 0;
+        public float FreezeRemaining => freezeRemaining;
+        public float FreezeImmunityRemaining => freezeImmunity;
         public float CollisionRadius => stats.CollisionRadius;
         public int ActiveSlowCount => slows.Count;
         public float StrongestSlow
@@ -158,6 +172,7 @@ namespace MedievalDefense.Domain
             speedMultiplier = 1;
             haste = 0; timeSinceDamage = 0; phase = BossPhase.Normal;
             slows.Clear();
+            armorBreaks.Clear(); freezeRemaining = 0; freezeImmunity = 0;
             state = EnemyLifecycle.Alive;
             generation++;
             return new EnemyLease(this, generation);
@@ -177,6 +192,17 @@ namespace MedievalDefense.Domain
                 if (effect.Remaining <= 0) slows.RemoveAt(i);
                 else slows[i] = effect;
             }
+            for (int i = armorBreaks.Count - 1; i >= 0; i--)
+            {
+                var effect = armorBreaks[i]; effect.Remaining -= deltaTime;
+                if (effect.Remaining <= 0) armorBreaks.RemoveAt(i); else armorBreaks[i] = effect;
+            }
+            if (freezeRemaining > 0)
+            {
+                freezeRemaining = Mathf.Max(0, freezeRemaining - deltaTime);
+                if (freezeRemaining <= 0) freezeImmunity = stats.IsBoss ? 4f : 2f;
+            }
+            else freezeImmunity = Mathf.Max(0, freezeImmunity - deltaTime);
             timeSinceDamage += deltaTime;
             float step = EffectiveSpeed * deltaTime;
             if (float.IsInfinity(step)) step = float.MaxValue;
@@ -250,7 +276,29 @@ namespace MedievalDefense.Domain
                 slows[i] = effect;
                 return true;
             }
-            slows.Add(new SlowEffect { Type = StatusEffectType.Slow, Source = source, Strength = strength, Remaining = duration });
+            slows.Add(new TimedEffect { Type = StatusEffectType.Slow, Source = source, Strength = strength, Remaining = duration });
+            return true;
+        }
+
+        public bool ApplyArmorBreak(int token, int source, float strength, float duration)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive || source < 0 ||
+                !Finite(strength) || strength <= 0 || strength >= 1 || !Finite(duration) || duration <= 0) return false;
+            for (int i = 0; i < armorBreaks.Count; i++)
+            {
+                if (armorBreaks[i].Source != source) continue;
+                armorBreaks[i] = new TimedEffect { Type = StatusEffectType.ArmorBreak, Source = source, Strength = strength, Remaining = duration };
+                return true;
+            }
+            armorBreaks.Add(new TimedEffect { Type = StatusEffectType.ArmorBreak, Source = source, Strength = strength, Remaining = duration });
+            return true;
+        }
+
+        public bool ApplyFreeze(int token, float duration)
+        {
+            if (!IsLeaseCurrent(token) || state != EnemyLifecycle.Alive || !Finite(duration) || duration <= 0 ||
+                freezeRemaining > 0 || freezeImmunity > 0) return false;
+            freezeRemaining = stats.IsBoss ? duration * 0.25f : duration;
             return true;
         }
 
@@ -264,6 +312,7 @@ namespace MedievalDefense.Domain
             speedMultiplier = 0;
             haste = 0; timeSinceDamage = 0; phase = BossPhase.Normal;
             slows.Clear();
+            armorBreaks.Clear(); freezeRemaining = 0; freezeImmunity = 0;
             state = EnemyLifecycle.Inactive;
             return true;
         }
@@ -283,6 +332,9 @@ namespace MedievalDefense.Domain
         public bool SetSpeedMultiplier(float multiplier) => Enemy != null && Enemy.SetSpeedMultiplier(Generation, multiplier);
         public bool ApplySlow(int source, float strength, float duration) =>
             Enemy != null && Enemy.ApplySlow(Generation, source, strength, duration);
+        public bool ApplyArmorBreak(int source, float strength, float duration) =>
+            Enemy != null && Enemy.ApplyArmorBreak(Generation, source, strength, duration);
+        public bool ApplyFreeze(float duration) => Enemy != null && Enemy.ApplyFreeze(Generation, duration);
         public bool Equals(EnemyLease other) => Enemy == other.Enemy && Generation == other.Generation;
         public override bool Equals(object obj) => obj is EnemyLease other && Equals(other);
         public override int GetHashCode() => ((Enemy == null ? 0 : Enemy.RuntimeId) * 397) ^ Generation;

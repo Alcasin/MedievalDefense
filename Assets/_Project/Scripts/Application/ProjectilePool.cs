@@ -17,11 +17,11 @@ namespace MedievalDefense.Application
             for (int i = 0; i < initialCapacity; i++) Add();
         }
 
-        public ProjectileLease Acquire(TowerRuntime source, EnemyLease target, float lifetime = 12)
+        public ProjectileLease Acquire(TowerRuntime source, EnemyLease target, float lifetime = 12, float damage = -1)
         {
             if (free.Count == 0) Add();
             var projectile = free.Pop();
-            try { return projectile.Activate(source, target, source.Stats.Damage, source.Stats.ProjectileSpeed, lifetime); }
+            try { return projectile.Activate(source, target, damage > 0 ? damage : source.Stats.Damage, source.Stats.ProjectileSpeed, lifetime); }
             catch { free.Push(projectile); throw; }
         }
 

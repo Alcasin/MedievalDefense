@@ -7,6 +7,8 @@ using UnityEngine.UI;
 
 namespace MedievalDefense.Presentation
 {
+    public enum TowerPanelMode { Shop, Management }
+
     public sealed class M3GameController : MonoBehaviour, IPlacementInputController
     {
         [SerializeField] private LevelDefinition level;
@@ -36,6 +38,14 @@ namespace MedievalDefense.Presentation
         [SerializeField] private Button speedButton;
         [SerializeField] private Button autoButton;
         [SerializeField] private Button previewButton;
+        [SerializeField] private Button upgradeButtonA;
+        [SerializeField] private Button upgradeButtonB;
+        [SerializeField] private Text upgradeLabelA;
+        [SerializeField] private Text upgradeLabelB;
+        [SerializeField] private RectTransform shopPanel;
+        [SerializeField] private RectTransform managementPanel;
+        [SerializeField] private Text managementDetailsText;
+        [SerializeField] private Button closeManagementButton;
         [SerializeField] private Rect buildableBounds = new Rect(-2.55f, -3.35f, 5.1f, 7f);
         [SerializeField] private Rect staticObstacle = new Rect(1.25f, 1.05f, 0.5f, 0.55f);
         [SerializeField] private float roadHalfWidth = 0.25f;
@@ -52,7 +62,9 @@ namespace MedievalDefense.Presentation
         private readonly Dictionary<int, GameObject> towerViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, GameObject> projectileViews = new Dictionary<int, GameObject>();
         private readonly Stack<GameObject> freeProjectileViews = new Stack<GameObject>();
-        private readonly Dictionary<int, BeamVisual> beamViews = new Dictionary<int, BeamVisual>();
+        private readonly Dictionary<int, BeamVisual[]> beamViews = new Dictionary<int, BeamVisual[]>();
+        private readonly List<EnemyLease> beamTargets = new List<EnemyLease>();
+        private readonly List<int> beamStages = new List<int>();
         private readonly List<TimedVisual> timedVisuals = new List<TimedVisual>();
         private struct BeamVisual { public LineRenderer Outer; public LineRenderer Inner; }
         private struct TimedVisual { public GameObject View; public double Expiration; }
@@ -74,6 +86,9 @@ namespace MedievalDefense.Presentation
         private Text speedLabel;
         private Text pauseLabel;
         private Text previewLabel;
+        private UpgradeSpec shownUpgradeA, shownUpgradeB;
+        private float lastUpgradeTime = -100;
+        private TowerPanelMode panelMode = TowerPanelMode.Shop;
 
         public LevelSession Session => session;
         public TowerDefinition Archer => archer;
@@ -82,6 +97,7 @@ namespace MedievalDefense.Presentation
         public bool HasPreview => previewHasPosition;
         public Vector2 ProposedPosition => proposedPosition;
         public TowerRuntime SelectedTower => selectedTower;
+        public TowerPanelMode PanelMode => panelMode;
 
         private void Awake()
         {
@@ -146,7 +162,9 @@ namespace MedievalDefense.Presentation
                 if (lease.Enemy.IsBoss)
                     baseColor = lease.Enemy.Phase == BossPhase.Berserk ? new Color(1f, 0.2f, 0.12f) :
                         lease.Enemy.Phase == BossPhase.Enraged ? new Color(1f, 0.55f, 0.12f) : baseColor;
-                renderer.color = lease.Enemy.Health < previous ? Color.red : lease.Enemy.StrongestSlow > 0 ?
+                renderer.color = lease.Enemy.IsFrozen ? new Color(0.55f, 0.95f, 1f) :
+                    lease.Enemy.Health < previous ? Color.red : lease.Enemy.EffectivePhysicalArmor < lease.Enemy.PhysicalArmor ?
+                    new Color(1f, 0.65f, 0.25f) : lease.Enemy.StrongestSlow > 0 ?
                     new Color(0.45f, 0.85f, 1f) : lease.Enemy.Health > previous || lease.Enemy.IsRegenerating ?
                     new Color(0.4f, 1f, 0.5f) : lease.Enemy.Haste > 0 ? new Color(0.95f, 0.95f, 0.45f) : baseColor;
                 enemyHealth[lease.Enemy.RuntimeId] = lease.Enemy.Health;
@@ -157,21 +175,24 @@ namespace MedievalDefense.Presentation
                     view.transform.position = lease.Projectile.Position;
             foreach (var tower in session.Combat.Towers)
             {
-                if (!beamViews.TryGetValue(tower.RuntimeId, out var beam)) continue;
-                EnemyLease target = default;
-                int stage = 0;
-                bool active = (session.State == LevelState.Combat || session.State == LevelState.TacticalPause) &&
-                    session.Combat.TryGetBeam(tower, out target, out stage);
-                beam.Outer.gameObject.SetActive(active); beam.Inner.gameObject.SetActive(active);
-                if (!active) continue;
-                beam.Outer.SetPosition(0, tower.Position); beam.Outer.SetPosition(1, target.Enemy.Position);
-                beam.Inner.SetPosition(0, tower.Position); beam.Inner.SetPosition(1, target.Enemy.Position);
-                beam.Outer.widthMultiplier = stage == 3 ? 0.22f : stage == 2 ? 0.15f : 0.1f;
-                beam.Inner.widthMultiplier = stage == 3 ? 0.1f : stage == 2 ? 0.07f : 0.045f;
-                beam.Outer.startColor = beam.Outer.endColor = stage == 3 ? new Color(1f, 0.85f, 0.2f) :
-                    stage == 2 ? new Color(1f, 0.48f, 0.05f) : new Color(0.95f, 0.24f, 0.03f);
-                beam.Inner.startColor = beam.Inner.endColor = stage == 3 ? Color.white :
-                    stage == 2 ? new Color(1f, 0.9f, 0.35f) : new Color(1f, 0.65f, 0.18f);
+                if (!beamViews.TryGetValue(tower.RuntimeId, out var visuals)) continue;
+                int count = (session.State == LevelState.Combat || session.State == LevelState.TacticalPause) ?
+                    session.Combat.GetBeamTargets(tower, beamTargets, beamStages) : 0;
+                for (int slot = 0; slot < visuals.Length; slot++)
+                {
+                    var beam = visuals[slot]; bool active = slot < count;
+                    beam.Outer.gameObject.SetActive(active); beam.Inner.gameObject.SetActive(active);
+                    if (!active) continue;
+                    int stage = beamStages[slot]; var target = beamTargets[slot];
+                    beam.Outer.SetPosition(0, tower.Position); beam.Outer.SetPosition(1, target.Enemy.Position);
+                    beam.Inner.SetPosition(0, tower.Position); beam.Inner.SetPosition(1, target.Enemy.Position);
+                    beam.Outer.widthMultiplier = stage == 3 ? 0.22f : stage == 2 ? 0.15f : 0.1f;
+                    beam.Inner.widthMultiplier = stage == 3 ? 0.1f : stage == 2 ? 0.07f : 0.045f;
+                    beam.Outer.startColor = beam.Outer.endColor = stage == 3 ? new Color(1f, 0.85f, 0.2f) :
+                        stage == 2 ? new Color(1f, 0.48f, 0.05f) : new Color(0.95f, 0.24f, 0.03f);
+                    beam.Inner.startColor = beam.Inner.endColor = stage == 3 ? Color.white :
+                        stage == 2 ? new Color(1f, 0.9f, 0.35f) : new Color(1f, 0.65f, 0.18f);
+                }
             }
             for (int i = timedVisuals.Count - 1; i >= 0; i--)
             {
@@ -284,7 +305,7 @@ namespace MedievalDefense.Presentation
 
         public void SelectTowerAt(Vector2 position)
         {
-            if (!session.CanManageTowers) return;
+            if (!session.CanManageTowers || pendingTower != null) return;
             TowerRuntime found = null;
             float best = float.PositiveInfinity;
             foreach (var tower in session.Combat.Towers)
@@ -293,11 +314,23 @@ namespace MedievalDefense.Presentation
                 float radius = tower.Stats.FootprintRadius + 0.12f;
                 if (distance <= radius * radius && distance < best) { found = tower; best = distance; }
             }
-            ClearSelection();
+            if (selectedTower != found)
+            {
+                if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
+                selectedRange = null;
+            }
             selectedTower = found;
-            if (found != null)
+            if (found != null && selectedRange == null)
                 selectedRange = Circle("Selected Range", towerContainer, found.Position, found.Stats.Range,
                     new Color(1f, 0.95f, 0.35f, 0.85f));
+            SetPanelMode(found != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
+            Refresh();
+        }
+
+        public void CloseTowerManagement()
+        {
+            activePointer = int.MinValue;
+            ClearSelection();
             Refresh();
         }
 
@@ -307,6 +340,33 @@ namespace MedievalDefense.Presentation
             ClearSelection(); Refresh(); return true;
         }
         public void SellSelectedTowerButton() => SellSelectedTower();
+
+        public bool UpgradeSelected(string upgradeId, int expectedLevel, string expectedPath)
+        {
+            if (selectedTower == null) return false;
+            if (!session.TryUpgrade(selectedTower, expectedLevel, expectedPath,
+                upgradeId, out var failure))
+            { message = failure.ToString(); Refresh(); return false; }
+            if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
+            selectedRange = Circle("Selected Range", towerContainer, selectedTower.Position, selectedTower.Stats.Range,
+                new Color(1f, 0.95f, 0.35f, 0.85f));
+            UpdateTowerMarker(selectedTower);
+            message = null; Refresh(); return true;
+        }
+        public void UpgradeButtonA()
+        {
+            if (shownUpgradeA == null || Time.unscaledTime - lastUpgradeTime < 0.2f) return;
+            int level = selectedTower.Level; string path = selectedTower.Path; string id = shownUpgradeA.Id;
+            lastUpgradeTime = Time.unscaledTime;
+            UpgradeSelected(id, level, path);
+        }
+        public void UpgradeButtonB()
+        {
+            if (shownUpgradeB == null || Time.unscaledTime - lastUpgradeTime < 0.2f) return;
+            int level = selectedTower.Level; string path = selectedTower.Path; string id = shownUpgradeB.Id;
+            lastUpgradeTime = Time.unscaledTime;
+            UpgradeSelected(id, level, path);
+        }
 
         public void StartWaveButton() { session.StartWave(); Refresh(); }
         public void ToggleAutoStart() { session.SetAutoStart(!session.AutoStart); Refresh(); }
@@ -324,6 +384,7 @@ namespace MedievalDefense.Presentation
             activePointer = int.MinValue;
             CancelPlacement(); ClearSelection();
             session.Retry();
+            lastUpgradeTime = -100f;
             ClearTimedVisuals();
             UpdateBossHealthBar();
             previewExpanded = true; message = null;
@@ -339,8 +400,9 @@ namespace MedievalDefense.Presentation
             if (state == LevelState.Victory || state == LevelState.Defeat)
             {
                 CancelPlacement(); ClearSelection();
-                foreach (var beam in beamViews.Values)
-                { beam.Outer.gameObject.SetActive(false); beam.Inner.gameObject.SetActive(false); }
+                foreach (var visuals in beamViews.Values)
+                    foreach (var beam in visuals)
+                    { beam.Outer.gameObject.SetActive(false); beam.Inner.gameObject.SetActive(false); }
                 resultPanel.SetActive(true);
             }
             UpdateBossHealthBar();
@@ -352,6 +414,18 @@ namespace MedievalDefense.Presentation
             selectedTower = null;
             if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
             selectedRange = null;
+            SetPanelMode(TowerPanelMode.Shop);
+        }
+
+        private void SetPanelMode(TowerPanelMode mode)
+        {
+            panelMode = mode;
+            if (shopPanel == null || managementPanel == null) return;
+            bool enabled = session != null && session.CanManageTowers;
+            bool showShop = enabled && mode == TowerPanelMode.Shop;
+            bool showManagement = enabled && mode == TowerPanelMode.Management;
+            if (shopPanel.gameObject.activeSelf != showShop) shopPanel.gameObject.SetActive(showShop);
+            if (managementPanel.gameObject.activeSelf != showManagement) managementPanel.gameObject.SetActive(showManagement);
         }
 
         private void CreatePreview()
@@ -472,18 +546,41 @@ namespace MedievalDefense.Presentation
             towerViews.Add(tower.RuntimeId, view);
             if (tower.Stats.Behavior == AttackBehavior.InfernoBeam)
             {
-                beamViews.Add(tower.RuntimeId, new BeamVisual
-                {
-                    Outer = MakeBeamLine("Inferno Outer", 16), Inner = MakeBeamLine("Inferno Inner", 17)
-                });
+                var visuals = new BeamVisual[3];
+                for (int i = 0; i < visuals.Length; i++)
+                    visuals[i] = new BeamVisual { Outer = MakeBeamLine("Inferno Outer", 16),
+                        Inner = MakeBeamLine("Inferno Inner", 17) };
+                beamViews.Add(tower.RuntimeId, visuals);
             }
+            UpdateTowerMarker(tower);
         }
         private void OnTowerRemoved(TowerRuntime tower)
         {
             if (towerViews.Remove(tower.RuntimeId, out var view)) { view.SetActive(false); Destroy(view); }
-            if (beamViews.Remove(tower.RuntimeId, out var beam))
-            { Destroy(beam.Outer.gameObject); Destroy(beam.Inner.gameObject); }
+            if (beamViews.Remove(tower.RuntimeId, out var visuals))
+                foreach (var beam in visuals)
+                { Destroy(beam.Outer.gameObject); Destroy(beam.Inner.gameObject); }
             if (selectedTower == tower) ClearSelection();
+        }
+        private void UpdateTowerMarker(TowerRuntime tower)
+        {
+            if (session.Upgrades == null || !towerViews.TryGetValue(tower.RuntimeId, out var view)) return;
+            var marker = view.transform.Find("Upgrade Marker");
+            if (marker == null)
+            {
+                var obj = new GameObject("Upgrade Marker", typeof(TextMesh));
+                obj.transform.SetParent(view.transform, false);
+                obj.transform.localPosition = new Vector3(0, 0.62f, -0.2f);
+                obj.transform.localScale = Vector3.one * 0.28f;
+                marker = obj.transform;
+                var text = obj.GetComponent<TextMesh>(); text.fontSize = 48;
+                text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
+                text.GetComponent<MeshRenderer>().sortingOrder = 13;
+            }
+            var label = marker.GetComponent<TextMesh>();
+            label.text = tower.Path == "" ? tower.Level.ToString() : tower.Level + tower.Path;
+            label.color = tower.Path == "A" ? new Color(1f, 0.75f, 0.2f) :
+                tower.Path == "B" ? new Color(0.45f, 0.9f, 1f) : Color.white;
         }
         private void OnProjectileLaunched(ProjectileLease lease)
         {
@@ -492,9 +589,12 @@ namespace MedievalDefense.Presentation
             var definition = FindTowerDefinition(lease.Projectile.Source.Stats.Id);
             var renderer = view.GetComponent<SpriteRenderer>();
             renderer.sprite = squareSprite; renderer.color = definition.ProjectileColor; renderer.sortingOrder = 15;
+            if (lease.Projectile.Damage > lease.Projectile.Payload.Damage)
+                renderer.color = new Color(1f, 0.25f, 0.9f);
             view.transform.localScale = lease.Projectile.Kind == ProjectileKind.Piercing ?
                 new Vector3(definition.ProjectileVisualSize * 2.5f, definition.ProjectileVisualSize * 0.6f, 1) :
                 Vector3.one * definition.ProjectileVisualSize;
+            if (lease.Projectile.Damage > lease.Projectile.Payload.Damage) view.transform.localScale *= 1.5f;
             if (lease.Projectile.Kind == ProjectileKind.Piercing)
                 view.transform.right = lease.Projectile.Direction;
             view.transform.position = lease.Projectile.Position;
@@ -563,14 +663,26 @@ namespace MedievalDefense.Presentation
         private void Refresh()
         {
             if (session == null) return;
+            if (selectedTower != null && !selectedTower.IsActive) ClearSelection();
+            SetPanelMode(selectedTower != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
             statusText.text = $"CASTLE {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}   GOLD {session.Wallet.Current}   WAVE {session.CurrentWaveNumber}/{session.TotalWaves}   {session.State}   {session.Clock.Speed}x\n" +
                 $"ENEMIES {session.Enemies.ActiveCount}   TOWERS {session.Combat.ActiveTowerCount}   SHOTS {session.Combat.ActiveProjectileCount}   KILLS {session.Enemies.KilledCount}   ESCAPED {session.Enemies.ReachedCount}";
             if (selectedTower != null)
-                detailsText.text = $"{selectedTower.Stats.DisplayName}  DMG {selectedTower.Stats.Damage}  INT {selectedTower.Stats.AttackInterval:0.0}s  RANGE {selectedTower.Stats.Range:0.0}  {SpecialDescription(selectedTower.Stats)}  DEALT {selectedTower.TotalDamageDealt:0}  SELL +{session.GetSaleRefund(selectedTower)}";
+            {
+                string specialization = session.Upgrades != null && session.Upgrades.TryGet(selectedTower.UpgradeId, out var currentUpgrade) && selectedTower.Level >= 4 ?
+                    currentUpgrade.Name + "  " : "";
+                string towerDetails = $"{selectedTower.Stats.DisplayName}  LV {selectedTower.Level}{selectedTower.Path}  {specialization}DMG {selectedTower.Stats.Damage:0.#}  INT {selectedTower.Stats.AttackInterval:0.##}s  RANGE {selectedTower.Stats.Range:0.##}  {SpecialDescription(selectedTower.Stats)}  DEALT {selectedTower.TotalDamageDealt:0}  SELL +{session.GetSaleRefund(selectedTower)}";
+                if (managementDetailsText != null)
+                {
+                    managementDetailsText.text = towerDetails;
+                    detailsText.text = "Tower selected. Upgrade, sell, or close below.";
+                }
+                else detailsText.text = towerDetails;
+            }
             else if (pendingTower != null)
                 detailsText.text = previewHasPosition ? $"{pendingTower.DisplayName}: {session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)}  {message ?? "Release to place"}" :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield. {message}";
-            else detailsText.text = message ?? "Select a tower to place, or tap a placed tower to inspect.";
+            else detailsText.text = message ?? "Select a shop tower, release on the battlefield to place, or tap a placed tower to manage.";
             var upcoming = session.UpcomingWave;
             if (upcoming == null) wavePreviewText.text = session.State == LevelState.Combat || session.State == LevelState.TacticalPause ?
                 $"Wave {session.CurrentWaveNumber}: {session.Wave.SpawnedCount}/{session.Wave.ScheduledCount} spawned  •  {session.Wave.PendingCount} pending" : "";
@@ -587,6 +699,38 @@ namespace MedievalDefense.Presentation
                         extraShopImages[i].color = !terminal && session.Wallet.Current >= extraTowers[i].ToStats().PurchasePrice ?
                             new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
             sellButton.interactable = session.CanManageTowers && selectedTower != null;
+            shownUpgradeA = shownUpgradeB = null;
+            if (selectedTower != null && session.Upgrades != null && selectedTower.Level < 5)
+            {
+                if (selectedTower.Level == 3)
+                {
+                    session.Upgrades.TryNext(selectedTower.Stats.Id, 3, "A", out shownUpgradeA);
+                    session.Upgrades.TryNext(selectedTower.Stats.Id, 3, "B", out shownUpgradeB);
+                }
+                else session.Upgrades.TryNext(selectedTower.Stats.Id, selectedTower.Level,
+                    selectedTower.Path, out shownUpgradeA);
+            }
+            if (upgradeButtonA != null)
+            {
+                upgradeButtonA.gameObject.SetActive(session.Upgrades != null && selectedTower != null);
+                upgradeButtonA.interactable = shownUpgradeA != null && session.CanManageTowers &&
+                    session.Wallet.CanSpend(shownUpgradeA.Cost);
+                SetButtonText(upgradeLabelA, selectedTower != null && selectedTower.Level == 5 ? "MAX LEVEL" :
+                    UpgradeLabel(shownUpgradeA));
+                if (managementPanel != null)
+                {
+                    var rect = upgradeButtonA.GetComponent<RectTransform>();
+                    rect.anchorMax = new Vector2(shownUpgradeB != null ? .49f : .98f, 1);
+                }
+            }
+            if (upgradeButtonB != null)
+            {
+                upgradeButtonB.gameObject.SetActive(shownUpgradeB != null);
+                upgradeButtonB.interactable = shownUpgradeB != null && session.CanManageTowers &&
+                    session.Wallet.CanSpend(shownUpgradeB.Cost);
+                SetButtonText(upgradeLabelB, UpgradeLabel(shownUpgradeB));
+            }
+            if (closeManagementButton != null) closeManagementButton.interactable = session.CanManageTowers && selectedTower != null;
             startButton.interactable = session.CanStartWave;
             pauseButton.interactable = session.State == LevelState.Combat || session.State == LevelState.TacticalPause;
             speedButton.interactable = !terminal;
@@ -601,7 +745,7 @@ namespace MedievalDefense.Presentation
                     $"Waves {session.CompletedWaves}/{session.TotalWaves}   Castle {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}\n" +
                     $"Killed {session.Enemies.KilledCount}   Escaped {session.Enemies.ReachedCount}\n" +
                     $"Gold earned {session.Wallet.TotalEarned}   Spent {session.Wallet.TotalSpent}\n" +
-                    $"Towers bought {session.TowersPurchased}   Sold {session.TowersSold}\n" +
+                    $"Towers bought {session.TowersPurchased}   Sold {session.TowersSold}   Upgrades {session.UpgradesPurchased}\n" +
                     $"Actual damage {session.ActualDamageDealt:0}";
         }
 
@@ -613,10 +757,14 @@ namespace MedievalDefense.Presentation
                 case AttackBehavior.FrostBurst: return $"SLOW {stats.SlowStrength:P0} / {stats.SlowDuration:0.0}s";
                 case AttackBehavior.ChainLightning: return $"CHAIN {stats.MaxTargets} / {stats.JumpDistance:0.0}";
                 case AttackBehavior.PiercingProjectile: return $"PIERCE {stats.MaxTargets} / {stats.MaxTravelDistance:0.0}";
-                case AttackBehavior.InfernoBeam: return "LOCK 8/20/40 DPS";
+                case AttackBehavior.InfernoBeam: return stats.BeamSlots > 1 ? $"{stats.BeamSlots} LOCKS {stats.Damage:0} DPS" :
+                    $"LOCK {stats.Damage:0}/{stats.Stage2Dps:0}/{stats.Stage3Dps:0} DPS";
                 default: return stats.DamageType.ToString().ToUpperInvariant();
             }
         }
+
+        private static string UpgradeLabel(UpgradeSpec upgrade) => upgrade == null ? "" :
+            $"{upgrade.Name}  {upgrade.Cost}G\n{upgrade.Summary}  DMG {upgrade.Stats.Damage:0.#}  INT {upgrade.Stats.AttackInterval:0.##}  RNG {upgrade.Stats.Range:0.##}";
 
         private string[] BuildWaveSummaries()
         {

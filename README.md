@@ -1,6 +1,6 @@
 # MedievalDefense
 
-An offline portrait medieval fantasy tower defense project for Android / Google Play. The current milestone is **M5.1: boss HUD layout and terminal projectile cleanup**. Visuals are geometric placeholders.
+An offline portrait medieval fantasy tower defense project for Android / Google Play. The current milestone is **M6: tower upgrades and branching specializations**. Visuals are geometric placeholders.
 
 ## Project and architecture
 
@@ -121,8 +121,51 @@ The boss health bar occupies the serialized **Boss Health Area** inside the Canv
 
 Victory and Defeat now cancel any remaining Archer, Cannon, Bomb, and Ballista projectiles through `CombatSession.CancelProjectiles`. Cancellation removes each active lease from the registry, emits the existing cancelled removal event to hide its view, and returns it to the projectile pool. It cannot inflict damage, trigger a Bomb blast, grant gold, or change the finalized result. Repeated cancellation and subsequent Retry are safe. A cancellation requested during projectile iteration is deferred until the iteration exits, preventing collection mutation during traversal. The HUD reads zero active shots when the terminal result appears. Inferno locks and M4.1 temporary effects already had terminal cleanup and retain it. Preparation, Tactical Pause, tower sale, and ordinary wave transitions still preserve valid in-flight projectiles.
 
+## M6 tower upgrades and specializations
+
+Open [M6_TowerUpgrades.unity](Assets/_Project/Scenes/M6_TowerUpgrades.unity) at the 1080 × 1920 portrait reference resolution. It retains all seven tower shop tiles, both routes, seven enemy types, Release-to-Place, Start Wave, Auto, Speed, Tactical Pause, Preview, Sell, boss HUD, Victory, Defeat, and Retry. It starts with **3,500 gold**, **30 castle health**, and awards **500 gold** on each completed wave. The [M6 level](Assets/_Project/Data/M6_TowerUpgrades.asset), [10 wave assets](Assets/_Project/Data/M6_Waves), and [42 upgrade assets](Assets/_Project/Data/M6_Upgrades) are separate from earlier levels. `MedievalDefense.Editor.M6SceneBuilder.Build` regenerates the assets, scene, and statistics document.
+
+Every tower starts at Level 1. The graph is **1 → 2 → 3 → 4A → 5A** or **1 → 2 → 3 → 4B → 5B**, with 7 valid configurations per tower and 49 across the roster. Level 4 selects one permanent branch for that attempt. The costs stored in each upgrade asset are 80%, 120%, 200%, and 350% of its base purchase price for Levels 2–5. The [complete 49-row effective statistics and cost table](Assets/_Project/M6UpgradeStatistics.md) lists actual damage or DPS, interval, range, and special mechanics for every configuration. Level 1 values and earlier level assets are unchanged.
+
+| Tower | Path A | Path B |
+| --- | --- | --- |
+| Archer | Rapid Archer: frequent tracking shots | Marksman: long range, every fifth launched shot has a deterministic 1.75× or 2× critical multiplier |
+| Cannon | Siege Cannon: heavy single-target shots | Armor Breaker: 30% for 3 s or 45% for 4 s after a surviving hit |
+| Bomb | Mega Bomb: larger fixed-point explosion | Cluster Bomb: 3 or 5 deterministic delayed secondary explosions |
+| Frost | Blizzard: broad Slow coverage | Deep Freeze: stronger Slow plus 0.6 s or 0.9 s Freeze |
+| Tesla | Chain Storm: 6 or 8 targets | Thunder Strike: stronger 3-target chain |
+| Ballista | Heavy Ballista: 6 or 8 pierces | Multi-Bolt: three independent piercing bolts at −12°, 0°, +12° |
+| Inferno | Focused Inferno: 24/60/120 or 36/90/180 ramp DPS | Multi Inferno: three independent 24 or 36 DPS locks |
+
+The lower reserved area shows the seven-tower Shop until a placed tower is selected. It then shows a mutually exclusive Management panel in the same space with current level, path name, damage or DPS, interval, range, mechanic, actual damage, sale refund, upgrades, Close, and Sell. Close or an empty battlefield tap returns to Shop. The global Auto, Speed, Pause, Preview, and Start Wave controls remain visible in either mode. Management offers one upgrade at Levels 1, 2, and 4; Level 3 offers both named specialization choices, prices, descriptions, and resulting key statistics. Unaffordable choices are disabled. Level 5 displays **MAX LEVEL**. A small world-space level and branch marker changes text and accent by path; critical projectiles have a larger magenta placeholder. Armor Break and Freeze tint enemies. The selected range ring is rebuilt with the upgraded range. UI buttons sit within the Safe Area and are above the battlefield input surface.
+
+Upgrade requests carry the expected source level and path plus a stable upgrade ID. The session checks tower ownership and activity, state, graph edge, configuration, affordability, and investment overflow before mutation. Successful upgrades charge once through the existing wallet, increment `UpgradesPurchased` and total spent, and add the actual paid cost to that tower's investment. Repeated stale or cross-path requests do nothing. Sale returns `floor(70% × recorded investment)`: a fully upgraded Archer costs 100 + 80 + 120 + 200 + 350 = **850** and refunds **595**. Upgrades work during Preparation, Combat, and Tactical Pause; terminal states reject them. Retry restores Level 1 purchases and clears transaction state.
+
+The tower object, position, footprint, cumulative damage, and historical shots survive an upgrade. Cooldown is rescaled by `new interval / old interval`; an upgrade gives no free attack. Marksman's critical sequence begins when Path B is selected and continues through Level 5. Fired projectiles snapshot damage and attack parameters, including bomb radius and cluster count, piercing capacity and travel, Armor Break, damage type, and critical multiplier result. Their payloads, trajectories, and source attribution survive upgrades or source sales. Cluster effects spawned by a fired bomb also survive source sale, use deterministic offsets and simulation-time delay, and cannot recursively cluster. Each explosion can hit an enemy once; separate overlapping explosions may each hit it. Ballista bolts keep independent swept collision and per-lease hit histories, so different bolts can hit the same enemy if they intersect it.
+
+Armor Break changes **effective Physical armor** only: the strongest unexpired effect wins, each source expires independently, armor stays nonnegative, and Magical damage still bypasses it. The triggering shot resolves against preexisting armor; a surviving target receives the new effect for later hits. Bosses are eligible. Freeze sets movement speed to zero while its timer runs, without stopping damage, healing, regeneration, Haste, or other timers. Normal enemies gain 2 s Freeze immunity after thaw; bosses receive only 25% of configured Freeze duration and gain 4 s immunity. Slow can still apply during immunity. All status state is generation-safe and clears on pool release or Retry.
+
+Focused Inferno retains its existing lock, timer, and ramp when upgraded along Path A. Conversion from the base beam to Multi Inferno retains the first valid lock and damage timer; additional distinct locks start with fresh timers on the next simulation tick. Multi Inferno does not inherit ramp damage or concentrate unused beams. Sale, terminal states, and Retry clear all beam locks and lines. Combat-to-Preparation clears obsolete transient rings and arcs; pending cluster bursts are cancelled once the wave is fully resolved. Tactical Pause freezes gameplay timers and preserves valid linked visuals. Victory, Defeat, and Retry cancel projectiles, clusters, beams, and transient views.
+
+| Wave | Route A | Route B |
+| --- | --- | --- |
+| 1 | 12 Goblins, 0.55 s | 12 Goblins, 0.55 s, +0.2 s |
+| 2 | 20 Skeletons, 0.18 s | 20 Skeletons, 0.18 s, +0.15 s |
+| 3 | 5 Armored Orcs, 0.9 s | 5 Armored Orcs, 0.9 s, +0.4 s |
+| 4 | 3 Stone Golems, 1.8 s | 3 Stone Golems, 1.8 s, +0.5 s |
+| 5 | 4 Trolls, 1.2 s; 10 Goblins, 0.4 s, +0.3 s | 4 Trolls, 1.2 s, +0.5 s |
+| 6 | 3 Dark Shamans, 2 s; 6 Armored Orcs, 0.8 s, +0.2 s | 3 Dark Shamans, 2 s, +0.5 s |
+| 7 | 20 Skeletons, 0.22 s; 2 Stone Golems, 2 s, +0.5 s | 5 Armored Orcs, 1 s, +0.2 s |
+| 8 | 6 Trolls, 1 s | 3 Stone Golems, 1.6 s, +0.4 s; 2 Dark Shamans, 2 s, +0.7 s |
+| 9 | 30 Skeletons, 0.15 s; 4 Dark Shamans, 1.5 s, +0.5 s | 20 Goblins, 0.2 s, +0.2 s |
+| 10 | 1 Ogre Warlord | 2 Dark Shamans, 2 s, +0.4 s; 6 Armored Orcs, 0.8 s, +0.5 s; 16 Skeletons, 0.22 s, +1 s |
+
+The deterministic normal-play test uses Tesla A at `(-1.30, 0.10)`, Multi Inferno B at `(1.50, -0.50)`, Frost at `(-0.10, -2.10)`, then Siege Cannon A at `(-1.30, 1.10)` and Focused Inferno A at `(1.50, 0.50)` as gold permits. It buys and upgrades through the real session at preparation boundaries, starts waves manually at 3x, and reaches **Victory, 10/10 waves, 227 kills, 0 arrivals, 30 castle health, 6,657 earned, 8,955 spent, 1,202 remaining, and 15 upgrades**. The boss dies; no free damage or health changes are used. The no-defense scenario reaches **Defeat** after 1 completed wave and 30 arrivals, with 0 kills and 0 castle health.
+
+The PlayMode stress fixture creates **200 enemies** across all seven types and **50 normally purchased towers** across all seven types and both specialization paths at 3x. It observed 200 simultaneous spawned enemies, 10 peak active projectiles, 5 pending cluster bursts, Freeze and Armor Break activity, 200 kills, no arrivals, and a clean Retry with zero active pool leases. This is a robustness fixture, not an Android frame-rate measurement.
+
 ## Verification and limits
 
-Use **Window → General → Test Runner** for EditMode and PlayMode tests. Batch mode supports `-runTests -testPlatform editmode` or `playmode` with `-testResults` paths. The full M5.1 runs passed **74/74 EditMode** and **39/39 PlayMode** tests, retaining the earlier 66/35 coverage. M5.1 tests cover all four projectile categories, Victory and Defeat cleanup, boss-arrival Victory with a pending shot, pool and reward safety, cancellation during iteration, pause and ordinary wave transitions, boss HUD bounds and visibility, and zero-shot terminal presentation. M5 coverage includes healing, support, phases, normal-play Victory and Defeat, and a 200-enemy/50-tower 3x fixture. These tests are not an Android FPS benchmark.
+Use **Window → General → Test Runner** for EditMode and PlayMode tests. Batch mode supports `-runTests -testPlatform editmode` or `playmode` with `-testResults` paths; omit `-quit` so Unity Test Runner completes. The full M6.1 run passed **90/90 EditMode** and **56/56 PlayMode** tests, preserving the M6 baseline of 90/47. [EditMode M6 tests](Assets/_Project/Tests/EditMode/TowerUpgradeTests.cs) cover graph, transactions, statuses, cooldowns, projectile snapshots, and observable specialization combat. [PlayMode M6 tests](Assets/_Project/Tests/PlayMode/TowerUpgradesPlayModeTests.cs) cover scene wiring and bounds, UI upgrades, Release-to-Place, live attacks, pause and Retry, normal-play win/loss, and the 200-enemy/50-tower stress fixture. [M6.1 PlayMode tests](Assets/_Project/Tests/PlayMode/ContextualTowerUiPlayModeTests.cs) cover seven shop tiles, tap and drag placement, management actions, level choices, panel transitions, terminal states, and Retry. Headless batch mode gives overlay graphics a depth of -1, so those tests use GraphicRegistry hit ordering plus Unity pointer handlers when GraphicRaycaster returns no hits. The rendered 1080 × 1920 Game view was also checked manually for Archer tap, placement, upgrade, and Close. The suites are not an Android FPS benchmark.
 
-M5 does not include upgrades, specializations, Freeze, Armor Break, flying or hidden enemies, tower-targeting enemies, campaign progression, persistent currency, final art, audio, or Android performance validation. Visual layout at 1080 × 1920 and real touch behavior still require manual Game View and device QA.
+M6 does not include flying or hidden enemies, tower-targeting enemies, campaign progression, persistent upgrades or currency, final art, audio, or Android performance validation. Visual layout at 1080 × 1920 and real touch behavior still require manual Game View and device QA.

@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a2bbba80484ce948906831c1eeb3464, type: 3}
+  m_Name: Wave_06
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.WaveDefinition
+  waveId: m6_wave_06
+  completionReward: 500
+  groups:
+  - enemy: {fileID: 11400000, guid: 1822628b1fcc84647b3baa4deacef33f, type: 2}
+    count: 3
+    interval: 2
+    initialDelay: 0
+    routeId: route_a
+  - enemy: {fileID: 11400000, guid: 1822628b1fcc84647b3baa4deacef33f, type: 2}
+    count: 3
+    interval: 2
+    initialDelay: 0.5
+    routeId: route_b
+  - enemy: {fileID: 11400000, guid: 9ba01a4b9572afc4cbbdec0e9744ae86, type: 2}
+    count: 6
+    interval: 0.8
+    initialDelay: 0.2
+    routeId: route_a

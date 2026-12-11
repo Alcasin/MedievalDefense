@@ -20,6 +20,7 @@ namespace MedievalDefense.Domain
         public TowerRuntime Source { get; private set; }
         public Vector2 Position { get; private set; }
         public float Damage { get; private set; }
+        public TowerStats Payload { get; private set; }
         public float Speed { get; private set; }
         public float RemainingLifetime { get; private set; }
         public ProjectileKind Kind { get; private set; }
@@ -37,6 +38,7 @@ namespace MedievalDefense.Domain
                 throw new ArgumentException("Source and living target are required.");
             if (!Valid(damage) || !Valid(speed) || !Valid(lifetime)) throw new ArgumentOutOfRangeException(nameof(damage));
             Source = source; Target = target; Damage = damage; Speed = speed;
+            Payload = source.Stats;
             Position = source.Position; RemainingLifetime = lifetime;
             PreviousPosition = Position; Destination = Vector2.zero; Direction = Vector2.zero;
             RemainingTravel = 0; Kind = ProjectileKind.Tracking; hitHistory.Clear();
@@ -115,7 +117,7 @@ namespace MedievalDefense.Domain
             Target = default; Source = null; Position = Vector2.zero;
             Damage = 0; Speed = 0; RemainingLifetime = 0;
             Kind = ProjectileKind.Tracking; Destination = Vector2.zero; Direction = Vector2.zero;
-            PreviousPosition = Vector2.zero; RemainingTravel = 0; hitHistory.Clear();
+            PreviousPosition = Vector2.zero; RemainingTravel = 0; Payload = default; hitHistory.Clear();
             return true;
         }
 

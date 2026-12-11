@@ -7,6 +7,7 @@ namespace MedievalDefense.Application
 {
     public enum LevelState { Initialization, Preparation, Combat, TacticalPause, WaveComplete, Victory, Defeat }
     public enum PurchaseFailure { None, InvalidState, UnknownTower, Unaffordable, InvalidPlacement, CreationFailed }
+    public enum UpgradeFailure { None, InvalidState, InvalidTower, InvalidTransition, Unaffordable }
 
     public sealed class LevelSession
     {
@@ -32,6 +33,8 @@ namespace MedievalDefense.Application
         public int CompletedWaves { get; private set; }
         public int TowersPurchased { get; private set; }
         public int TowersSold { get; private set; }
+        public int UpgradesPurchased { get; private set; }
+        public UpgradeCatalog Upgrades => plan.Upgrades;
         public float ActualDamageDealt
         {
             get
@@ -159,6 +162,34 @@ namespace MedievalDefense.Application
                 ? (int)((long)spent * 70 / 100) : 0;
         }
 
+        public bool TryUpgrade(TowerRuntime tower, int expectedLevel, string expectedPath, string upgradeId, out UpgradeFailure failure)
+        {
+            if (!CanManageTowers) { failure = UpgradeFailure.InvalidState; return false; }
+            if (tower == null || !tower.IsActive || !investments.ContainsKey(tower))
+            { failure = UpgradeFailure.InvalidTower; return false; }
+            if (plan.Upgrades == null || tower.Level != expectedLevel || tower.Path != (expectedPath ?? "") ||
+                !plan.Upgrades.TryGet(upgradeId, out var upgrade) || upgrade.TowerId != tower.Stats.Id ||
+                upgrade.Level != expectedLevel + 1 || expectedLevel >= 5 ||
+                (expectedLevel < 3 ? upgrade.Path != "" : expectedLevel == 3 ?
+                    (upgrade.Path != "A" && upgrade.Path != "B") : upgrade.Path != expectedPath))
+            { failure = UpgradeFailure.InvalidTransition; return false; }
+            if (!wallet.CanSpend(upgrade.Cost)) { failure = UpgradeFailure.Unaffordable; return false; }
+            if (investments[tower] > int.MaxValue - upgrade.Cost)
+            { failure = UpgradeFailure.InvalidTransition; return false; }
+            // All runtime validation precedes payment; the mutation is deterministic and cannot invoke user callbacks.
+            tower.ApplyUpgrade(upgrade.Stats, upgrade.Level, upgrade.Path, upgrade.Id);
+            string key = "upgrade:" + tower.RuntimeId + ":" + upgrade.Level;
+            if (!wallet.TrySpend(upgrade.Cost, key))
+                throw new InvalidOperationException("Validated upgrade payment failed.");
+            investments[tower] += upgrade.Cost;
+            UpgradesPurchased++;
+            failure = UpgradeFailure.None;
+            return true;
+        }
+
+        public int GetInvestment(TowerRuntime tower) =>
+            tower != null && investments.TryGetValue(tower, out var amount) ? amount : 0;
+
         public bool TrySell(TowerRuntime tower, out int refund)
         {
             refund = 0;
@@ -181,7 +212,7 @@ namespace MedievalDefense.Application
             wallet = new GoldWallet(plan.StartingGold);
             Clock.Reset();
             nextWaveIndex = 0; purchaseSerial = 0; autoStartReady = false; AutoStart = false;
-            CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; soldTowers.Clear();
+            CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; UpgradesPurchased = 0; soldTowers.Clear();
             investments.Clear();
             SetState(LevelState.Preparation);
         }
@@ -207,6 +238,7 @@ namespace MedievalDefense.Application
         {
             if (State == state) return;
             State = state;
+            if (state == LevelState.WaveComplete) Combat.CancelPendingClusters();
             if (state == LevelState.Victory || state == LevelState.Defeat)
             {
                 Combat.ClearBeams();
