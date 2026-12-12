@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baa322fab8ad5ab4d94bd332edd9d89f, type: 3}
+  m_Name: M7_Campaign
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.CampaignDefinition
+  campaignId: medieval_defense_campaign_v1
+  regions:
+  - {fileID: 11400000, guid: 184ca26a572a2f040a65983f2ffcbfbc, type: 2}
+  - {fileID: 11400000, guid: 644d8aca87c54ea4db88480cb2a94b50, type: 2}
+  - {fileID: 11400000, guid: a9aeb8d294d892f4d904edc11476165e, type: 2}

@@ -98,6 +98,13 @@ namespace MedievalDefense.Presentation
         public Vector2 ProposedPosition => proposedPosition;
         public TowerRuntime SelectedTower => selectedTower;
         public TowerPanelMode PanelMode => panelMode;
+        public LevelDefinition ActiveLevel => level;
+
+        public void ConfigureLevel(LevelDefinition definition)
+        {
+            if (session != null) throw new InvalidOperationException("Battle has already started.");
+            level = definition ?? throw new ArgumentNullException(nameof(definition));
+        }
 
         private void Awake()
         {
@@ -120,6 +127,9 @@ namespace MedievalDefense.Presentation
                 new[] { new PlacementCircle(a.Start, 0.4f), new PlacementCircle(b.Start, 0.4f) },
                 new PlacementCircle(a.End, 0.55f), new[] { staticObstacle });
             session = new LevelSession(plan, a, b, placement);
+            if (shopPanel != null)
+                foreach (var tile in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
+                    tile.gameObject.SetActive(tile.Definition != null && session.IsTowerAvailable(tile.Definition.TowerId));
             session.Enemies.Spawned += OnEnemySpawned;
             session.Enemies.Removed += OnEnemyRemoved;
             session.Combat.TowerPlaced += OnTowerPlaced;
@@ -235,7 +245,7 @@ namespace MedievalDefense.Presentation
 
         public void ChooseTower(TowerDefinition definition)
         {
-            if (definition == null || !session.CanManageTowers) return;
+            if (definition == null || !session.CanManageTowers || !session.IsTowerAvailable(definition.TowerId)) return;
             CancelPlacement();
             ClearSelection();
             pendingTower = definition;
@@ -819,6 +829,7 @@ namespace MedievalDefense.Presentation
             session.Combat.ProjectileLaunched -= OnProjectileLaunched; session.Combat.ProjectileRemoved -= OnProjectileRemoved;
             session.Combat.AreaTriggered -= OnAreaTriggered; session.Combat.ChainJumped -= OnChainJumped;
             session.StateChanged -= OnStateChanged;
+            session.Retry();
         }
     }
 }

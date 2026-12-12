@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d80bfdabadffa43ae01d4a9507fcdb, type: 3}
+  m_Name: greenlands_02_battle
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
+  levelId: greenlands_02
+  displayName: Greenlands 2
+  startingGold: 1000
+  startingCastleHealth: 20
+  routeAId: route_a
+  routeBId: route_b
+  waves:
+  - {fileID: 11400000, guid: 2b42bb1713576f04b8dfbd85b5ea4cf9, type: 2}
+  - {fileID: 11400000, guid: 85da5876763b98448a14910b0e523938, type: 2}
+  availableTowers:
+  - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
+  - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}
+  availableUpgrades:
+  - {fileID: 11400000, guid: 34138737c8dace448bf93c572303ea88, type: 2}
+  - {fileID: 11400000, guid: 6e6afdcab1652ff4bab7678c4dcf3b73, type: 2}
+  - {fileID: 11400000, guid: a3bfbe8365217614ea37f3f3741d5a82, type: 2}
+  - {fileID: 11400000, guid: 3068990a531d1a244a8d8ef3398267e1, type: 2}
+  - {fileID: 11400000, guid: 4bdd27266e36b7840b5245b807cc79bd, type: 2}
+  - {fileID: 11400000, guid: ad2950953b1d3ae47960c44f3fe8807a, type: 2}
+  - {fileID: 11400000, guid: 6454e9abb6d7a2c41988b0b403ad9c02, type: 2}
+  - {fileID: 11400000, guid: 70d9fdab52d403f4da5a3d58c2033b82, type: 2}
+  - {fileID: 11400000, guid: 46181bc92ab1f6744966b55b693d146f, type: 2}
+  - {fileID: 11400000, guid: a8c2a6c29b4f9b647a7e75e56b1ecea2, type: 2}
+  - {fileID: 11400000, guid: 07e654c6c42c94e41bbafb31b5c4782b, type: 2}
+  - {fileID: 11400000, guid: 772a0663a9ec35f49ae2e4c43980bc0b, type: 2}

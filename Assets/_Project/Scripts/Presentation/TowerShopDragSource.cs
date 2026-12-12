@@ -8,6 +8,7 @@ namespace MedievalDefense.Presentation
     {
         [SerializeField] private MonoBehaviour controller;
         [SerializeField] private TowerDefinition definition;
+        public TowerDefinition Definition => definition;
         private int activePointer = int.MinValue;
         private IPlacementInputController Input => (IPlacementInputController)controller;
 

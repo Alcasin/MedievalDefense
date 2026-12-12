@@ -62,6 +62,7 @@ namespace MedievalDefense.Application
         }
 
         public bool CanManageTowers => State == LevelState.Preparation || State == LevelState.Combat || State == LevelState.TacticalPause;
+        public bool IsTowerAvailable(string towerId) => plan.TryGetTower(towerId, out _);
         public bool CanStartWave => State == LevelState.Preparation && nextWaveIndex < plan.Waves.Length;
 
         public bool StartWave()

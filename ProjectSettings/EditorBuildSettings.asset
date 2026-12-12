@@ -26,6 +26,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/M6_TowerUpgrades.unity
     guid: f72d7767cd2e0f04ab66585bc99a0c7a
+  - enabled: 1
+    path: Assets/_Project/Scenes/M7_CampaignSelection.unity
+    guid: 81d44dbf3e88dc94883cc2dd9c8535c9
+  - enabled: 1
+    path: Assets/_Project/Scenes/M7_CampaignBattle.unity
+    guid: 556e0bf30adda914e9103ff02602aa26
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_UseUCBPForAssetBundles: 0

@@ -109,7 +109,9 @@ namespace MedievalDefense.Application
         [SerializeField] private TowerDefinition[] availableTowers;
         [SerializeField] private TowerUpgradeDefinition[] availableUpgrades;
         public string DisplayName => displayName;
+        public string LevelId => levelId;
         public WaveDefinition[] Waves => waves;
+        public TowerDefinition[] AvailableTowers => availableTowers;
 
         public LevelPlan ToPlan(Route routeA, Route routeB)
         {

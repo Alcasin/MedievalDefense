@@ -2,6 +2,7 @@
   "name": "MedievalDefense.Presentation",
   "references": [
     "MedievalDefense.Application",
+    "MedievalDefense.Infrastructure",
     "Unity.InputSystem",
     "Unity.UGUI",
     "MedievalDefense.Domain"

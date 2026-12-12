@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c3d80bfdabadffa43ae01d4a9507fcdb, type: 3}
+  m_Name: greenlands_04_battle
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
+  levelId: greenlands_04
+  displayName: Greenlands 4
+  startingGold: 1000
+  startingCastleHealth: 20
+  routeAId: route_a
+  routeBId: route_b
+  waves:
+  - {fileID: 11400000, guid: eca0aba2722af0a4a9b4e86fa7a6a999, type: 2}
+  - {fileID: 11400000, guid: 0283162e8294d0b498433c94ead8f139, type: 2}
+  availableTowers:
+  - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
+  - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}
+  - {fileID: 11400000, guid: 3de0d6e8a03b22e418aa98d99d1640b7, type: 2}
+  - {fileID: 11400000, guid: a576b7530085c8b43ba59d377ee3ad0d, type: 2}
+  availableUpgrades:
+  - {fileID: 11400000, guid: 34138737c8dace448bf93c572303ea88, type: 2}
+  - {fileID: 11400000, guid: 6e6afdcab1652ff4bab7678c4dcf3b73, type: 2}
+  - {fileID: 11400000, guid: a3bfbe8365217614ea37f3f3741d5a82, type: 2}
+  - {fileID: 11400000, guid: 3068990a531d1a244a8d8ef3398267e1, type: 2}
+  - {fileID: 11400000, guid: 4bdd27266e36b7840b5245b807cc79bd, type: 2}
+  - {fileID: 11400000, guid: ad2950953b1d3ae47960c44f3fe8807a, type: 2}
+  - {fileID: 11400000, guid: 6454e9abb6d7a2c41988b0b403ad9c02, type: 2}
+  - {fileID: 11400000, guid: 70d9fdab52d403f4da5a3d58c2033b82, type: 2}
+  - {fileID: 11400000, guid: 46181bc92ab1f6744966b55b693d146f, type: 2}
+  - {fileID: 11400000, guid: a8c2a6c29b4f9b647a7e75e56b1ecea2, type: 2}
+  - {fileID: 11400000, guid: 07e654c6c42c94e41bbafb31b5c4782b, type: 2}
+  - {fileID: 11400000, guid: 772a0663a9ec35f49ae2e4c43980bc0b, type: 2}
+  - {fileID: 11400000, guid: b87d2799ecdc7d245be40f800bfa0086, type: 2}
+  - {fileID: 11400000, guid: cd5c5591cafb7a24db9a51f463dd82fa, type: 2}
+  - {fileID: 11400000, guid: 680605e70ab6ad4419855235b884834a, type: 2}
+  - {fileID: 11400000, guid: 5408201bf8302674f8b9d65d15929e19, type: 2}
+  - {fileID: 11400000, guid: c502dd079e384ed42adf888efb401dc2, type: 2}
+  - {fileID: 11400000, guid: 9a645cbddd4bb2941976d2ddc5ea8189, type: 2}
+  - {fileID: 11400000, guid: e8d469242aea66d4fa089efebbb4ec81, type: 2}
+  - {fileID: 11400000, guid: 3af6a57e12e791b409983bebdcd5295c, type: 2}
+  - {fileID: 11400000, guid: d06ec16a14c88a64bbb7164733d77702, type: 2}
+  - {fileID: 11400000, guid: f7b0702a9e964b4439a88bee46de5150, type: 2}
+  - {fileID: 11400000, guid: 2bcfe66f40485fb4f97ef058bbe6b13d, type: 2}
+  - {fileID: 11400000, guid: 662d379939510fb40ae38a02ae86bb7e, type: 2}

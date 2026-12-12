@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f696f998391fff54489e46d6c83895c5, type: 3}
+  m_Name: ashlands
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.RegionDefinition
+  regionId: ashlands
+  displayName: Ashlands
+  order: 3
+  levels:
+  - {fileID: 11400000, guid: 3c60caa3b980d0a4b9e5d8b6628dc4f1, type: 2}
+  - {fileID: 11400000, guid: 5d36f6b620597fc418199fd545c714e0, type: 2}
+  - {fileID: 11400000, guid: 0b09c97c9a610d44b851c1e81610236c, type: 2}
+  - {fileID: 11400000, guid: 43703ead171329045bd4a70bcdbc3378, type: 2}

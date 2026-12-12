@@ -12,6 +12,7 @@
     "Unity.InputSystem",
     "Unity.UGUI",
     "MedievalDefense.Domain",
-    "MedievalDefense.Application"
+    "MedievalDefense.Application",
+    "MedievalDefense.Infrastructure"
   ]
 }

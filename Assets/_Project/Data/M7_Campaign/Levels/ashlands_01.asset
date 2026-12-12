@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bfc17aad774e3b4582ccc0b1d9606f8, type: 3}
+  m_Name: ashlands_01
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.CampaignLevelDefinition
+  levelId: ashlands_01
+  displayName: Ashlands 1
+  order: 9
+  prerequisiteLevelId: frostlands_04
+  battle: {fileID: 11400000, guid: 97206e7376959e1449a1c93095e6fb8e, type: 2}
