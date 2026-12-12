@@ -69,6 +69,7 @@ namespace MedievalDefense.Presentation
         private struct BeamVisual { public LineRenderer Outer; public LineRenderer Inner; }
         private struct TimedVisual { public GameObject View; public double Expiration; }
         private LevelSession session;
+        private MapDefinition campaignMap;
         private TowerDefinition pendingTower;
         private GameObject preview;
         private SpriteRenderer previewRenderer;
@@ -99,11 +100,19 @@ namespace MedievalDefense.Presentation
         public TowerRuntime SelectedTower => selectedTower;
         public TowerPanelMode PanelMode => panelMode;
         public LevelDefinition ActiveLevel => level;
+        public MapDefinition ActiveMap => campaignMap;
+        public Sprite SquareSprite => squareSprite;
 
         public void ConfigureLevel(LevelDefinition definition)
         {
             if (session != null) throw new InvalidOperationException("Battle has already started.");
             level = definition ?? throw new ArgumentNullException(nameof(definition));
+        }
+
+        public void ConfigureMap(MapDefinition definition)
+        {
+            if (session != null) throw new InvalidOperationException("Battle has already started.");
+            campaignMap = definition ?? throw new ArgumentNullException(nameof(definition));
         }
 
         private void Awake()
@@ -115,17 +124,20 @@ namespace MedievalDefense.Presentation
                 sellButton == null || startButton == null || pauseButton == null ||
                 speedButton == null || autoButton == null || previewButton == null)
                 throw new InvalidOperationException("M3 scene references are incomplete.");
-            var a = routeA.BuildRoute();
-            var b = routeB.BuildRoute();
+            Route a, b;
+            if (campaignMap == null) { a = routeA.BuildRoute(); b = routeB.BuildRoute(); }
+            else { campaignMap.Validate(level); campaignMap.BuildRoutes(out a, out b); }
             var plan = level.ToPlan(a, b);
             waveSummaries = BuildWaveSummaries();
             foreach (var waveDefinition in level.Waves)
                 foreach (var group in waveDefinition.Groups)
                     enemyDefinitions[group.Enemy.EnemyId] = group.Enemy;
             CreateBossHealthBar();
-            var placement = new PlacementValidator(buildableBounds, new[] { a, b }, roadHalfWidth,
-                new[] { new PlacementCircle(a.Start, 0.4f), new PlacementCircle(b.Start, 0.4f) },
-                new PlacementCircle(a.End, 0.55f), new[] { staticObstacle });
+            var placement = campaignMap == null
+                ? new PlacementValidator(buildableBounds, new[] { a, b }, roadHalfWidth,
+                    new[] { new PlacementCircle(a.Start, 0.4f), new PlacementCircle(b.Start, 0.4f) },
+                    new PlacementCircle(a.End, 0.55f), new[] { staticObstacle })
+                : campaignMap.CreatePlacement();
             session = new LevelSession(plan, a, b, placement);
             if (shopPanel != null)
                 foreach (var tile in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))

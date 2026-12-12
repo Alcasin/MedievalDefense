@@ -17,3 +17,4 @@ MonoBehaviour:
   order: 2
   prerequisiteLevelId: greenlands_01
   battle: {fileID: 11400000, guid: d8dd632750ef0944e95cd614f13da3ca, type: 2}
+  map: {fileID: 11400000, guid: 843cf3a94d891b246979e5497c596728, type: 2}

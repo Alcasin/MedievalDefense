@@ -17,3 +17,4 @@ MonoBehaviour:
   order: 1
   prerequisiteLevelId: 
   battle: {fileID: 11400000, guid: c2c002c6eac0ea84aa335202e7380783, type: 2}
+  map: {fileID: 11400000, guid: 3c53351430de0d548ae9ddfde0a02713, type: 2}

@@ -48,6 +48,7 @@ namespace MedievalDefense.Application
                     foreach (var wave in level.Battle.Waves)
                         if (wave == null || wave.Groups == null || wave.Groups.Length == 0)
                             throw new ArgumentException("Campaign battle has a missing wave.");
+                    if (level.Map != null) level.Map.Validate(level.Battle);
                     ordered.Add(level);
                 }
             }

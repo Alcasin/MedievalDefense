@@ -14,13 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
   levelId: greenlands_03
   displayName: Greenlands 3
-  startingGold: 1000
+  startingGold: 700
   startingCastleHealth: 20
   routeAId: route_a
   routeBId: route_b
   waves:
-  - {fileID: 11400000, guid: 034f31c427e13d24db932116bc413f2d, type: 2}
-  - {fileID: 11400000, guid: 2f430e20b5def8b44a45c976ca68b8fe, type: 2}
+  - {fileID: 11400000, guid: 0fc3a186368517844b1bfd15647d39ad, type: 2}
+  - {fileID: 11400000, guid: ab8c72c9e93d00945abb6c43981bf377, type: 2}
+  - {fileID: 11400000, guid: a44b7a2455441c7469b0c830c4c2a6af, type: 2}
+  - {fileID: 11400000, guid: b078cff2675e9134ba952f426910c3f2, type: 2}
+  - {fileID: 11400000, guid: 594597df67103be4db84424d9ff4a261, type: 2}
+  - {fileID: 11400000, guid: 6c3cb3efa0b55b24a938a288c0650290, type: 2}
+  - {fileID: 11400000, guid: 278a0485637564a4dac9934e9c9087ac, type: 2}
+  - {fileID: 11400000, guid: f94e66952fca6364daeff5a400784a25, type: 2}
+  - {fileID: 11400000, guid: 0e7075749c3cf2f4b9044e7bde839402, type: 2}
+  - {fileID: 11400000, guid: 53947af93aeca32428a9a213c4d0a2c4, type: 2}
   availableTowers:
   - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
   - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}

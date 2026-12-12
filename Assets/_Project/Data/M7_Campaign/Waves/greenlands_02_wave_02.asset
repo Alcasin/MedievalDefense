@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a2bbba80484ce948906831c1eeb3464, type: 3}
+  m_Name: greenlands_02_wave_02
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.WaveDefinition
+  waveId: greenlands_02_wave_02
+  completionReward: 105
+  groups:
+  - enemy: {fileID: 11400000, guid: 1eb0b212a0fd80643b49230ac464589f, type: 2}
+    count: 6
+    interval: 0.95
+    initialDelay: 0
+    routeId: route_a
+  - enemy: {fileID: 11400000, guid: 2b0bf3d306f275540ab3895d5b6620df, type: 2}
+    count: 6
+    interval: 0.65
+    initialDelay: 3
+    routeId: route_a

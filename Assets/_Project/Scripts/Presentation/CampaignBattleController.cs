@@ -20,6 +20,7 @@ namespace MedievalDefense.Presentation
         private string attemptId;
         private int attemptStars;
         private bool resultHandled;
+        private CampaignMapView mapView;
 
         public string LevelId => levelId;
         public int AttemptStars => attemptStars;
@@ -43,6 +44,12 @@ namespace MedievalDefense.Presentation
                 return;
             }
             gameplay.ConfigureLevel(definition.Battle);
+            if (definition.Map != null)
+            {
+                gameplay.ConfigureMap(definition.Map);
+                mapView = gameObject.AddComponent<CampaignMapView>();
+                mapView.Show(definition.Map, gameplay.SquareSprite);
+            }
             campaignTitle.text = definition.DisplayName + "  /  " + RegionName(levelId);
             attemptId = Guid.NewGuid().ToString("N");
             nextButton.gameObject.SetActive(false);
@@ -57,6 +64,7 @@ namespace MedievalDefense.Presentation
         private void OnDestroy()
         {
             if (gameplay != null && gameplay.Session != null) gameplay.Session.StateChanged -= OnStateChanged;
+            if (mapView != null) mapView.Clear();
         }
 
         private string RegionName(string id)

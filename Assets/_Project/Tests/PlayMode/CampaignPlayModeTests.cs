@@ -88,16 +88,22 @@ namespace MedievalDefense.Tests.PlayMode
             new Vector2(-1.2f,1.5f), new Vector2(1.9f,2.4f), new Vector2(-1.5f,2.7f),
             new Vector2(.9f,3.1f), new Vector2(1.6f,-.3f), new Vector2(-1.35f,.5f)
         };
+        private static readonly List<string> GreenlandsActions = new List<string>();
+        private static int greenlandsStage;
 
         private static void RunBattle(bool defend)
         {
             var session = Gameplay.Session;
             if (defend)
             {
-                int purchases = 0;
-                foreach (var position in ArcherPositions)
-                    if (session.TryPurchase("archer", position, out _, out _)) purchases++;
-                Assert.GreaterOrEqual(purchases, 6, "Provisional battle needs legal normal purchases.");
+                if (Gameplay.ActiveMap == null)
+                {
+                    int purchases = 0;
+                    foreach (var position in ArcherPositions)
+                        if (session.TryPurchase("archer", position, out _, out _)) purchases++;
+                    Assert.GreaterOrEqual(purchases, 6, "Provisional battle needs legal normal purchases.");
+                }
+                else SpendGreenlandsGold(0);
             }
             Assert.IsFalse(session.IsTowerAvailable("not_a_tower"));
             Assert.IsFalse(session.TryPurchase("not_a_tower", Vector2.zero, out _, out _));
@@ -109,8 +115,166 @@ namespace MedievalDefense.Tests.PlayMode
                 while (session.State == LevelState.Combat && frames++ < 4000)
                     Gameplay.SimulateFrame(.1f);
                 Assert.Less(frames, 4000, "Wave did not resolve.");
+                if (defend && Gameplay.ActiveMap != null && session.State == LevelState.Preparation)
+                    SpendGreenlandsGold(wave + 1);
             }
             Assert.AreEqual(defend ? LevelState.Victory : LevelState.Defeat, session.State);
+        }
+
+        private static void SpendGreenlandsGold(int stage)
+        {
+            var session = Gameplay.Session;
+            greenlandsStage = stage;
+            int level = int.Parse(Battle.LevelId.Substring(Battle.LevelId.Length - 2));
+            string[][] priority =
+            {
+                new[] { "archer" },
+                new[] { "archer", "cannon", "archer" },
+                new[] { "cannon", "bomb", "archer", "cannon" },
+                new[] { "cannon", "cannon", "bomb", "frost" }
+            };
+            var choices = priority[level - 1];
+            int attempts = 0;
+            while (attempts++ < 30)
+            {
+                if (level == 4 && stage >= 2 && TryUpgradeCannon(session)) continue;
+                string type = choices[(session.TowersPurchased + stage) % choices.Length];
+                if (TryBuyBest(type)) continue;
+                if (type != "archer" && level < 4 && TryBuyBest("archer")) continue;
+                break;
+            }
+        }
+
+        private static bool TryUpgradeCannon(LevelSession session)
+        {
+            foreach (var tower in session.Combat.Towers)
+            {
+                if (tower.Stats.Id != "cannon" || tower.Level >= 3 ||
+                    !session.Upgrades.TryNext("cannon", tower.Level, tower.Path, out var next) ||
+                    session.Wallet.Current < next.Cost) continue;
+                bool upgraded = session.TryUpgrade(tower, tower.Level, tower.Path, next.Id, out _);
+                if (upgraded) GreenlandsActions.Add("after wave " + greenlandsStage + " upgrade cannon at " + tower.Position + " to " + tower.Level);
+                return upgraded;
+            }
+            return false;
+        }
+
+        private static bool TryBuyBest(string type)
+        {
+            var map = Gameplay.ActiveMap;
+            var session = Gameplay.Session;
+            TowerDefinition definition = null;
+            foreach (var tower in Gameplay.ActiveLevel.AvailableTowers)
+                if (tower.TowerId == type) definition = tower;
+            if (definition == null || session.Wallet.Current < definition.ToStats().PurchasePrice) return false;
+            float radius = definition.ToStats().FootprintRadius;
+            float range = definition.ToStats().Range;
+            map.BuildRoutes(out var route, out _);
+            Vector2 best = default; float bestScore = float.NegativeInfinity;
+            var placement = session.Combat.Placement;
+            for (float x = -2.1f; x <= 2.11f; x += .35f)
+                for (float y = -2.9f; y <= 3.21f; y += .35f)
+                {
+                    var point = new Vector2(x, y);
+                    if (placement.Check(point, radius, session.Combat.Towers) != PlacementFailure.None) continue;
+                    float score = 0;
+                    for (float d = 0; d < route.TotalLength; d += .3f)
+                    {
+                        var routePoint = route.EvaluatePosition(d);
+                        if (Vector2.Distance(point, routePoint) > range) continue;
+                        int nearby = 0;
+                        foreach (var existing in session.Combat.Towers)
+                            if (Vector2.Distance(existing.Position, routePoint) <= existing.Stats.Range) nearby++;
+                        score += 1f / (1 + nearby * .4f);
+                    }
+                    if (score > bestScore) { best = point; bestScore = score; }
+                }
+            if (bestScore <= 0 || !session.TryPurchase(type, best, out _, out _)) return false;
+            GreenlandsActions.Add("after wave " + greenlandsStage + " buy " + type + " at " + best);
+            return true;
+        }
+
+        [UnityTest]
+        public IEnumerator GreenlandsFourNormalWinsAndFourNoDefenseLosses()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            for (int i = 0; i < 4; i++)
+            {
+                GreenlandsActions.Clear();
+                var session = Gameplay.Session;
+                int bossKilled = 0, bossReached = 0;
+                session.Enemies.Removed += (lease, outcome) =>
+                {
+                    if (lease.Enemy.EnemyId != "ogre_warlord") return;
+                    if (outcome == EnemyOutcome.Died) bossKilled++;
+                    if (outcome == EnemyOutcome.ReachedDestination) bossReached++;
+                };
+                RunBattle(true);
+                Assert.AreEqual(new[] { 5, 8, 10, 12 }[i], session.CompletedWaves);
+                if (i == 3) { Assert.AreEqual(1, bossKilled); Assert.AreEqual(0, bossReached); }
+                Debug.Log("M8_WIN " + Battle.LevelId + " waves=" + session.CompletedWaves +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum +
+                    " stars=" + Battle.AttemptStars + " goldEarned=" + session.Wallet.TotalEarned +
+                    " goldSpent=" + session.Wallet.TotalSpent + " goldRemaining=" + session.Wallet.Current +
+                    " bossKilled=" + bossKilled + " actions=" + string.Join("; ", GreenlandsActions));
+                Battle.Retry();
+                session = Gameplay.Session;
+                RunBattle(false);
+                Debug.Log("M8_LOSS " + Battle.LevelId + " waves=" + session.CompletedWaves +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum);
+                Battle.ReturnToCampaign(); yield return null;
+                if (i < 3)
+                {
+                    Assert.IsTrue(Selection.Launch("greenlands_" + (i + 2).ToString("00")));
+                    yield return null;
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator EachAuthoredMapLoadsWithAlignedRoadsAndRetryKeepsItsGeometry()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                string id = "greenlands_" + (i + 1).ToString("00");
+                if (i > 0)
+                    Assert.IsTrue(CampaignRuntime.Progression.TryRecordVictory(
+                        "greenlands_" + i.ToString("00"), Guid.NewGuid().ToString("N"), 20, 20, out _));
+                Assert.IsTrue(Selection.Launch(id)); yield return null;
+                var map = Gameplay.ActiveMap;
+                Assert.IsNotNull(map); Assert.AreEqual(id + "_map", map.MapId);
+                Assert.IsNotNull(GameObject.Find("Loaded Campaign Map " + map.MapId));
+                Assert.IsNull(GameObject.Find("Authored Routes"));
+                Assert.IsNull(GameObject.Find("Static Placement Obstacle"));
+                foreach (var authored in map.Routes)
+                {
+                    var road = GameObject.Find("Road " + authored.RouteId).GetComponent<LineRenderer>();
+                    Assert.AreEqual(map.RoadHalfWidth * 2, road.startWidth, .0001f);
+                    Assert.AreEqual(authored.Waypoints.Length, road.positionCount);
+                    for (int point = 0; point < road.positionCount; point++)
+                        Assert.AreEqual((Vector3)authored.Waypoints[point], road.GetPosition(point));
+                    Assert.AreEqual(authored.Waypoints[0],
+                        (Vector2)GameObject.Find("Spawn " + authored.RouteId).transform.position);
+                }
+                Assert.AreEqual(map.CastlePosition,
+                    (Vector2)GameObject.Find("Shared Castle Destination").transform.position);
+                var placement = Gameplay.Session.Combat.Placement;
+                Assert.AreEqual(PlacementFailure.Road,
+                    placement.Check(map.Routes[0].Waypoints[1], .35f, Gameplay.Session.Combat.Towers));
+                Assert.IsTrue(Gameplay.Session.StartWave());
+                for (int frame = 0; frame < 20; frame++) Gameplay.SimulateFrame(.1f);
+                Assert.Greater(Gameplay.Session.Enemies.SpawnedCount, 0);
+                foreach (var lease in Gameplay.Session.Enemies.Active)
+                    Assert.AreEqual(map.CastlePosition, lease.Enemy.Route.End);
+                Battle.Retry();
+                Assert.AreSame(map, Gameplay.ActiveMap);
+                Assert.IsNotNull(GameObject.Find("Loaded Campaign Map " + map.MapId));
+                Assert.AreEqual(LevelState.Preparation, Gameplay.Session.State);
+                Battle.ReturnToCampaign(); yield return null;
+                Assert.IsNull(GameObject.Find("Loaded Campaign Map " + map.MapId));
+            }
         }
 
         [UnityTest]
@@ -177,16 +341,18 @@ namespace MedievalDefense.Tests.PlayMode
         public IEnumerator TwelveProvisionalBattlesWinNormallyAndPersistAcrossContextReload()
         {
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            int totalStars = 0;
             for (int i = 0; i < 12; i++)
             {
                 Assert.AreEqual(Math.Min(i + 1, 7), Gameplay.ActiveLevel.AvailableTowers.Length);
                 var shop = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/M4 Gameplay Controls/M6 Tower Shop");
                 Assert.AreEqual(Math.Min(i + 1, 7), shop.GetComponentsInChildren<TowerShopDragSource>().Length);
                 RunBattle(true);
-                Assert.AreEqual(3, Battle.AttemptStars);
+                Assert.GreaterOrEqual(Battle.AttemptStars, 1);
+                totalStars += Battle.AttemptStars;
                 var result = GameObject.Find("Campaign Result").GetComponent<Text>();
-                StringAssert.Contains("EARNED 3", result.text);
-                Assert.AreEqual((i + 1) * 3, CampaignRuntime.Progression.TotalStars);
+                StringAssert.Contains("EARNED " + Battle.AttemptStars, result.text);
+                Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
                 Assert.IsTrue(CampaignRuntime.LastSaveSucceeded, CampaignRuntime.Warning);
                 if (i == 3) Assert.IsTrue(CampaignRuntime.Progression.IsRegionUnlocked("frostlands"));
                 if (i == 7) Assert.IsTrue(CampaignRuntime.Progression.IsRegionUnlocked("ashlands"));
@@ -203,13 +369,13 @@ namespace MedievalDefense.Tests.PlayMode
             var campaign = Selection.Campaign;
             CampaignRuntime.ResetForTests(directory);
             CampaignRuntime.Ensure(campaign);
-            Assert.AreEqual(36, CampaignRuntime.Progression.TotalStars);
+            Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
             Assert.IsTrue(CampaignRuntime.Progression.IsComplete);
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
             RunBattle(true);
-            Assert.AreEqual(36, CampaignRuntime.Progression.TotalStars);
+            Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
             Battle.ReturnToCampaign(); yield return null;
-            Assert.AreEqual(36, CampaignRuntime.Progression.TotalStars);
+            Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
         }
 
         [UnityTest]

@@ -38,6 +38,11 @@ namespace MedievalDefense.Editor
             {
                 int region = index / 4, local = index % 4;
                 string id = Regions[region] + "_" + (local + 1).ToString("00");
+                if (index < 4 && AssetDatabase.LoadAssetAtPath<MapDefinition>(Data + "/Maps/" + id + "_map.asset") != null)
+                {
+                    all[index] = Load<CampaignLevelDefinition>(Data + "/Levels/" + id + ".asset");
+                    continue;
+                }
                 var waves = new WaveDefinition[2];
                 for (int w = 0; w < 2; w++)
                 {
