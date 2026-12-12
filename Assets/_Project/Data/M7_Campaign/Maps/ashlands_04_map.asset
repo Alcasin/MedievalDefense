@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae64507ce36ff7f4180028b504eee452, type: 3}
+  m_Name: ashlands_04_map
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.MapDefinition
+  mapId: ashlands_04_map
+  regionId: ashlands
+  battlefield:
+    serializedVersion: 2
+    x: -2.55
+    y: -3.35
+    width: 5.1
+    height: 7
+  routes:
+  - routeId: route_a
+    waypoints:
+    - {x: -2, y: -2.7}
+    - {x: -2, y: -1.4}
+    - {x: -0.8, y: -1.4}
+    - {x: -0.8, y: 0.2}
+    - {x: -2, y: 0.2}
+    - {x: -2, y: 1.6}
+    - {x: -0.7, y: 1.6}
+    - {x: 0, y: 2.6}
+  - routeId: route_b
+    waypoints:
+    - {x: 2, y: -2.7}
+    - {x: 2, y: -0.4}
+    - {x: 0.9, y: -0.4}
+    - {x: 0.9, y: 1}
+    - {x: 2, y: 1}
+    - {x: 2, y: 1.9}
+    - {x: 0.8, y: 1.9}
+    - {x: 0, y: 2.6}
+  roadHalfWidth: 0.25
+  spawnRadius: 0.4
+  castlePosition: {x: 0, y: 2.6}
+  castleRadius: 0.55
+  obstacles:
+  - serializedVersion: 2
+    x: -0.35
+    y: -1
+    width: 0.7
+    height: 1.6

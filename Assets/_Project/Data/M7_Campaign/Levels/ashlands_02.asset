@@ -17,3 +17,4 @@ MonoBehaviour:
   order: 10
   prerequisiteLevelId: ashlands_01
   battle: {fileID: 11400000, guid: edff7e893c1840a479571ecc0042139b, type: 2}
+  map: {fileID: 11400000, guid: 16618123f93e6334281f1a2cd8cc32ce, type: 2}

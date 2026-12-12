@@ -94,6 +94,7 @@ namespace MedievalDefense.Tests.PlayMode
         private static int lastGoldBeforeFinalWave;
         private static bool lastShamanHasteObserved;
         private static bool lastTrollRegenerationObserved;
+        private static bool lastBossHasteObserved;
 
         private static void RunBattle(bool defend)
         {
@@ -102,6 +103,7 @@ namespace MedievalDefense.Tests.PlayMode
             lastGoldBeforeFinalWave = -1;
             lastShamanHasteObserved = false;
             lastTrollRegenerationObserved = false;
+            lastBossHasteObserved = false;
             var previousTrollHealth = new Dictionary<EnemyLease, float>();
             if (defend)
             {
@@ -112,6 +114,7 @@ namespace MedievalDefense.Tests.PlayMode
                         if (session.TryPurchase("archer", position, out _, out _)) purchases++;
                     Assert.GreaterOrEqual(purchases, 6, "Provisional battle needs legal normal purchases.");
                 }
+                else if (Battle.LevelId.StartsWith("ashlands_", StringComparison.Ordinal)) SpendAshlandsGold(0);
                 else if (Battle.LevelId.StartsWith("frostlands_", StringComparison.Ordinal)) SpendFrostlandsGold(0);
                 else SpendGreenlandsGold(0);
             }
@@ -130,6 +133,7 @@ namespace MedievalDefense.Tests.PlayMode
                     foreach (var lease in session.Enemies.Active)
                     {
                         if (lease.Enemy.Haste > 0 && !lease.Enemy.IsSupport) lastShamanHasteObserved = true;
+                        if (lease.Enemy.IsBoss && lease.Enemy.Haste > 0) lastBossHasteObserved = true;
                         if (lease.Enemy.EnemyId != "troll") continue;
                         if (previousTrollHealth.TryGetValue(lease, out var previous) && lease.Enemy.Health > previous + .01f)
                             lastTrollRegenerationObserved = true;
@@ -139,7 +143,8 @@ namespace MedievalDefense.Tests.PlayMode
                 Assert.Less(frames, 4000, "Wave did not resolve.");
                 if (defend && Gameplay.ActiveMap != null && session.State == LevelState.Preparation)
                 {
-                    if (Battle.LevelId.StartsWith("frostlands_", StringComparison.Ordinal)) SpendFrostlandsGold(wave + 1);
+                    if (Battle.LevelId.StartsWith("ashlands_", StringComparison.Ordinal)) SpendAshlandsGold(wave + 1);
+                    else if (Battle.LevelId.StartsWith("frostlands_", StringComparison.Ordinal)) SpendFrostlandsGold(wave + 1);
                     else SpendGreenlandsGold(wave + 1);
                 }
             }
@@ -362,7 +367,7 @@ namespace MedievalDefense.Tests.PlayMode
             Battle.ReturnToCampaign(); yield return null;
         }
 
-        private static bool TryBuyFrostlands(string type, int stage)
+        private static bool TryBuyFrostlands(string type, int stage, List<string> actions = null)
         {
             var session = Gameplay.Session;
             TowerDefinition definition = null;
@@ -394,8 +399,167 @@ namespace MedievalDefense.Tests.PlayMode
                     if (score > bestScore) { bestScore = score; best = point; }
                 }
             if (bestScore <= 0 || !session.TryPurchase(type, best, out _, out _)) return false;
-            FrostlandsActions.Add("after wave " + stage + " buy " + type + " " + best);
+            (actions ?? FrostlandsActions).Add("after wave " + stage + " buy " + type + " " + best);
             return true;
+        }
+
+        private static readonly List<string> AshlandsActions = new List<string>();
+        private static bool ashlandsAvoidInferno;
+        private static void SpendAshlandsGold(int stage)
+        {
+            var session = Gameplay.Session;
+            int level = int.Parse(Battle.LevelId.Substring(Battle.LevelId.Length - 2));
+            string[][] priorities =
+            {
+                new[] { "cannon", "tesla", "inferno", "frost", "ballista", "bomb", "archer" },
+                new[] { "inferno", "cannon", "tesla", "ballista", "frost", "bomb", "archer" },
+                new[] { "ballista", "inferno", "tesla", "cannon", "frost", "bomb", "archer" },
+                new[] { "inferno", "ballista", "cannon", "tesla", "frost", "bomb", "archer" }
+            };
+            if (level == 4 && ashlandsAvoidInferno)
+                priorities[3] = new[] { "ballista", "cannon", "tesla", "bomb", "frost", "archer" };
+            int target = 7 + stage * (level == 4 ? 2 : 1);
+            int attempts = 0;
+            while (session.TowersPurchased < target && attempts++ < 35)
+            {
+                bool bought = false;
+                for (int choice = 0; choice < priorities[level - 1].Length; choice++)
+                {
+                    var type = priorities[level - 1][(session.TowersPurchased + choice) % priorities[level - 1].Length];
+                    if (TryBuyFrostlands(type, stage, AshlandsActions)) { bought = true; break; }
+                }
+                if (!bought) break;
+            }
+            if (stage < 2) return;
+            foreach (var tower in session.Combat.Towers)
+            {
+                if (tower.Level >= (stage >= 10 ? 5 : stage >= 7 ? 4 : 3)) continue;
+                string path = tower.Level == 3 ? tower.Stats.Id == "inferno" && tower.Position.x > 0 ? "B" : "A" : tower.Path;
+                if (!session.Upgrades.TryNext(tower.Stats.Id, tower.Level, path, out var next) ||
+                    session.Wallet.Current < next.Cost + 100) continue;
+                if (session.TryUpgrade(tower, tower.Level, tower.Path, next.Id, out _))
+                    AshlandsActions.Add("after wave " + stage + " upgrade " + tower.Stats.Id + " " + tower.Position + " to " + tower.Level + tower.Path);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator AshlandsFourNormalWinsAndFourNoDefenseLosses()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 0; i < 8; i++)
+            {
+                string prior = i < 4 ? "greenlands_" + (i + 1).ToString("00") :
+                    "frostlands_" + (i - 3).ToString("00");
+                Assert.IsTrue(progression.TryRecordVictory(prior, Guid.NewGuid().ToString("N"), 20, 20, out _));
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                string id = "ashlands_" + (i + 1).ToString("00");
+                Assert.IsTrue(Selection.Launch(id)); yield return null;
+                var map = Gameplay.ActiveMap;
+                Assert.IsNotNull(map);
+                Assert.AreEqual(id + "_map", map.MapId);
+                var view = GameObject.Find("Loaded Campaign Map " + map.MapId);
+                Assert.IsNotNull(view);
+                int renderedObstacles = 0;
+                foreach (Transform child in view.transform)
+                {
+                    if (child.name != "Placement Obstacle") continue;
+                    var bounds = map.Obstacles[renderedObstacles++];
+                    Assert.AreEqual(bounds.center, (Vector2)child.position);
+                    Assert.AreEqual(bounds.size, (Vector2)child.localScale);
+                    Assert.AreNotEqual(PlacementFailure.None,
+                        Gameplay.Session.Combat.Placement.Check(bounds.center, .18f, Gameplay.Session.Combat.Towers));
+                }
+                Assert.AreEqual(map.Obstacles.Length, renderedObstacles);
+                AshlandsActions.Clear();
+                var session = Gameplay.Session;
+                int bossSpawned = 0, bossKilled = 0, bossReached = 0;
+                float bossSpawnSecond = -1, bossDeathSecond = -1;
+                var phases = new HashSet<string>();
+                bool bossHasted = false;
+                session.Enemies.Spawned += lease => { if (lease.Enemy.EnemyId == "ogre_warlord")
+                    { bossSpawned++; bossSpawnSecond = lastBattleSeconds; } };
+                session.Enemies.BossPhaseChanged += (_, phase) => phases.Add(phase.ToString());
+                session.Enemies.Removed += (lease, outcome) =>
+                {
+                    if (lease.Enemy.EnemyId != "ogre_warlord") return;
+                    if (outcome == EnemyOutcome.Died) { bossKilled++; bossDeathSecond = lastBattleSeconds; }
+                    if (outcome == EnemyOutcome.ReachedDestination) bossReached++;
+                };
+                RunBattle(true);
+                bossHasted = lastBossHasteObserved;
+                Assert.AreEqual(new[] { 16, 18, 18, 20 }[i], session.CompletedWaves);
+                if (i == 3)
+                {
+                    Assert.AreEqual(1, bossSpawned);
+                    Assert.AreEqual(1, bossKilled);
+                    Assert.AreEqual(0, bossReached);
+                    Assert.GreaterOrEqual(phases.Count, 2);
+                    Assert.IsTrue(CampaignRuntime.Progression.IsComplete);
+                }
+                Debug.Log("M8C_WIN " + id + " waves=" + session.CompletedWaves +
+                    " towers=" + session.TowersPurchased + " upgrades=" + session.UpgradesPurchased +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum +
+                    " stars=" + Battle.AttemptStars + " earned=" + session.Wallet.TotalEarned +
+                    " spent=" + session.Wallet.TotalSpent + " remaining=" + session.Wallet.Current +
+                    " goldBeforeFinal=" + lastGoldBeforeFinalWave + " seconds1x=" + lastBattleSeconds +
+                    " bossSeconds=" + (bossDeathSecond >= 0 ? bossDeathSecond - bossSpawnSecond : -1) +
+                    " bossSpawned=" + bossSpawned + " bossKilled=" + bossKilled +
+                    " bossReached=" + bossReached + " bossHasted=" + bossHasted +
+                    " phases=" + string.Join(",", phases) + " shamanHaste=" + lastShamanHasteObserved +
+                    " actions=" + string.Join("; ", AshlandsActions));
+                Battle.Retry();
+                session = Gameplay.Session;
+                Assert.AreEqual(id + "_map", Gameplay.ActiveMap.MapId);
+                RunBattle(false);
+                Debug.Log("M8C_LOSS " + id + " waves=" + session.CompletedWaves +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum +
+                    " seconds1x=" + lastBattleSeconds);
+                Battle.ReturnToCampaign(); yield return null;
+                Assert.IsNull(Gameplay);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FinalSiegeCanBeWonWithoutInferno()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 0; i < 11; i++)
+            {
+                string id = i < 4 ? "greenlands_" + (i + 1).ToString("00") :
+                    i < 8 ? "frostlands_" + (i - 3).ToString("00") :
+                    "ashlands_" + (i - 7).ToString("00");
+                Assert.IsTrue(progression.TryRecordVictory(id, Guid.NewGuid().ToString("N"), 20, 20, out _));
+            }
+            Assert.IsTrue(Selection.Launch("ashlands_04")); yield return null;
+            int bossKilled = 0, bossReached = 0;
+            var session = Gameplay.Session;
+            session.Enemies.Removed += (lease, outcome) =>
+            {
+                if (lease.Enemy.EnemyId != "ogre_warlord") return;
+                if (outcome == EnemyOutcome.Died) bossKilled++;
+                if (outcome == EnemyOutcome.ReachedDestination) bossReached++;
+            };
+            AshlandsActions.Clear();
+            ashlandsAvoidInferno = true;
+            try { RunBattle(true); }
+            finally { ashlandsAvoidInferno = false; }
+            Assert.AreEqual(20, session.CompletedWaves);
+            Assert.AreEqual(1, bossKilled);
+            Assert.AreEqual(0, bossReached);
+            foreach (var tower in session.Combat.Towers)
+                Assert.AreNotEqual("inferno", tower.Stats.Id);
+            Debug.Log("M8C_ALTERNATIVE towers=" + session.TowersPurchased +
+                " upgrades=" + session.UpgradesPurchased + " kills=" + session.Enemies.KilledCount +
+                " escaped=" + session.Enemies.ReachedCount + " health=" + session.Enemies.Castle.Current +
+                " stars=" + Battle.AttemptStars + " earned=" + session.Wallet.TotalEarned +
+                " spent=" + session.Wallet.TotalSpent + " remaining=" + session.Wallet.Current +
+                " goldBeforeFinal=" + lastGoldBeforeFinalWave + " seconds1x=" + lastBattleSeconds +
+                " actions=" + string.Join("; ", AshlandsActions));
+            Battle.ReturnToCampaign(); yield return null;
         }
 
         [UnityTest]
@@ -542,16 +706,19 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator TwelveProvisionalBattlesWinNormallyAndPersistAcrossContextReload()
+        public IEnumerator CompleteTwelveLevelCampaignWinsNormallyAndPersistsAcrossContextReload()
         {
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
-            int totalStars = 0;
+            int totalStars = 0, completedWaves = 0, bossKills = 0;
             for (int i = 0; i < 12; i++)
             {
                 Assert.AreEqual(Math.Min(i + 1, 7), Gameplay.ActiveLevel.AvailableTowers.Length);
                 var shop = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/M4 Gameplay Controls/M6 Tower Shop");
                 Assert.AreEqual(Math.Min(i + 1, 7), shop.GetComponentsInChildren<TowerShopDragSource>().Length);
+                Gameplay.Session.Enemies.Removed += (lease, outcome) =>
+                { if (lease.Enemy.EnemyId == "ogre_warlord" && outcome == EnemyOutcome.Died) bossKills++; };
                 RunBattle(true);
+                completedWaves += Gameplay.Session.CompletedWaves;
                 Assert.GreaterOrEqual(Battle.AttemptStars, 1);
                 totalStars += Battle.AttemptStars;
                 var result = GameObject.Find("Campaign Result").GetComponent<Text>();
@@ -567,6 +734,12 @@ namespace MedievalDefense.Tests.PlayMode
                 if (i < 11) { Click(next); yield return null; }
             }
             Assert.IsTrue(CampaignRuntime.Progression.IsComplete);
+            Assert.AreEqual(164, completedWaves);
+            Assert.AreEqual(3, bossKills);
+            Assert.LessOrEqual(totalStars, 36);
+            StringAssert.Contains("CAMPAIGN COMPLETE", GameObject.Find("Campaign Result").GetComponent<Text>().text);
+            Debug.Log("M8C_FULL_CAMPAIGN waves=" + completedWaves + " bossesKilled=" + bossKills +
+                " stars=" + totalStars + " complete=" + CampaignRuntime.Progression.IsComplete);
             Battle.ReturnToCampaign(); yield return null;
             Assert.IsTrue(Selection.LevelButtons[0].interactable);
             Assert.IsTrue(Selection.LevelButtons[11].interactable);

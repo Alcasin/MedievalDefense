@@ -53,7 +53,8 @@ namespace MedievalDefense.Tests.EditMode
                     Assert.AreEqual(expectedTowers[tower], levels[i].AllowedTowers[tower].TowerId);
                 Assert.AreEqual(levels[i].LevelId, levels[i].Battle.LevelId);
                 Assert.AreEqual(i < 4 ? new[] { 5, 8, 10, 12 }[i] :
-                    i < 8 ? new[] { 12, 14, 15, 16 }[i - 4] : 2, levels[i].Battle.Waves.Length);
+                    i < 8 ? new[] { 12, 14, 15, 16 }[i - 4] :
+                    new[] { 16, 18, 18, 20 }[i - 8], levels[i].Battle.Waves.Length);
             }
         }
 

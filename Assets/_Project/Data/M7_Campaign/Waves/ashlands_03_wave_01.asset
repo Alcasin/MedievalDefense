@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a2bbba80484ce948906831c1eeb3464, type: 3}
+  m_Name: ashlands_03_wave_01
+  m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.WaveDefinition
+  waveId: ashlands_03_wave_01
+  completionReward: 320
+  groups:
+  - enemy: {fileID: 11400000, guid: 2b0bf3d306f275540ab3895d5b6620df, type: 2}
+    count: 18
+    interval: 0.47
+    initialDelay: 0
+    routeId: route_a
+  - enemy: {fileID: 11400000, guid: 9ba01a4b9572afc4cbbdec0e9744ae86, type: 2}
+    count: 6
+    interval: 1.18
+    initialDelay: 0
+    routeId: route_b

@@ -37,7 +37,7 @@ namespace MedievalDefense.Tests.EditMode
             }
             Assert.AreEqual(35, total);
             for (int i = 8; i < 12; i++)
-            { Assert.IsNull(levels[i].Map); Assert.AreEqual(2, levels[i].Battle.Waves.Length); }
+            { Assert.IsNotNull(levels[i].Map); Assert.AreEqual(new[] { 16, 18, 18, 20 }[i - 8], levels[i].Battle.Waves.Length); }
         }
 
         [Test]

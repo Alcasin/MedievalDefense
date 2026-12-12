@@ -14,13 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
   levelId: ashlands_02
   displayName: Ashlands 2
-  startingGold: 1400
+  startingGold: 3300
   startingCastleHealth: 20
   routeAId: route_a
   routeBId: route_b
   waves:
-  - {fileID: 11400000, guid: cd03083312c5b204086d65b602551d5f, type: 2}
-  - {fileID: 11400000, guid: aa4b94d4a1c152143b7911cb136bd0a5, type: 2}
+  - {fileID: 11400000, guid: 322f863d7df73fa408c3f6414263e595, type: 2}
+  - {fileID: 11400000, guid: 075b53b93f386c3418494acc9d9da7cc, type: 2}
+  - {fileID: 11400000, guid: 585f3c7c612ef4947983484fdbb4b26e, type: 2}
+  - {fileID: 11400000, guid: 090ef2590fbbbd641ba83ddc38c89bde, type: 2}
+  - {fileID: 11400000, guid: cc581cb2ae8e949498fa89f113cffc9c, type: 2}
+  - {fileID: 11400000, guid: 24d94a09bd9edd143b25d6cc96639ca6, type: 2}
+  - {fileID: 11400000, guid: 5b2ea9cbca7503041acb6675c150688d, type: 2}
+  - {fileID: 11400000, guid: 1d4822c7009d9e6469b9d1d520ea089c, type: 2}
+  - {fileID: 11400000, guid: 0ac0d145e2db8024783eea9ebbd72843, type: 2}
+  - {fileID: 11400000, guid: e05d2bc4c2b881d43b57ea4d9d043370, type: 2}
+  - {fileID: 11400000, guid: 20939cf48e9ed434a81fa44444d0ea5d, type: 2}
+  - {fileID: 11400000, guid: 3bba48f4f015c064ca923643153b5481, type: 2}
+  - {fileID: 11400000, guid: 3eda07a41347a604ea9961444b553699, type: 2}
+  - {fileID: 11400000, guid: cade19d795054b943aa1a3586db040fe, type: 2}
+  - {fileID: 11400000, guid: d399ee24fa79679469eedf43c4709010, type: 2}
+  - {fileID: 11400000, guid: 39a58da5ffc274c4696375876abc796f, type: 2}
+  - {fileID: 11400000, guid: 0cc1c5b30ddb9e04ba19a6bfd628a772, type: 2}
+  - {fileID: 11400000, guid: 0ddc3b0aa797f5547acfb28c2c968427, type: 2}
   availableTowers:
   - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
   - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}

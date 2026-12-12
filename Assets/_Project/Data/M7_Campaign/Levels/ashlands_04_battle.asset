@@ -14,13 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
   levelId: ashlands_04
   displayName: Ashlands 4
-  startingGold: 1400
+  startingGold: 4300
   startingCastleHealth: 20
   routeAId: route_a
   routeBId: route_b
   waves:
-  - {fileID: 11400000, guid: ca5d5908a20c24647a8d125283607fe9, type: 2}
-  - {fileID: 11400000, guid: b61837a54cca5554ca68d0edf8ccb971, type: 2}
+  - {fileID: 11400000, guid: 3289d02a63d6d79448195f9007ba146d, type: 2}
+  - {fileID: 11400000, guid: 1a7a40a24c9a5a94cbce28b6343c4b07, type: 2}
+  - {fileID: 11400000, guid: 1bef7dbfaf5a4544582cb93f1b0241fa, type: 2}
+  - {fileID: 11400000, guid: d4f2d8100bd29a141a8c570bc2089176, type: 2}
+  - {fileID: 11400000, guid: b19a8d74db454284bb6e56a5113d94da, type: 2}
+  - {fileID: 11400000, guid: 7eeb5646f2f78644eaff26f98d171564, type: 2}
+  - {fileID: 11400000, guid: e1400ee4efff25a4596f3bf1b87a25ea, type: 2}
+  - {fileID: 11400000, guid: 16e6a66b6ec5c224fb611a6efc4921d1, type: 2}
+  - {fileID: 11400000, guid: 131551ed2de99be45899a0879d4cbb02, type: 2}
+  - {fileID: 11400000, guid: 4de15e1fdd0d79b4dba50f4375b8b1cc, type: 2}
+  - {fileID: 11400000, guid: 18f8ed342b928994690804be4bfc1c07, type: 2}
+  - {fileID: 11400000, guid: 1de91e4f865a92f4a900a2c7b7340bfb, type: 2}
+  - {fileID: 11400000, guid: 6908c15b94a42fd44adf8245cd4b2b0e, type: 2}
+  - {fileID: 11400000, guid: ab3558e44b23a0a47ac480bce851c122, type: 2}
+  - {fileID: 11400000, guid: f623c9b030077394984918de9f3e22a4, type: 2}
+  - {fileID: 11400000, guid: 9b420a26801f93e40b460e24725f000d, type: 2}
+  - {fileID: 11400000, guid: 896609ba8b9071b4bb9e8af0e6bdc639, type: 2}
+  - {fileID: 11400000, guid: ebb4dd53c41758d409f351ce26b62f6e, type: 2}
+  - {fileID: 11400000, guid: da6d3c59b73fc1240a995707e048f510, type: 2}
+  - {fileID: 11400000, guid: a160c1c51875905479ccc0a5e8d94afc, type: 2}
   availableTowers:
   - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
   - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}
