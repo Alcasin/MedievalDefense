@@ -90,10 +90,19 @@ namespace MedievalDefense.Tests.PlayMode
         };
         private static readonly List<string> GreenlandsActions = new List<string>();
         private static int greenlandsStage;
+        private static float lastBattleSeconds;
+        private static int lastGoldBeforeFinalWave;
+        private static bool lastShamanHasteObserved;
+        private static bool lastTrollRegenerationObserved;
 
         private static void RunBattle(bool defend)
         {
             var session = Gameplay.Session;
+            lastBattleSeconds = 0;
+            lastGoldBeforeFinalWave = -1;
+            lastShamanHasteObserved = false;
+            lastTrollRegenerationObserved = false;
+            var previousTrollHealth = new Dictionary<EnemyLease, float>();
             if (defend)
             {
                 if (Gameplay.ActiveMap == null)
@@ -103,6 +112,7 @@ namespace MedievalDefense.Tests.PlayMode
                         if (session.TryPurchase("archer", position, out _, out _)) purchases++;
                     Assert.GreaterOrEqual(purchases, 6, "Provisional battle needs legal normal purchases.");
                 }
+                else if (Battle.LevelId.StartsWith("frostlands_", StringComparison.Ordinal)) SpendFrostlandsGold(0);
                 else SpendGreenlandsGold(0);
             }
             Assert.IsFalse(session.IsTowerAvailable("not_a_tower"));
@@ -110,13 +120,28 @@ namespace MedievalDefense.Tests.PlayMode
             session.SetSpeed(3);
             for (int wave = 0; wave < session.TotalWaves && session.State != LevelState.Victory && session.State != LevelState.Defeat; wave++)
             {
+                if (wave == session.TotalWaves - 1) lastGoldBeforeFinalWave = session.Wallet.Current;
                 Assert.IsTrue(session.StartWave());
                 int frames = 0;
                 while (session.State == LevelState.Combat && frames++ < 4000)
+                {
                     Gameplay.SimulateFrame(.1f);
+                    lastBattleSeconds += .3f;
+                    foreach (var lease in session.Enemies.Active)
+                    {
+                        if (lease.Enemy.Haste > 0 && !lease.Enemy.IsSupport) lastShamanHasteObserved = true;
+                        if (lease.Enemy.EnemyId != "troll") continue;
+                        if (previousTrollHealth.TryGetValue(lease, out var previous) && lease.Enemy.Health > previous + .01f)
+                            lastTrollRegenerationObserved = true;
+                        previousTrollHealth[lease] = lease.Enemy.Health;
+                    }
+                }
                 Assert.Less(frames, 4000, "Wave did not resolve.");
                 if (defend && Gameplay.ActiveMap != null && session.State == LevelState.Preparation)
-                    SpendGreenlandsGold(wave + 1);
+                {
+                    if (Battle.LevelId.StartsWith("frostlands_", StringComparison.Ordinal)) SpendFrostlandsGold(wave + 1);
+                    else SpendGreenlandsGold(wave + 1);
+                }
             }
             Assert.AreEqual(defend ? LevelState.Victory : LevelState.Defeat, session.State);
         }
@@ -191,6 +216,185 @@ namespace MedievalDefense.Tests.PlayMode
                 }
             if (bestScore <= 0 || !session.TryPurchase(type, best, out _, out _)) return false;
             GreenlandsActions.Add("after wave " + greenlandsStage + " buy " + type + " at " + best);
+            return true;
+        }
+
+        private static readonly List<string> FrostlandsActions = new List<string>();
+        private static void SpendFrostlandsGold(int stage)
+        {
+            var session = Gameplay.Session;
+            int level = int.Parse(Battle.LevelId.Substring(Battle.LevelId.Length - 2));
+            string[][] types =
+            {
+                new[] { "tesla", "cannon", "frost", "bomb", "tesla", "cannon" },
+                new[] { "ballista", "tesla", "cannon", "frost", "ballista", "bomb" },
+                new[] { "inferno", "tesla", "cannon", "frost", "ballista", "bomb" },
+                new[] { "inferno", "tesla", "cannon", "ballista", "frost", "bomb" }
+            };
+            int target = 5 + stage * (level == 4 ? 2 : 1);
+            int attempts = 0;
+            while (session.TowersPurchased < target && attempts++ < 40)
+            {
+                bool bought = false;
+                for (int choice = 0; choice < types[level - 1].Length; choice++)
+                {
+                    string type = types[level - 1][(session.TowersPurchased + choice) % types[level - 1].Length];
+                    if (TryBuyFrostlands(type, stage)) { bought = true; break; }
+                }
+                if (!bought && !TryBuyFrostlands("archer", stage)) break;
+            }
+            if (stage < 3) return;
+            foreach (var tower in session.Combat.Towers)
+            {
+                if (tower.Level >= (stage >= 11 ? 5 : stage >= 8 ? 4 : 3) ||
+                    !session.Upgrades.TryNext(tower.Stats.Id, tower.Level, tower.Level == 3 ? "A" : tower.Path, out var next) ||
+                    session.Wallet.Current < next.Cost + 100) continue;
+                if (session.TryUpgrade(tower, tower.Level, tower.Path, next.Id, out _))
+                    FrostlandsActions.Add("after wave " + stage + " upgrade " + tower.Stats.Id + " " + tower.Position + " to " + tower.Level + tower.Path);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FrostlandsFourNormalWinsAndFourNoDefenseLosses()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 1; i <= 4; i++)
+                Assert.IsTrue(progression.TryRecordVictory("greenlands_" + i.ToString("00"),
+                    Guid.NewGuid().ToString("N"), 20, 20, out _));
+            for (int i = 0; i < 4; i++)
+            {
+                string id = "frostlands_" + (i + 1).ToString("00");
+                Assert.IsTrue(Selection.Launch(id)); yield return null;
+                Assert.IsNotNull(Gameplay.ActiveMap);
+                Assert.AreEqual(id + "_map", Gameplay.ActiveMap.MapId);
+                Assert.AreEqual(i < 2 ? 1 : 2, Gameplay.ActiveMap.Routes.Length);
+                FrostlandsActions.Clear();
+                var session = Gameplay.Session;
+                int bossSpawned = 0, bossKilled = 0, bossReached = 0;
+                float bossSpawnSecond = -1, bossDeathSecond = -1;
+                var phases = new HashSet<string>();
+                session.Enemies.Spawned += lease => { if (lease.Enemy.EnemyId == "ogre_warlord")
+                    { bossSpawned++; bossSpawnSecond = lastBattleSeconds; } };
+                session.Enemies.BossPhaseChanged += (_, phase) => phases.Add(phase.ToString());
+                session.Enemies.Removed += (lease, outcome) =>
+                {
+                    if (lease.Enemy.EnemyId != "ogre_warlord") return;
+                    if (outcome == EnemyOutcome.Died) { bossKilled++; bossDeathSecond = lastBattleSeconds; }
+                    if (outcome == EnemyOutcome.ReachedDestination) bossReached++;
+                };
+                RunBattle(true);
+                Assert.AreEqual(new[] { 12, 14, 15, 16 }[i], session.CompletedWaves);
+                if (i >= 2) Assert.IsTrue(lastShamanHasteObserved, "Shaman support was not observed in " + id);
+                if (i == 3)
+                {
+                    Assert.AreEqual(1, bossSpawned);
+                    Assert.AreEqual(1, bossKilled);
+                    Assert.AreEqual(0, bossReached);
+                    Assert.GreaterOrEqual(phases.Count, 2);
+                }
+                Debug.Log("M8B_WIN " + id + " waves=" + session.CompletedWaves +
+                    " towers=" + session.TowersPurchased + " upgrades=" + session.UpgradesPurchased +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum +
+                    " stars=" + Battle.AttemptStars + " earned=" + session.Wallet.TotalEarned +
+                    " spent=" + session.Wallet.TotalSpent + " remaining=" + session.Wallet.Current +
+                    " goldBeforeFinal=" + lastGoldBeforeFinalWave +
+                    " seconds1x=" + lastBattleSeconds + " bossSeconds=" +
+                    (bossDeathSecond >= 0 ? bossDeathSecond - bossSpawnSecond : -1) +
+                    " bossSpawned=" + bossSpawned +
+                    " bossKilled=" + bossKilled + " bossReached=" + bossReached +
+                    " phases=" + string.Join(",", phases) +
+                    " shamanHaste=" + lastShamanHasteObserved +
+                    " trollRegenerated=" + lastTrollRegenerationObserved +
+                    " actions=" + string.Join("; ", FrostlandsActions));
+                Battle.Retry();
+                session = Gameplay.Session;
+                Assert.AreEqual(id + "_map", Gameplay.ActiveMap.MapId);
+                RunBattle(false);
+                Debug.Log("M8B_LOSS " + id + " waves=" + session.CompletedWaves +
+                    " kills=" + session.Enemies.KilledCount + " escaped=" + session.Enemies.ReachedCount +
+                    " health=" + session.Enemies.Castle.Current + "/" + session.Enemies.Castle.Maximum +
+                    " seconds1x=" + lastBattleSeconds);
+                Battle.ReturnToCampaign(); yield return null;
+                Assert.IsNull(Gameplay);
+            }
+            Assert.IsTrue(CampaignRuntime.Progression.IsRegionUnlocked("ashlands"));
+        }
+
+        [UnityTest]
+        public IEnumerator AuthoredTrollWaveRegeneratesAfterNormalTowerDamage()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 1; i <= 4; i++)
+                Assert.IsTrue(progression.TryRecordVictory("greenlands_" + i.ToString("00"),
+                    Guid.NewGuid().ToString("N"), 20, 20, out _));
+            Assert.IsTrue(progression.TryRecordVictory("frostlands_01", Guid.NewGuid().ToString("N"), 20, 20, out _));
+            Assert.IsTrue(Selection.Launch("frostlands_02")); yield return null;
+            var session = Gameplay.Session;
+            SpendFrostlandsGold(0);
+            session.SetSpeed(3);
+            Assert.IsTrue(session.StartWave());
+            int frames = 0;
+            while (session.State == LevelState.Combat && frames++ < 4000) Gameplay.SimulateFrame(.1f);
+            Assert.AreEqual(LevelState.Preparation, session.State);
+            Assert.AreEqual(1, session.CompletedWaves);
+            var purchased = new List<TowerRuntime>(session.Combat.Towers);
+            foreach (var tower in purchased) Assert.IsTrue(session.TrySell(tower, out _));
+            Assert.IsTrue(session.TryPurchase("frost", new Vector2(-1.4f, -1.85f), out _, out var failure), failure.ToString());
+            Assert.IsTrue(session.StartWave());
+            var previousHealth = new Dictionary<EnemyLease, float>();
+            bool damagedTroll = false, regeneratedTroll = false;
+            frames = 0;
+            while (session.State == LevelState.Combat && frames++ < 4000)
+            {
+                Gameplay.SimulateFrame(.1f);
+                foreach (var lease in session.Enemies.Active)
+                {
+                    if (lease.Enemy.EnemyId != "troll") continue;
+                    if (lease.Enemy.Health < lease.Enemy.MaximumHealth) damagedTroll = true;
+                    if (previousHealth.TryGetValue(lease, out var previous) && lease.Enemy.Health > previous + .01f)
+                        regeneratedTroll = true;
+                    previousHealth[lease] = lease.Enemy.Health;
+                }
+            }
+            Assert.IsTrue(damagedTroll);
+            Assert.IsTrue(regeneratedTroll, "The authored second wave did not expose Troll regeneration.");
+            Battle.ReturnToCampaign(); yield return null;
+        }
+
+        private static bool TryBuyFrostlands(string type, int stage)
+        {
+            var session = Gameplay.Session;
+            TowerDefinition definition = null;
+            foreach (var tower in Gameplay.ActiveLevel.AvailableTowers)
+                if (tower.TowerId == type) definition = tower;
+            if (definition == null || session.Wallet.Current < definition.ToStats().PurchasePrice) return false;
+            var map = Gameplay.ActiveMap;
+            map.BuildRoutes(out var a, out var b);
+            var routes = map.Routes.Length == 1 ? new[] { a } : new[] { a, b };
+            float range = definition.ToStats().Range;
+            float radius = definition.ToStats().FootprintRadius;
+            Vector2 best = default; float bestScore = float.NegativeInfinity;
+            for (float x = -2.1f; x <= 2.11f; x += .35f)
+                for (float y = -2.9f; y <= 3.21f; y += .35f)
+                {
+                    var point = new Vector2(x, y);
+                    if (session.Combat.Placement.Check(point, radius, session.Combat.Towers) != PlacementFailure.None) continue;
+                    float score = 0;
+                    foreach (var route in routes)
+                        for (float d = 0; d < route.TotalLength; d += .35f)
+                        {
+                            var routePoint = route.EvaluatePosition(d);
+                            if (Vector2.Distance(point, routePoint) > range) continue;
+                            int covered = 0;
+                            foreach (var existing in session.Combat.Towers)
+                                if (Vector2.Distance(existing.Position, routePoint) <= existing.Stats.Range) covered++;
+                            score += 1f / (1 + covered * covered);
+                        }
+                    if (score > bestScore) { bestScore = score; best = point; }
+                }
+            if (bestScore <= 0 || !session.TryPurchase(type, best, out _, out _)) return false;
+            FrostlandsActions.Add("after wave " + stage + " buy " + type + " " + best);
             return true;
         }
 

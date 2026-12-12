@@ -14,13 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: MedievalDefense.Application::MedievalDefense.Application.LevelDefinition
   levelId: frostlands_03
   displayName: Frostlands 3
-  startingGold: 1200
+  startingGold: 2100
   startingCastleHealth: 20
   routeAId: route_a
   routeBId: route_b
   waves:
-  - {fileID: 11400000, guid: 5a9a4206a90ab6e4b879698412fd2e4c, type: 2}
-  - {fileID: 11400000, guid: 5eeadc331a31ce145b465d9a04f6a9ed, type: 2}
+  - {fileID: 11400000, guid: 4ecc8cb5a6ea9fc4ab09c770e3c8628e, type: 2}
+  - {fileID: 11400000, guid: 2c1b5a8cde9a9d94a8ee26eb07bec345, type: 2}
+  - {fileID: 11400000, guid: e0674c1854d60ee43abc79f1f7d862cb, type: 2}
+  - {fileID: 11400000, guid: 00f61a38c4bc11444b5a25fa1f7fd321, type: 2}
+  - {fileID: 11400000, guid: 61a2bdde52768e94bb2a088526cbdb51, type: 2}
+  - {fileID: 11400000, guid: e80e70bc68c9b1943bcc4f6d02322c0a, type: 2}
+  - {fileID: 11400000, guid: 512ecdb852da8d940a9696fecf9348a2, type: 2}
+  - {fileID: 11400000, guid: a8b6e7360859f7b4ab0055324ce34feb, type: 2}
+  - {fileID: 11400000, guid: 61a6de14c42707143853f0d37f82b845, type: 2}
+  - {fileID: 11400000, guid: 0d50be584efca1e4c96847208da9b56d, type: 2}
+  - {fileID: 11400000, guid: 0f626cbc6958e5c4ca6af22de963a776, type: 2}
+  - {fileID: 11400000, guid: 0e04f3fd878f9d94aac6c1080a52c552, type: 2}
+  - {fileID: 11400000, guid: d393cae765a430b4faf7aed4c6acdf29, type: 2}
+  - {fileID: 11400000, guid: ee36a124751fea04b8d6667e0edf6919, type: 2}
+  - {fileID: 11400000, guid: 91d46a6a74a54264e98afdf5baf8c5cd, type: 2}
   availableTowers:
   - {fileID: 11400000, guid: 31614ff26ee5fcb4f901c023efb89496, type: 2}
   - {fileID: 11400000, guid: 1f0cdebff7990a84a9ce06a64a76e052, type: 2}

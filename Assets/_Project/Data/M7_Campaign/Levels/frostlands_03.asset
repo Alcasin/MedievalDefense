@@ -17,3 +17,4 @@ MonoBehaviour:
   order: 7
   prerequisiteLevelId: frostlands_02
   battle: {fileID: 11400000, guid: 7924653c3cb8bab44bb5bafcb00b0e03, type: 2}
+  map: {fileID: 11400000, guid: f6508069c70702a44b5d7e24c34ad4f9, type: 2}
