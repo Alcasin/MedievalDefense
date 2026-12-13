@@ -15,7 +15,7 @@ MonoBehaviour:
   waveId: ashlands_04_wave_20
   completionReward: 700
   groups:
-  - enemy: {fileID: 11400000, guid: 1a69b603a7f91454d936886e13f61bbe, type: 2}
+  - enemy: {fileID: 11400000, guid: aaabb877bb51490bb0b8192311b8fe09, type: 2}
     count: 1
     interval: 1
     initialDelay: 7

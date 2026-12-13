@@ -1,6 +1,14 @@
 # MedievalDefense
 
-An offline portrait medieval fantasy tower defense project for Android / Google Play. The current milestone is **M7: campaign progression and local saves**. Visuals are geometric placeholders.
+An offline portrait medieval fantasy tower defense project for Android / Google Play. The campaign content is complete through M8-C; **M9-C applies the approved regional boss health values**. Visuals are geometric placeholders.
+
+## Balance audit
+
+[Docs/M9_Balance_Audit.md](Docs/M9_Balance_Audit.md) documents the current 49 tower configurations, 14 specializations, seven enemies, twelve level economies and map coverage, three boss encounters, and 937 production-combat controlled runs. [Docs/Balance](Docs/Balance) contains the machine-readable extracts. The audit records candidate adjustments for later review; current gameplay data remains unchanged. From the Unity Editor, **Medieval Defense → Run M9 Balance Audit** regenerates the extracts without touching campaign saves.
+
+[Docs/M9_Balance_Trials.md](Docs/M9_Balance_Trials.md) reports 92 historical pre-change candidate trials, including boss health, level economy, alternative tower strategies, and combinations. **Medieval Defense → Run M9-B Balance Trials** regenerates its compact CSV results using in-memory plans and normal gameplay transactions.
+
+[Docs/M9_Final_Balance.md](Docs/M9_Final_Balance.md) records the approved production result: Greenlands Level 4 Ogre Warlord **1,500 HP**, Frostlands Level 8 **2,500 HP**, and Ashlands Level 12 **3,000 HP**. The original shared boss asset and all other balance values remain unchanged. The M9-A and M9-B reports and exports remain historical pre-change evidence. **Medieval Defense → Run M9-C Production Validation** regenerates the actual-content campaign results without accessing player saves.
 
 ## Project and architecture
 

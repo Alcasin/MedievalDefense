@@ -109,6 +109,7 @@ namespace MedievalDefense.Editor
                 ["dark_shaman"] = Load<EnemyDefinition>("Assets/_Project/Data/M5_Enemies/Dark_Shaman.asset"),
                 ["ogre_warlord"] = Load<EnemyDefinition>("Assets/_Project/Data/M5_Enemies/Ogre_Warlord.asset")
             };
+            var regionalBoss = Load<EnemyDefinition>("Assets/_Project/Data/M5_Enemies/Ogre_Warlord_Frostlands.asset");
             int[] gold = { 1400, 1700, 2100, 2600 };
             for (int levelIndex = 0; levelIndex < 4; levelIndex++)
             {
@@ -149,7 +150,8 @@ namespace MedievalDefense.Editor
                     {
                         var group = groups.GetArrayElementAtIndex(g);
                         var spec = Waves[levelIndex][w].Groups[g];
-                        group.FindPropertyRelative("enemy").objectReferenceValue = enemies[spec.Enemy];
+                        group.FindPropertyRelative("enemy").objectReferenceValue =
+                            levelIndex == 3 && spec.Enemy == "ogre_warlord" ? regionalBoss : enemies[spec.Enemy];
                         group.FindPropertyRelative("count").intValue = spec.Count;
                         group.FindPropertyRelative("interval").floatValue = spec.Interval;
                         group.FindPropertyRelative("initialDelay").floatValue = spec.Delay;

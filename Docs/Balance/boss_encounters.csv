@@ -1,0 +1,4 @@
+level,wave,route,route_length,unmodified_travel_seconds,starting_gold,maximum_income_before_boss_wave,boss_health,boss_armor,boss_speed,other_enemies_in_boss_wave
+greenlands_04,12,A,15.70416,28.55302,4806,1500,10,0.55,30
+frostlands_04,16,A,8.867878,16.12341,10734,1500,10,0.55,36
+ashlands_04,20,A,9.220655,16.76483,19299,1500,10,0.55,64

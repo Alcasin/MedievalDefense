@@ -15,7 +15,7 @@ MonoBehaviour:
   waveId: frostlands_04_wave_16
   completionReward: 500
   groups:
-  - enemy: {fileID: 11400000, guid: 1a69b603a7f91454d936886e13f61bbe, type: 2}
+  - enemy: {fileID: 11400000, guid: 9e5cba659ebc475f80df8316489e3dc4, type: 2}
     count: 1
     interval: 1
     initialDelay: 5

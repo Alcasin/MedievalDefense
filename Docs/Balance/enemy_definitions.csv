@@ -1,0 +1,8 @@
+enemy,health,armor,speed,castle_damage,kill_reward,regeneration,regen_delay,aura_radius,aura_healing,aura_haste,slow_resistance,is_boss,enrage_threshold,berserk_threshold,enrage_speed,berserk_speed
+goblin,30,0,1.4,1,5,0,0,0,0,0,0,False,0.5,0.25,1.4,1.8
+skeleton,12,0,1.6,1,2,0,0,0,0,0,0,False,0.5,0.25,1.4,1.8
+armored_orc,100,12,1,2,12,0,0,0,0,0,0,False,0.5,0.25,1.4,1.8
+stone_golem,300,4,0.65,4,25,0,0,0,0,0,0,False,0.5,0.25,1.4,1.8
+troll,160,0,0.9,3,16,8,2,0,0,0,0,False,0.5,0.25,1.4,1.8
+dark_shaman,80,0,1.2,2,18,0,0,1.8,5,0.2,0,False,0.5,0.25,1.4,1.8
+ogre_warlord,1500,10,0.55,20,100,0,0,0,0,0,0.5,True,0.5,0.25,1.4,1.8

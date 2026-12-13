@@ -706,6 +706,51 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator RegionalBossHudUsesConfiguredHealthAndRetryClearsItsView()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 0; i < 11; i++)
+            {
+                string prior = i < 4 ? "greenlands_" + (i + 1).ToString("00") :
+                    i < 8 ? "frostlands_" + (i - 3).ToString("00") :
+                    "ashlands_" + (i - 7).ToString("00");
+                Assert.IsTrue(progression.TryRecordVictory(prior,Guid.NewGuid().ToString("N"),20,20,out _));
+            }
+            foreach (var item in new[] { new { Id="greenlands_04",Health=1500 },
+                new { Id="frostlands_04",Health=2500 },new { Id="ashlands_04",Health=3000 } })
+            {
+                Assert.IsTrue(Selection.Launch(item.Id)); yield return null;
+                var session = Gameplay.Session;
+                var waves = Gameplay.ActiveLevel.Waves;
+                var bossGroup = Array.Find(waves[waves.Length-1].Groups,g=>g.Enemy.IsBoss);
+                Assert.IsNotNull(bossGroup);
+                var boss = session.Enemies.Spawn(0,bossGroup.Enemy.ToStats());
+                Gameplay.SimulateFrame(0);
+                var bar = GameObject.Find("Boss Health Bar");
+                Assert.IsNotNull(bar);
+                var label = bar.transform.Find("Label").GetComponent<Text>();
+                var fill = bar.transform.Find("Fill").GetComponent<Image>();
+                StringAssert.Contains(item.Health+"/"+item.Health,label.text);
+                StringAssert.Contains("NORMAL",label.text);
+                Assert.AreEqual(1,fill.fillAmount,0.0001f);
+                Assert.IsTrue(session.Enemies.Damage(boss,item.Health/2f));
+                Gameplay.SimulateFrame(0);
+                StringAssert.Contains((item.Health/2)+"/"+item.Health,label.text);
+                StringAssert.Contains("ENRAGED",label.text);
+                Assert.AreEqual(.5f,fill.fillAmount,0.0001f);
+                Gameplay.Retry(); Gameplay.SimulateFrame(0);
+                Assert.IsNull(GameObject.Find("Boss Health Bar"));
+                var retryBoss=Gameplay.Session.Enemies.Spawn(0,bossGroup.Enemy.ToStats());
+                Gameplay.SimulateFrame(0);
+                StringAssert.Contains(item.Health+"/"+item.Health,
+                    GameObject.Find("Boss Health Bar").transform.Find("Label").GetComponent<Text>().text);
+                Assert.AreEqual(item.Health,retryBoss.Enemy.MaximumHealth);
+                Battle.ReturnToCampaign(); yield return null;
+                Assert.IsNull(Gameplay);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CompleteTwelveLevelCampaignWinsNormallyAndPersistsAcrossContextReload()
         {
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;

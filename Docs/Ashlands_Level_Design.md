@@ -1,5 +1,7 @@
 # Ashlands Level Design
 
+> Historical M8-C validation below used the original 1,500-HP Ogre Warlord. M9-C now assigns the Level 12 final wave a 3,000-HP encounter asset; current production results are in [M9_Final_Balance.md](M9_Final_Balance.md).
+
 M8-C authored content; final global balance remains provisional. All four maps use battlefield Rect(-2.55,-3.35,5.1,7), road half-width 0.25, spawn radius 0.4, castle (0,2.6) with radius 0.55, and 20 castle health. All seven base towers and their approved upgrade paths are available. Static obstacles exclude placement through the same MapDefinition geometry used to render their placeholder blocks; they do not block projectiles or line of sight.
 
 ## Ashlands 1: Ashen Crossing

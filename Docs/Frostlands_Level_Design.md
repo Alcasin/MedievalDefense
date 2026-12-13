@@ -1,5 +1,7 @@
 # Frostlands Level Design
 
+> Historical M8-B validation below used the original 1,500-HP Ogre Warlord. M9-C now assigns the Level 8 final wave a 2,500-HP encounter asset; current production results are in [M9_Final_Balance.md](M9_Final_Balance.md).
+
 M8-B authored content; balance remains provisional. All maps use battlefield (-2.55,-3.35,5.1,7), road half-width 0.25, spawn exclusion radius 0.4, castle (0,2.6) with radius 0.55, and 20 castle health.
 
 ## Frostlands 1

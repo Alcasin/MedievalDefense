@@ -1,0 +1,13 @@
+level,region,waves,enemies,starting_gold,potential_kill_gold,completion_gold,final_wave_completion_gold,max_total_gold,castle_health,bosses
+greenlands_01,greenlands,5,52,325,260,465,120,1050,20,0
+greenlands_02,greenlands,8,131,500,403,1000,165,1903,20,0
+greenlands_03,greenlands,10,191,700,898,1715,240,3313,20,0
+greenlands_04,greenlands,12,295,1100,1472,2820,350,5392,20,1
+frostlands_01,frostlands,12,274,1400,1560,2355,290,5315,20,0
+frostlands_02,frostlands,14,306,1700,2122,3525,360,7347,20,0
+frostlands_03,frostlands,15,376,2100,2793,4495,420,9388,20,0
+frostlands_04,frostlands,16,456,2600,3668,5355,500,11623,20,1
+ashlands_01,ashlands,16,485,2900,3704,5820,510,12424,20,0
+ashlands_02,ashlands,18,586,3300,4482,7455,560,15237,20,0
+ashlands_03,ashlands,18,630,3700,5091,8075,590,16866,20,0
+ashlands_04,ashlands,20,780,4300,6487,9920,700,20707,20,1
