@@ -22,6 +22,8 @@ namespace MedievalDefense.Tests.PlayMode
         private static RectTransform Shop => Controls.Find("M6 Tower Shop") as RectTransform;
         private static RectTransform Management => Controls.Find("M6 Tower Management") as RectTransform;
         private static readonly string[] Ids = { "archer", "cannon", "bomb", "frost", "tesla", "ballista", "inferno" };
+        private static readonly string[] Roles = { "Fast Attack", "Heavy Hit", "Area Damage", "Slow / Control",
+            "Chain Damage", "Piercing", "Ramp Damage" };
 
         private static IEnumerator Load()
         {
@@ -153,6 +155,51 @@ namespace MedievalDefense.Tests.PlayMode
                 var control = Controls.Find(name).GetComponent<Button>();
                 Assert.AreSame(control, Top(Center(control.GetComponent<RectTransform>())).gameObject.GetComponentInParent<Button>(), name);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator FunctionalCardsAndPlacementFeedbackUseCurrentDefinitions()
+        {
+            yield return Load();
+            var status = Safe.Find("M3 Gameplay HUD/Status")?.GetComponent<Text>();
+            Assert.IsNotNull(status);
+            StringAssert.Contains("CASTLE", status.text);
+            StringAssert.Contains("GOLD", status.text);
+            StringAssert.Contains("WAVE", status.text);
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                var id = Ids[i];
+                var tile = Tile(id);
+                var label = tile.GetComponentInChildren<Text>();
+                var lines = label.text.Split('\n');
+                Assert.AreEqual(3, lines.Length, id);
+                Assert.AreEqual(Stats(id).DisplayName.Replace(" Tower", ""), lines[0]);
+                StringAssert.Contains(Stats(id).PurchasePrice + "G", label.text);
+                Assert.AreEqual(Roles[i], lines[2]);
+                Assert.AreEqual(new Color(.18f, .35f, .30f), tile.GetComponent<Image>().color);
+                Assert.IsFalse(tile.GetComponent<Outline>().enabled);
+                Assert.IsFalse(label.text.EndsWith(" Label", StringComparison.Ordinal));
+                Assert.IsFalse(label.text.Contains("READY") || label.text.Contains("SELECTED") || label.text.Contains("NEED GOLD"));
+            }
+            Click(Center(Tile("archer").GetComponent<RectTransform>()));
+            Assert.AreEqual(new Color(.40f, .34f, .13f), Tile("archer").GetComponent<Image>().color);
+            Assert.IsTrue(Tile("archer").GetComponent<Outline>().enabled);
+            Assert.IsFalse(Tile("archer").GetComponentInChildren<Text>().text.Contains("SELECTED"));
+            var gold = Controller.Session.Wallet.Current;
+            Controller.ProposeAtWorld(new Vector2(100, 100));
+            Assert.IsFalse(Controller.ConfirmPlacement());
+            Assert.AreEqual(gold, Controller.Session.Wallet.Current);
+            Assert.AreEqual(0, Controller.Session.Combat.ActiveTowerCount);
+            var details = Safe.Find("M3 Gameplay HUD/Tower Details")?.GetComponent<Text>();
+            Assert.IsNotNull(details);
+            StringAssert.Contains("Outside buildable area", details.text);
+            Assert.IsTrue(Controller.Session.Wallet.TrySpend(Controller.Session.Wallet.Current, "ui-affordability-check"));
+            Controller.SimulateFrame(0);
+            var cannon = Tile("cannon");
+            Assert.AreEqual(new Color(.25f, .25f, .29f), cannon.GetComponent<Image>().color);
+            StringAssert.Contains("<color=#FF7777>" + Stats("cannon").PurchasePrice + "G</color>",
+                cannon.GetComponentInChildren<Text>().text);
+            Assert.IsFalse(cannon.GetComponent<Outline>().enabled);
         }
 
         [UnityTest]
@@ -308,8 +355,77 @@ namespace MedievalDefense.Tests.PlayMode
             Click(Center(a.GetComponent<RectTransform>()), 135);
             Assert.AreEqual(5, tower.Level);
             Assert.IsFalse(a.interactable); Assert.IsFalse(b.gameObject.activeSelf);
-            Assert.IsTrue(a.GetComponentInChildren<Text>().text.Contains("MAX LEVEL"));
+            Assert.IsFalse(a.gameObject.activeSelf);
+            StringAssert.Contains("MAX LEVEL", Management.Find("Management Details").GetComponent<Text>().text);
+            StringAssert.Contains("Maximum level", Safe.Find("M3 Gameplay HUD/Tower Details").GetComponent<Text>().text);
             Assert.IsFalse(Shop.gameObject.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator ManagementShowsOnlyDecisionsAndAllFourteenAuthoredSpecializations()
+        {
+            var descriptionsA = new[] { "Faster attacks", "Stronger cannon shots", "Larger explosions",
+                "Wider slowing area", "More chain targets", "Pierces more enemies", "Stronger focused beam" };
+            var descriptionsB = new[] { "Powerful critical hits", "Reduces enemy armor", "Multiple explosions",
+                "Freezes enemies", "Stronger lightning strikes", "Fires multiple bolts", "Attacks multiple enemies" };
+            for (int i = 0; i < Ids.Length; i++)
+            {
+                yield return Load();
+                string id = Ids[i];
+                var tower = Buy(id, Vector2.zero, out _);
+                Controller.SelectTowerAt(tower.Position);
+                var session = Controller.Session;
+                var details = Management.Find("Management Details").GetComponent<Text>();
+                var choiceA = Management.Find("Upgrade A").GetComponentInChildren<Text>();
+                Assert.AreEqual($"{tower.Stats.DisplayName}  •  LV 1\nSELL +{session.GetSaleRefund(tower)}G", details.text);
+                Assert.IsTrue(session.Upgrades.TryNext(id, 1, "", out var level2));
+                StringAssert.Contains("UPGRADE TO LV 2", choiceA.text);
+                StringAssert.Contains(level2.Cost + "G", choiceA.text);
+                Assert.AreEqual(2, choiceA.text.Split('\n').Length);
+                Assert.IsFalse(choiceA.text.Contains("AVAILABLE") || choiceA.text.Contains("NEED GOLD"));
+                Assert.AreEqual(new Color(.18f, .35f, .30f), Management.Find("Upgrade A").GetComponent<Image>().color);
+                Assert.IsTrue(Controller.UpgradeSelected(level2.Id, 1, ""));
+                Assert.IsTrue(session.Upgrades.TryNext(id, 2, "", out var level3));
+                StringAssert.Contains("UPGRADE TO LV 3", choiceA.text);
+                StringAssert.Contains(level3.Cost + "G", choiceA.text);
+                Assert.IsTrue(Controller.UpgradeSelected(level3.Id, 2, ""));
+                Assert.IsTrue(session.Upgrades.TryNext(id, 3, "A", out var pathA));
+                Assert.IsTrue(session.Upgrades.TryNext(id, 3, "B", out var pathB));
+                string textA = choiceA.text;
+                string textB = Management.Find("Upgrade B").GetComponentInChildren<Text>().text;
+                StringAssert.Contains(pathA.Name, textA);
+                StringAssert.Contains(pathB.Name, textB);
+                StringAssert.Contains(descriptionsA[i], textA);
+                StringAssert.Contains(descriptionsB[i], textB);
+                StringAssert.Contains(pathA.Cost + "G", textA);
+                StringAssert.Contains(pathB.Cost + "G", textB);
+                Assert.AreEqual(3, textA.Split('\n').Length);
+                Assert.AreEqual(3, textB.Split('\n').Length);
+                Assert.IsFalse(textA.Contains("AVAILABLE") || textA.Contains("NEED GOLD"));
+                Assert.IsFalse(textB.Contains("AVAILABLE") || textB.Contains("NEED GOLD"));
+                Assert.AreEqual(new Color(.18f, .35f, .30f), Management.Find("Upgrade A").GetComponent<Image>().color);
+                Assert.AreEqual(new Color(.18f, .35f, .30f), Management.Find("Upgrade B").GetComponent<Image>().color);
+                foreach (var text in new[] { details.text, textA, textB })
+                    foreach (var technical in new[] { "DPS", "DMG", "INTERVAL", "RANGE", "DEALT", "RETAIN", "→" })
+                        Assert.IsFalse(text.Contains(technical), id + " displayed " + technical);
+                switch (id)
+                {
+                    case "archer": Assert.Less(pathA.Stats.AttackInterval, tower.Stats.AttackInterval);
+                        Assert.Greater(pathB.Stats.CriticalEvery, 0); break;
+                    case "cannon": Assert.Greater(pathA.Stats.Damage, tower.Stats.Damage);
+                        Assert.Greater(pathB.Stats.ArmorBreakStrength, 0); break;
+                    case "bomb": Assert.Greater(pathA.Stats.EffectRadius, tower.Stats.EffectRadius);
+                        Assert.Greater(pathB.Stats.ClusterCount, 0); break;
+                    case "frost": Assert.Greater(pathA.Stats.EffectRadius, tower.Stats.EffectRadius);
+                        Assert.Greater(pathB.Stats.FreezeDuration, 0); break;
+                    case "tesla": Assert.Greater(pathA.Stats.MaxTargets, tower.Stats.MaxTargets);
+                        Assert.Greater(pathB.Stats.Damage, tower.Stats.Damage); break;
+                    case "ballista": Assert.Greater(pathA.Stats.MaxTargets, tower.Stats.MaxTargets);
+                        Assert.Greater(pathB.Stats.BoltCount, 1); break;
+                    case "inferno": Assert.Greater(pathA.Stats.Stage3Dps, tower.Stats.Stage3Dps);
+                        Assert.Greater(pathB.Stats.BeamSlots, 1); break;
+                }
+            }
         }
 
         [UnityTest]
@@ -398,13 +514,18 @@ namespace MedievalDefense.Tests.PlayMode
             yield return null;
             var upgrade = Management.Find("Upgrade A").GetComponent<Button>();
             Assert.IsFalse(upgrade.interactable);
-            Assert.IsTrue(upgrade.GetComponentInChildren<Text>().text.Contains("1225G"));
+            StringAssert.Contains("<color=#FF7777>1225G</color>", upgrade.GetComponentInChildren<Text>().text);
+            Assert.AreEqual(new Color(.25f, .25f, .29f), upgrade.GetComponent<Image>().color);
+            Assert.IsFalse(upgrade.GetComponentInChildren<Text>().text.Contains("NEED GOLD"));
+            Assert.IsFalse(upgrade.GetComponentInChildren<Text>().text.Contains("AVAILABLE"));
             Assert.IsNull(Top(Center(upgrade.GetComponent<RectTransform>())).gameObject.GetComponentInParent<TowerShopDragSource>());
             Assert.IsFalse(Shop.gameObject.activeInHierarchy);
             Assert.IsTrue(session.TrySell(firstSupport, out var refund));
             Assert.AreEqual(210, refund);
             yield return null;
             Assert.IsTrue(upgrade.interactable);
+            Assert.AreEqual(new Color(.18f, .35f, .30f), upgrade.GetComponent<Image>().color);
+            Assert.IsFalse(upgrade.GetComponentInChildren<Text>().text.Contains("<color=#FF7777>"));
             Assert.AreEqual(TowerPanelMode.Management, Controller.PanelMode);
         }
     }

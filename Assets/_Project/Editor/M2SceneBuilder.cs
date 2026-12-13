@@ -216,6 +216,7 @@ namespace MedievalDefense.Editor
             var button = rect.gameObject.AddComponent<Button>();
             UnityEventTools.AddPersistentListener(button.onClick, action);
             var text = TextLabel(rect, label + " Label", font, 19, 0, 110);
+            text.text = label;
             text.GetComponent<RectTransform>().anchorMin = Vector2.zero;
             text.GetComponent<RectTransform>().anchorMax = Vector2.one;
             text.GetComponent<RectTransform>().offsetMin = Vector2.zero;
@@ -230,6 +231,7 @@ namespace MedievalDefense.Editor
             SetReference(source, "controller", controller);
             SetReference(source, "definition", definition);
             var text = TextLabel(rect, label + " Label", font, 19, 0, 110);
+            text.text = label;
             text.GetComponent<RectTransform>().anchorMin = Vector2.zero;
             text.GetComponent<RectTransform>().anchorMax = Vector2.one;
             text.GetComponent<RectTransform>().offsetMin = Vector2.zero;

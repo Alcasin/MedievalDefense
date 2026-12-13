@@ -47,6 +47,24 @@ namespace MedievalDefense.Presentation
                 levelLabels[i].text = (i + 1).ToString("00") + "  " + level.DisplayName + "  " +
                     (record != null ? new string('★', record.bestStars) + new string('☆', 3 - record.bestStars) :
                     unlocked ? "NEXT" : "LOCKED");
+                var card = levelButtons[i].GetComponent<Image>();
+                if (card != null) card.color = !unlocked ? FunctionalUiStyle.Locked : record != null ?
+                    FunctionalUiStyle.Selected : FunctionalUiStyle.Ready;
+                levelLabels[i].color = FunctionalUiStyle.Text;
+            }
+            foreach (var region in campaign.Regions)
+            {
+                var title = starsLabel.transform.parent.Find(region.DisplayName + " Title");
+                if (title == null) continue;
+                var label = title.GetComponent<Text>();
+                int completed = 0;
+                foreach (var level in region.Levels)
+                    if (progression.GetRecord(level.LevelId) != null) completed++;
+                bool unlocked = progression.IsRegionUnlocked(region.RegionId);
+                label.text = region.DisplayName.ToUpperInvariant() + "  •  " +
+                    (!unlocked ? "LOCKED" : completed == region.Levels.Length ? "COMPLETE" :
+                        completed + "/" + region.Levels.Length + " COMPLETE");
+                label.color = unlocked ? FunctionalUiStyle.Text : new Color(.65f, .68f, .68f);
             }
         }
 

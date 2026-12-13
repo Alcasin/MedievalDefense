@@ -141,7 +141,11 @@ namespace MedievalDefense.Presentation
             session = new LevelSession(plan, a, b, placement);
             if (shopPanel != null)
                 foreach (var tile in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
-                    tile.gameObject.SetActive(tile.Definition != null && session.IsTowerAvailable(tile.Definition.TowerId));
+                {
+                    tile.gameObject.SetActive(tile.Definition != null);
+                    tile.enabled = tile.Definition != null && session.IsTowerAvailable(tile.Definition.TowerId);
+                }
+            ApplyFunctionalLayout();
             session.Enemies.Spawned += OnEnemySpawned;
             session.Enemies.Removed += OnEnemyRemoved;
             session.Combat.TowerPlaced += OnTowerPlaced;
@@ -279,7 +283,8 @@ namespace MedievalDefense.Presentation
             proposedPosition = position;
             previewHasPosition = true;
             preview.transform.position = position;
-            bool valid = session.Combat.CheckPlacement(pendingTower.ToStats(), position) == PlacementFailure.None;
+            bool valid = session.Combat.CheckPlacement(pendingTower.ToStats(), position) == PlacementFailure.None &&
+                session.Wallet.CanSpend(pendingTower.ToStats().PurchasePrice);
             var color = valid ? new Color(0.3f, 1f, 0.45f, 0.58f) : new Color(1f, 0.25f, 0.25f, 0.58f);
             previewRenderer.color = color;
             previewFootprint.startColor = previewFootprint.endColor = color;
@@ -292,7 +297,9 @@ namespace MedievalDefense.Presentation
             if (pendingTower == null || !previewHasPosition) return false;
             if (!session.TryPurchase(pendingTower.TowerId, proposedPosition, out _, out var failure))
             {
-                message = failure.ToString();
+                message = failure == PurchaseFailure.Unaffordable ? "Insufficient gold" :
+                    failure == PurchaseFailure.InvalidPlacement ? FunctionalUiStyle.Placement(
+                        session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)) : failure.ToString();
                 Refresh();
                 return false;
             }
@@ -592,15 +599,15 @@ namespace MedievalDefense.Presentation
             {
                 var obj = new GameObject("Upgrade Marker", typeof(TextMesh));
                 obj.transform.SetParent(view.transform, false);
-                obj.transform.localPosition = new Vector3(0, 0.62f, -0.2f);
-                obj.transform.localScale = Vector3.one * 0.28f;
+                obj.transform.localPosition = new Vector3(0, 0.39f, -0.2f);
+                obj.transform.localScale = Vector3.one * 0.14f;
                 marker = obj.transform;
-                var text = obj.GetComponent<TextMesh>(); text.fontSize = 48;
+                var text = obj.GetComponent<TextMesh>(); text.fontSize = 36;
                 text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
                 text.GetComponent<MeshRenderer>().sortingOrder = 13;
             }
             var label = marker.GetComponent<TextMesh>();
-            label.text = tower.Path == "" ? tower.Level.ToString() : tower.Level + tower.Path;
+            label.text = tower.Path == "" ? "L" + tower.Level : "L" + tower.Level + tower.Path;
             label.color = tower.Path == "A" ? new Color(1f, 0.75f, 0.2f) :
                 tower.Path == "B" ? new Color(0.45f, 0.9f, 1f) : Color.white;
         }
@@ -687,22 +694,28 @@ namespace MedievalDefense.Presentation
             if (session == null) return;
             if (selectedTower != null && !selectedTower.IsActive) ClearSelection();
             SetPanelMode(selectedTower != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
-            statusText.text = $"CASTLE {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}   GOLD {session.Wallet.Current}   WAVE {session.CurrentWaveNumber}/{session.TotalWaves}   {session.State}   {session.Clock.Speed}x\n" +
-                $"ENEMIES {session.Enemies.ActiveCount}   TOWERS {session.Combat.ActiveTowerCount}   SHOTS {session.Combat.ActiveProjectileCount}   KILLS {session.Enemies.KilledCount}   ESCAPED {session.Enemies.ReachedCount}";
+            statusText.text = $"CASTLE {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}     GOLD {session.Wallet.Current}     WAVE {session.CurrentWaveNumber}/{session.TotalWaves}\n" +
+                $"{session.State.ToString().ToUpperInvariant()}  •  {session.Clock.Speed}x  •  ENEMIES {session.Enemies.ActiveCount}  •  SHOTS {session.Combat.ActiveProjectileCount}";
             if (selectedTower != null)
             {
                 string specialization = session.Upgrades != null && session.Upgrades.TryGet(selectedTower.UpgradeId, out var currentUpgrade) && selectedTower.Level >= 4 ?
-                    currentUpgrade.Name + "  " : "";
-                string towerDetails = $"{selectedTower.Stats.DisplayName}  LV {selectedTower.Level}{selectedTower.Path}  {specialization}DMG {selectedTower.Stats.Damage:0.#}  INT {selectedTower.Stats.AttackInterval:0.##}s  RANGE {selectedTower.Stats.Range:0.##}  {SpecialDescription(selectedTower.Stats)}  DEALT {selectedTower.TotalDamageDealt:0}  SELL +{session.GetSaleRefund(selectedTower)}";
+                    "\n" + (currentUpgrade.Name.EndsWith(" V", StringComparison.Ordinal) ?
+                        currentUpgrade.Name.Substring(0, currentUpgrade.Name.Length - 2) : currentUpgrade.Name) : "";
+                string towerDetails = $"{selectedTower.Stats.DisplayName}  •  LV {selectedTower.Level}{selectedTower.Path}" +
+                    specialization + $"\nSELL +{session.GetSaleRefund(selectedTower)}G" +
+                    (selectedTower.Level == 5 ? "  •  MAX LEVEL" : "");
                 if (managementDetailsText != null)
                 {
                     managementDetailsText.text = towerDetails;
-                    detailsText.text = "Tower selected. Upgrade, sell, or close below.";
+                    detailsText.text = selectedTower.Level == 5 ? "Maximum level. Sell or close below." :
+                        "Tower selected. Upgrade, sell, or close below.";
                 }
                 else detailsText.text = towerDetails;
             }
             else if (pendingTower != null)
-                detailsText.text = previewHasPosition ? $"{pendingTower.DisplayName}: {session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)}  {message ?? "Release to place"}" :
+                detailsText.text = previewHasPosition ? $"{pendingTower.DisplayName}: " +
+                    (session.Wallet.CanSpend(pendingTower.ToStats().PurchasePrice) ?
+                        FunctionalUiStyle.Placement(session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)) : "Insufficient gold") :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield. {message}";
             else detailsText.text = message ?? "Select a shop tower, release on the battlefield to place, or tap a placed tower to manage.";
             var upcoming = session.UpcomingWave;
@@ -711,15 +724,7 @@ namespace MedievalDefense.Presentation
             else if (!previewExpanded) wavePreviewText.text = $"UPCOMING WAVE {session.CurrentWaveNumber}: {upcoming.TotalEnemies} enemies (tap PREVIEW)";
             else wavePreviewText.text = waveSummaries[session.CurrentWaveIndex];
             bool terminal = session.State == LevelState.Victory || session.State == LevelState.Defeat;
-            archerShopImage.color = !terminal && session.Wallet.Current >= archer.ToStats().PurchasePrice ?
-                new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
-            cannonShopImage.color = !terminal && session.Wallet.Current >= cannon.ToStats().PurchasePrice ?
-                new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
-            if (extraTowers != null && extraShopImages != null)
-                for (int i = 0; i < extraTowers.Length && i < extraShopImages.Length; i++)
-                    if (extraTowers[i] != null && extraShopImages[i] != null)
-                        extraShopImages[i].color = !terminal && session.Wallet.Current >= extraTowers[i].ToStats().PurchasePrice ?
-                            new Color(0.36f, 0.48f, 0.37f) : new Color(0.25f, 0.26f, 0.27f);
+            RefreshShopCards(terminal);
             sellButton.interactable = session.CanManageTowers && selectedTower != null;
             shownUpgradeA = shownUpgradeB = null;
             if (selectedTower != null && session.Upgrades != null && selectedTower.Level < 5)
@@ -734,11 +739,11 @@ namespace MedievalDefense.Presentation
             }
             if (upgradeButtonA != null)
             {
-                upgradeButtonA.gameObject.SetActive(session.Upgrades != null && selectedTower != null);
+                upgradeButtonA.gameObject.SetActive(session.Upgrades != null && selectedTower != null && selectedTower.Level < 5);
                 upgradeButtonA.interactable = shownUpgradeA != null && session.CanManageTowers &&
                     session.Wallet.CanSpend(shownUpgradeA.Cost);
-                SetButtonText(upgradeLabelA, selectedTower != null && selectedTower.Level == 5 ? "MAX LEVEL" :
-                    UpgradeLabel(shownUpgradeA));
+                SetButtonText(upgradeLabelA, UpgradeLabel(shownUpgradeA));
+                StyleUpgradeButton(upgradeButtonA, upgradeLabelA, shownUpgradeA);
                 if (managementPanel != null)
                 {
                     var rect = upgradeButtonA.GetComponent<RectTransform>();
@@ -751,6 +756,7 @@ namespace MedievalDefense.Presentation
                 upgradeButtonB.interactable = shownUpgradeB != null && session.CanManageTowers &&
                     session.Wallet.CanSpend(shownUpgradeB.Cost);
                 SetButtonText(upgradeLabelB, UpgradeLabel(shownUpgradeB));
+                StyleUpgradeButton(upgradeButtonB, upgradeLabelB, shownUpgradeB);
             }
             if (closeManagementButton != null) closeManagementButton.interactable = session.CanManageTowers && selectedTower != null;
             startButton.interactable = session.CanStartWave;
@@ -766,27 +772,117 @@ namespace MedievalDefense.Presentation
                 resultText.text = $"{session.State.ToString().ToUpperInvariant()}\n" +
                     $"Waves {session.CompletedWaves}/{session.TotalWaves}   Castle {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}\n" +
                     $"Killed {session.Enemies.KilledCount}   Escaped {session.Enemies.ReachedCount}\n" +
-                    $"Gold earned {session.Wallet.TotalEarned}   Spent {session.Wallet.TotalSpent}\n" +
+                    $"Gold earned {session.Wallet.TotalEarned}   Spent {session.Wallet.TotalSpent}   Remaining {session.Wallet.Current}\n" +
                     $"Towers bought {session.TowersPurchased}   Sold {session.TowersSold}   Upgrades {session.UpgradesPurchased}\n" +
                     $"Actual damage {session.ActualDamageDealt:0}";
         }
 
-        private static string SpecialDescription(TowerStats stats)
+        private string UpgradeLabel(UpgradeSpec upgrade)
         {
-            switch (stats.Behavior)
-            {
-                case AttackBehavior.FixedAreaProjectile: return $"BLAST {stats.EffectRadius:0.0}";
-                case AttackBehavior.FrostBurst: return $"SLOW {stats.SlowStrength:P0} / {stats.SlowDuration:0.0}s";
-                case AttackBehavior.ChainLightning: return $"CHAIN {stats.MaxTargets} / {stats.JumpDistance:0.0}";
-                case AttackBehavior.PiercingProjectile: return $"PIERCE {stats.MaxTargets} / {stats.MaxTravelDistance:0.0}";
-                case AttackBehavior.InfernoBeam: return stats.BeamSlots > 1 ? $"{stats.BeamSlots} LOCKS {stats.Damage:0} DPS" :
-                    $"LOCK {stats.Damage:0}/{stats.Stage2Dps:0}/{stats.Stage3Dps:0} DPS";
-                default: return stats.DamageType.ToString().ToUpperInvariant();
-            }
+            if (upgrade == null || selectedTower == null) return "";
+            string price = upgrade.Cost + "G";
+            if (!session.Wallet.CanSpend(upgrade.Cost)) price = "<color=#FF7777>" + price + "</color>";
+            if (selectedTower.Level == 3)
+                return $"{upgrade.Name}\n{FunctionalUiStyle.SpecializationDescription(upgrade.Name)}\n{price}";
+            return $"UPGRADE TO LV {upgrade.Level}{upgrade.Path}\n{price}";
         }
 
-        private static string UpgradeLabel(UpgradeSpec upgrade) => upgrade == null ? "" :
-            $"{upgrade.Name}  {upgrade.Cost}G\n{upgrade.Summary}  DMG {upgrade.Stats.Damage:0.#}  INT {upgrade.Stats.AttackInterval:0.##}  RNG {upgrade.Stats.Range:0.##}";
+        private void StyleUpgradeButton(Button button, Text label, UpgradeSpec upgrade)
+        {
+            if (upgrade == null) return;
+            bool affordable = session.Wallet.CanSpend(upgrade.Cost);
+            var image = button.GetComponent<Image>();
+            if (image != null) image.color = affordable ? FunctionalUiStyle.Ready : FunctionalUiStyle.Unaffordable;
+            if (label == null) return;
+            label.supportRichText = true;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.fontSize = selectedTower.Level == 3 ? 20 : 24;
+            label.color = FunctionalUiStyle.Text;
+        }
+
+        private void ApplyFunctionalLayout()
+        {
+            statusText.fontSize = 22;
+            statusText.alignment = TextAnchor.MiddleCenter;
+            detailsText.fontSize = 19;
+            wavePreviewText.fontSize = 17;
+            wavePreviewText.alignment = TextAnchor.MiddleCenter;
+            resultText.fontSize = 29;
+            if (managementDetailsText != null)
+            {
+                managementDetailsText.fontSize = 22;
+                managementDetailsText.horizontalOverflow = HorizontalWrapMode.Wrap;
+                managementDetailsText.verticalOverflow = VerticalWrapMode.Truncate;
+            }
+            foreach (var label in new[] { upgradeLabelA, upgradeLabelB })
+                if (label != null)
+                {
+                    label.fontSize = 19;
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    label.verticalOverflow = VerticalWrapMode.Truncate;
+                }
+            if (shopPanel != null)
+                foreach (var source in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
+                {
+                    var label = source.GetComponentInChildren<Text>(true);
+                    if (label == null) continue;
+                    label.fontSize = 21;
+                    label.color = FunctionalUiStyle.Text;
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    label.verticalOverflow = VerticalWrapMode.Truncate;
+                }
+            foreach (var button in new[] { startButton, pauseButton, speedButton, autoButton, previewButton,
+                         sellButton, closeManagementButton })
+            {
+                if (button == null) continue;
+                var label = button.GetComponentInChildren<Text>(true);
+                if (label == null) continue;
+                if (label.text.EndsWith(" Label", StringComparison.Ordinal))
+                    label.text = label.text.Substring(0, label.text.Length - 6);
+                label.color = FunctionalUiStyle.Text;
+                label.fontSize = 20;
+            }
+            if (shopPanel != null)
+                foreach (var label in shopPanel.parent.GetComponentsInChildren<Text>(true))
+                    if (label.text.EndsWith(" Label", StringComparison.Ordinal))
+                        label.text = label.text.Substring(0, label.text.Length - 6);
+        }
+
+        private void RefreshShopCards(bool terminal)
+        {
+            if (shopPanel == null) return;
+            foreach (var source in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
+            {
+                var definition = source.Definition;
+                if (definition == null) continue;
+                var stats = definition.ToStats();
+                bool available = session.IsTowerAvailable(definition.TowerId);
+                bool affordable = session.Wallet.CanSpend(stats.PurchasePrice);
+                bool selected = pendingTower == definition;
+                source.enabled = available && !terminal;
+                var label = source.GetComponentInChildren<Text>(true);
+                if (label != null)
+                {
+                    string name = stats.DisplayName.EndsWith(" Tower", StringComparison.OrdinalIgnoreCase) ?
+                        stats.DisplayName.Substring(0, stats.DisplayName.Length - 6) : stats.DisplayName;
+                    string price = stats.PurchasePrice + "G";
+                    if (available && !affordable) price = "<color=#FF7777>" + price + "</color>";
+                    label.supportRichText = true;
+                    label.fontSize = available ? 21 : 19;
+                    label.text = name + "\n" + price + "\n" + FunctionalUiStyle.Role(stats) +
+                        (available ? "" : "\nLOCKED");
+                }
+                var image = source.GetComponent<Image>();
+                if (image != null) image.color = !available ? FunctionalUiStyle.Locked : selected ? FunctionalUiStyle.Selected :
+                    affordable && !terminal ? FunctionalUiStyle.Ready : FunctionalUiStyle.Unaffordable;
+                var border = source.GetComponent<Outline>();
+                if (border == null) border = source.gameObject.AddComponent<Outline>();
+                border.effectColor = new Color(1f, .86f, .35f, 1f);
+                border.effectDistance = new Vector2(3f, -3f);
+                border.useGraphicAlpha = false;
+                border.enabled = available && selected && !terminal;
+            }
+        }
 
         private string[] BuildWaveSummaries()
         {
@@ -794,15 +890,33 @@ namespace MedievalDefense.Presentation
             for (int i = 0; i < summaries.Length; i++)
             {
                 var totals = new Dictionary<string, int>();
+                var routeA = new Dictionary<string, int>();
+                var routeB = new Dictionary<string, int>();
+                var order = new List<string>();
                 int total = 0;
+                bool boss = false, support = false;
                 foreach (var group in level.Waves[i].Groups)
                 {
                     string name = group.Enemy.DisplayName;
+                    if (!totals.ContainsKey(name)) order.Add(name);
                     totals[name] = totals.TryGetValue(name, out var count) ? count + group.Count : group.Count;
+                    var routes = group.RouteId == "route_a" ? routeA : routeB;
+                    routes[name] = routes.TryGetValue(name, out var routeCount) ? routeCount + group.Count : group.Count;
                     total += group.Count;
+                    boss |= group.Enemy.IsBoss;
+                    support |= group.Enemy.AuraRadius > 0;
                 }
-                string content = $"UPCOMING WAVE {i + 1}: {total} total";
-                foreach (var pair in totals) content += $"  •  {pair.Value} {pair.Key}";
+                string content = $"UPCOMING WAVE {i + 1}  •  {total} enemies" +
+                    (boss ? "  •  BOSS" : "") + (support ? "  •  SUPPORT" : "");
+                int shown = 0;
+                foreach (var name in order)
+                {
+                    if (shown == 6) { content += "  •  MORE"; break; }
+                    string routes = (routeA.TryGetValue(name, out var a) ? "A" + a : "") +
+                        (routeB.TryGetValue(name, out var b) ? " B" + b : "");
+                    content += (shown % 3 == 0 ? "\n" : "  •  ") + totals[name] + " " + name + " (" + routes.Trim() + ")";
+                    shown++;
+                }
                 summaries[i] = content;
             }
             return summaries;

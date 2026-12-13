@@ -650,13 +650,18 @@ namespace MedievalDefense.Tests.PlayMode
         {
             Assert.IsNotNull(Selection); Assert.AreEqual(12, Selection.LevelButtons.Length);
             for (int i = 0; i < 12; i++) Assert.AreEqual(i == 0, Selection.LevelButtons[i].interactable);
+            var safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+            StringAssert.Contains("0/4 COMPLETE", safe.Find("Greenlands Title").GetComponent<Text>().text);
+            StringAssert.Contains("LOCKED", safe.Find("Frostlands Title").GetComponent<Text>().text);
+            StringAssert.Contains("LOCKED", safe.Find("Ashlands Title").GetComponent<Text>().text);
+            StringAssert.Contains("LOCKED", Selection.LevelButtons[1].GetComponentInChildren<Text>().text);
             Assert.IsFalse(Selection.Launch("frostlands_01"));
             Click(Selection.LevelButtons[1]); yield return null;
             Assert.IsNotNull(Selection);
             Click(Selection.LevelButtons[0]); yield return null;
             Assert.AreEqual("greenlands_01", Battle.LevelId);
             Assert.AreEqual(1, Gameplay.ActiveLevel.AvailableTowers.Length);
-            var safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+            safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
             Assert.AreEqual("CAMPAIGN", safe.Find("M3 Gameplay HUD/Return to Campaign")
                 .GetComponentInChildren<Text>().text);
             Assert.IsFalse(Gameplay.Session.TryPurchase("cannon", Vector2.zero, out _, out var failure));
@@ -692,7 +697,13 @@ namespace MedievalDefense.Tests.PlayMode
             var controls = safe.Find("M4 Gameplay Controls");
             var shop = controls.Find("M6 Tower Shop");
             var management = controls.Find("M6 Tower Management");
-            Assert.AreEqual(1, shop.GetComponentsInChildren<TowerShopDragSource>().Length);
+            Assert.AreEqual(1, Array.FindAll(shop.GetComponentsInChildren<TowerShopDragSource>(), source => source.enabled).Length);
+            foreach (var source in shop.GetComponentsInChildren<TowerShopDragSource>())
+                if (!source.enabled)
+                {
+                    StringAssert.Contains("LOCKED", source.GetComponentInChildren<Text>().text);
+                    Assert.IsFalse(source.GetComponent<Outline>().enabled);
+                }
             Assert.IsTrue(Gameplay.Session.TryPurchase("archer", ArcherPositions[0], out var tower, out _));
             Gameplay.SelectTowerAt(tower.Position);
             Assert.AreEqual(TowerPanelMode.Management, Gameplay.PanelMode);
@@ -759,7 +770,7 @@ namespace MedievalDefense.Tests.PlayMode
             {
                 Assert.AreEqual(Math.Min(i + 1, 7), Gameplay.ActiveLevel.AvailableTowers.Length);
                 var shop = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/M4 Gameplay Controls/M6 Tower Shop");
-                Assert.AreEqual(Math.Min(i + 1, 7), shop.GetComponentsInChildren<TowerShopDragSource>().Length);
+                Assert.AreEqual(Math.Min(i + 1, 7), Array.FindAll(shop.GetComponentsInChildren<TowerShopDragSource>(), source => source.enabled).Length);
                 Gameplay.Session.Enemies.Removed += (lease, outcome) =>
                 { if (lease.Enemy.EnemyId == "ogre_warlord" && outcome == EnemyOutcome.Died) bossKills++; };
                 RunBattle(true);

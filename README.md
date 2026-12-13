@@ -209,3 +209,9 @@ Ashlands 1–4 add four distinct maps and 72 authored waves (16, 18, 18, and 20)
 `MedievalDefense.Editor.M8AshlandsBuilder.Build` regenerates Ashlands data. The M7 campaign builder preserves all twelve map-backed levels. Greenlands and Frostlands content, combat statistics, and the save schema are unchanged. The authored campaign is playable; its difficulty and economy remain provisional.
 
 Final M8-C validation passed **110/110 EditMode** and **68/68 PlayMode** tests. An isolated full-campaign scenario completed all 164 waves, killed all three bosses, and displayed Campaign Complete with 34 stars. Each Ashlands level also reached normal Victory and no-defense Defeat. Final Siege was won with an Inferno-led build and with a separate no-Inferno composition. Rendered Ashlands Game View checks remain unverified; automated map and obstacle geometry checks passed.
+
+## M10-A functional UI/UX foundation
+
+The battle UI now shows locked and affordable tower cards with strategic roles, simplified tower management and specialization choices, validator-backed placement reasons, route-aware wave previews, and a smaller tower level marker. The HUD and result copy have clearer priorities. Campaign selection cards use text and color to distinguish locked, available, and completed levels. The shared presentation code and scene builders retain the changes after regeneration. No gameplay, balance, campaign data, or save schema changed. See [M10 UI/UX foundation](Docs/M10_UI_UX_Foundation.md) for design decisions and manual QA.
+
+Full Unity 6000.3.8f1 batch suites passed **112/112 EditMode** and **71/71 PlayMode** tests after M10-A.2. PlayMode includes focused shop and tower-management checks across all fourteen specializations. Batch tests used `-nographics`; rendered portrait inspection and device safe-area checks remain outstanding.

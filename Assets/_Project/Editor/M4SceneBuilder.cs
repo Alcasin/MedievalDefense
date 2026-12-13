@@ -102,6 +102,7 @@ namespace MedievalDefense.Editor
             M2SceneBuilder.SetReference(source, "controller", controller);
             M2SceneBuilder.SetReference(source, "definition", definition);
             var text = M2SceneBuilder.TextLabel(rect, label + " Label", font, 19, 0, 110);
+            text.text = label;
             var textRect = text.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one;
             textRect.offsetMin = textRect.offsetMax = Vector2.zero;

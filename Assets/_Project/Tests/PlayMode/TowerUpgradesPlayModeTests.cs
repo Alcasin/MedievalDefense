@@ -152,7 +152,9 @@ namespace MedievalDefense.Tests.PlayMode
             yield return new WaitForSecondsRealtime(.22f);
             a.onClick.Invoke(); Assert.AreEqual(5, archer.Level);
             Assert.IsFalse(a.interactable);
-            Assert.IsTrue(a.GetComponentInChildren<Text>().text.Contains("MAX LEVEL"));
+            Assert.IsFalse(a.gameObject.activeSelf);
+            StringAssert.Contains("MAX LEVEL", safe.Find("M4 Gameplay Controls/M6 Tower Management/Management Details")
+                .GetComponent<Text>().text);
             Assert.AreEqual(595, session.GetSaleRefund(archer));
         }
 
