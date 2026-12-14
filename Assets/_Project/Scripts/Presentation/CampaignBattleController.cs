@@ -21,9 +21,11 @@ namespace MedievalDefense.Presentation
         private int attemptStars;
         private bool resultHandled;
         private CampaignMapView mapView;
+        private TutorialBattleController tutorial;
 
         public string LevelId => levelId;
         public int AttemptStars => attemptStars;
+        public TutorialBattleController Tutorial => tutorial;
 
         private void Awake()
         {
@@ -54,6 +56,8 @@ namespace MedievalDefense.Presentation
             attemptId = Guid.NewGuid().ToString("N");
             nextButton.gameObject.SetActive(false);
             campaignResult.text = "";
+            tutorial = gameObject.AddComponent<TutorialBattleController>();
+            tutorial.Configure(gameplay, campaign, definition);
         }
 
         private void Start()
@@ -98,6 +102,7 @@ namespace MedievalDefense.Presentation
             attemptId = Guid.NewGuid().ToString("N"); resultHandled = false; attemptStars = 0;
             campaignResult.text = ""; nextButton.gameObject.SetActive(false);
             gameplay.Retry();
+            if (tutorial != null) tutorial.OnRetry();
         }
 
         public void ReturnToCampaign()

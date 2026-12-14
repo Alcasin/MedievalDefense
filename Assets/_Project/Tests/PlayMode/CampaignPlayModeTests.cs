@@ -26,6 +26,8 @@ namespace MedievalDefense.Tests.PlayMode
         {
             directory = Path.Combine(Path.GetTempPath(), "MedievalDefense-M7-Play-" + Guid.NewGuid().ToString("N"));
             CampaignRuntime.ResetForTests(directory);
+            TutorialPreferences.ConfigureForTests(new MemoryTutorialPreferenceStore());
+            TutorialPreferences.SkipAll();
             Screen.SetResolution(1080, 1920, false);
             SceneManager.LoadScene("M7_CampaignSelection");
             yield return null;
@@ -37,6 +39,7 @@ namespace MedievalDefense.Tests.PlayMode
         {
             SceneManager.LoadScene("M6_TowerUpgrades"); yield return null;
             CampaignRuntime.ResetForTests(null);
+            TutorialPreferences.ConfigureForTests(null);
             if (Directory.Exists(directory) && Path.GetFileName(directory).StartsWith("MedievalDefense-M7-Play-", StringComparison.Ordinal))
                 Directory.Delete(directory, true);
         }
@@ -643,6 +646,29 @@ namespace MedievalDefense.Tests.PlayMode
                 Battle.ReturnToCampaign(); yield return null;
                 Assert.IsNull(GameObject.Find("Loaded Campaign Map " + map.MapId));
             }
+        }
+
+        [UnityTest]
+        public IEnumerator LevelOneNormalVictoryWorksWithTutorialEnabledCompletedAndSkipped()
+        {
+            TutorialPreferences.ConfigureForTests(new MemoryTutorialPreferenceStore());
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            Assert.IsTrue(Battle.Tutorial.IsMainActive);
+            RunBattle(true);
+            Assert.IsTrue(TutorialPreferences.MainCompleted);
+            int stars = CampaignRuntime.Progression.TotalStars;
+            Battle.ReturnToCampaign(); yield return null;
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            Assert.IsFalse(Battle.Tutorial.IsMainActive);
+            RunBattle(true);
+            Assert.GreaterOrEqual(CampaignRuntime.Progression.TotalStars, stars);
+            Battle.ReturnToCampaign(); yield return null;
+            TutorialPreferences.ConfigureForTests(new MemoryTutorialPreferenceStore());
+            TutorialPreferences.SkipAll();
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            Assert.IsFalse(Battle.Tutorial.IsVisible);
+            RunBattle(true);
+            Assert.AreEqual(LevelState.Victory, Gameplay.Session.State);
         }
 
         [UnityTest]

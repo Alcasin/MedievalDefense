@@ -99,6 +99,8 @@ namespace MedievalDefense.Presentation
         public Vector2 ProposedPosition => proposedPosition;
         public TowerRuntime SelectedTower => selectedTower;
         public TowerPanelMode PanelMode => panelMode;
+        public event Action<TowerDefinition> TowerChosen;
+        public event Action<TowerRuntime> TowerManaged;
         public LevelDefinition ActiveLevel => level;
         public MapDefinition ActiveMap => campaignMap;
         public Sprite SquareSprite => squareSprite;
@@ -267,6 +269,7 @@ namespace MedievalDefense.Presentation
             pendingTower = definition;
             message = null;
             Refresh();
+            TowerChosen?.Invoke(definition);
         }
 
         public void ProposeAtScreen(Vector2 screenPosition)
@@ -354,6 +357,7 @@ namespace MedievalDefense.Presentation
                     new Color(1f, 0.95f, 0.35f, 0.85f));
             SetPanelMode(found != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
             Refresh();
+            if (found != null) TowerManaged?.Invoke(found);
         }
 
         public void CloseTowerManagement()
@@ -440,10 +444,12 @@ namespace MedievalDefense.Presentation
 
         private void ClearSelection()
         {
+            bool hadSelection = selectedTower != null;
             selectedTower = null;
             if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
             selectedRange = null;
             SetPanelMode(TowerPanelMode.Shop);
+            if (hadSelection) TowerManaged?.Invoke(null);
         }
 
         private void SetPanelMode(TowerPanelMode mode)

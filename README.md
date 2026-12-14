@@ -215,3 +215,11 @@ Final M8-C validation passed **110/110 EditMode** and **68/68 PlayMode** tests. 
 The battle UI now shows locked and affordable tower cards with strategic roles, simplified tower management and specialization choices, validator-backed placement reasons, route-aware wave previews, and a smaller tower level marker. The HUD and result copy have clearer priorities. Campaign selection cards use text and color to distinguish locked, available, and completed levels. The shared presentation code and scene builders retain the changes after regeneration. No gameplay, balance, campaign data, or save schema changed. See [M10 UI/UX foundation](Docs/M10_UI_UX_Foundation.md) for design decisions and manual QA.
 
 Full Unity 6000.3.8f1 batch suites passed **112/112 EditMode** and **71/71 PlayMode** tests after M10-A.2. PlayMode includes focused shop and tower-management checks across all fourteen specializations. Batch tests used `-nographics`; rendered portrait inspection and device safe-area checks remain outstanding.
+
+## M10-B interactive tutorial and onboarding
+
+The existing Greenlands 1 campaign battle now offers a short, skippable tutorial driven by successful shop selection, tower purchase, wave start, enemy death, tower management, and upgrade events. It supports both tap and direct drag placement without changing combat or economy. Contextual one-time tips introduce unlocked towers, upcoming enemies and bosses, obstacles, specializations, and battle controls. Campaign Selection offers **REPLAY TUTORIAL** without resetting stars or unlocks. Tutorial completion, skip state, and tip history use separate versioned preferences; the campaign save schema remains unchanged. See [M10 tutorial onboarding](Docs/M10_Tutorial_Onboarding.md) for the exact copy, triggers, validation, and manual QA.
+
+Final M10-B Unity 6000.3.8f1 batch suites passed **115/115 EditMode** and **80/80 PlayMode** tests. Rendered Game View and Android touch validation remain outstanding.
+
+M10-B.1 makes tutorial highlights hollow 4-unit golden borders so shop and control labels remain visible. Final batch suites passed **115/115 EditMode** and **82/82 PlayMode** tests; rendered portrait inspection remains outstanding.

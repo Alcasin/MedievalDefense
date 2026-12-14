@@ -47,6 +47,8 @@ namespace MedievalDefense.Application
         }
         public WavePlan UpcomingWave => State == LevelState.Preparation && nextWaveIndex < plan.Waves.Length ? plan.Waves[nextWaveIndex] : null;
         public event Action<LevelState> StateChanged;
+        public event Action<TowerRuntime> TowerPurchased;
+        public event Action<TowerRuntime> TowerUpgraded;
 
         public LevelSession(LevelPlan plan, Route routeA, Route routeB, PlacementValidator placement,
             int enemyPoolCapacity = 24, int projectilePoolCapacity = 32)
@@ -154,6 +156,7 @@ namespace MedievalDefense.Application
             investments.Add(tower, stats.PurchasePrice);
             TowersPurchased++;
             failure = PurchaseFailure.None;
+            TowerPurchased?.Invoke(tower);
             return true;
         }
 
@@ -185,6 +188,7 @@ namespace MedievalDefense.Application
             investments[tower] += upgrade.Cost;
             UpgradesPurchased++;
             failure = UpgradeFailure.None;
+            TowerUpgraded?.Invoke(tower);
             return true;
         }
 

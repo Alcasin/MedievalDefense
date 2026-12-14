@@ -27,6 +27,7 @@ namespace MedievalDefense.Presentation
                 string id = levels[i].LevelId;
                 levelButtons[i].onClick.AddListener(() => Launch(id));
             }
+            CreateTutorialReplayButton();
             Refresh();
         }
 
@@ -76,5 +77,32 @@ namespace MedievalDefense.Presentation
         }
 
         public bool RetrySave() { bool saved = CampaignRuntime.RetrySave(); Refresh(); return saved; }
+
+        public bool ReplayTutorial()
+        {
+            if (!CampaignRuntime.Progression.IsUnlocked("greenlands_01")) return false;
+            TutorialPreferences.RequestReplay();
+            return Launch("greenlands_01");
+        }
+
+        private void CreateTutorialReplayButton()
+        {
+            var root = new GameObject("Replay Tutorial", typeof(RectTransform), typeof(Image), typeof(Button));
+            root.transform.SetParent(starsLabel.transform.parent, false);
+            var rect = root.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(.22f, 0); rect.anchorMax = new Vector2(.78f, 0);
+            rect.pivot = new Vector2(.5f, 0); rect.sizeDelta = new Vector2(0, 78);
+            rect.anchoredPosition = new Vector2(0, 35);
+            root.GetComponent<Image>().color = FunctionalUiStyle.Ready;
+            root.GetComponent<Button>().onClick.AddListener(() => ReplayTutorial());
+            var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
+            label.transform.SetParent(root.transform, false);
+            var labelRect = label.GetComponent<RectTransform>();
+            labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+            var text = label.GetComponent<Text>(); text.font = starsLabel.font; text.fontSize = 26;
+            text.alignment = TextAnchor.MiddleCenter; text.color = FunctionalUiStyle.Text;
+            text.text = "REPLAY TUTORIAL"; text.raycastTarget = false;
+        }
     }
 }
