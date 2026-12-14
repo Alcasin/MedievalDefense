@@ -1,0 +1,1807 @@
+fileFormatVersion: 2
+guid: fe3251f265c20f942bea4503d623dbea
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8844894172265514590
+    second: Ballista_Inferno_Paths_0
+  - first:
+      213: 4030131909812523955
+    second: Ballista_Inferno_Paths_1
+  - first:
+      213: -6286178886296729027
+    second: Ballista_Inferno_Paths_2
+  - first:
+      213: 8210238409663971652
+    second: Ballista_Inferno_Paths_3
+  - first:
+      213: 398895031693005102
+    second: Ballista_Inferno_Paths_4
+  - first:
+      213: -7695325250299800081
+    second: Ballista_Inferno_Paths_5
+  - first:
+      213: -4339292613328483843
+    second: Ballista_Inferno_Paths_6
+  - first:
+      213: 175705005494277250
+    second: Ballista_Inferno_Paths_7
+  - first:
+      213: -1090742977953351489
+    second: Ballista_Inferno_Paths_8
+  - first:
+      213: -537822708015432819
+    second: Ballista_Inferno_Paths_9
+  - first:
+      213: -2983517198817938835
+    second: Ballista_Inferno_Paths_10
+  - first:
+      213: -289460623083552208
+    second: Ballista_Inferno_Paths_11
+  - first:
+      213: 5394574453761673499
+    second: Ballista_Inferno_Paths_12
+  - first:
+      213: 2202686749793058155
+    second: Ballista_Inferno_Paths_13
+  - first:
+      213: -201595726403720376
+    second: Ballista_Inferno_Paths_14
+  - first:
+      213: 1403458078722065564
+    second: Ballista_Inferno_Paths_15
+  - first:
+      213: 3053014317624401149
+    second: Ballista_Inferno_Paths_16
+  - first:
+      213: 917736466842690818
+    second: Ballista_Inferno_Paths_17
+  - first:
+      213: -1185129024651418034
+    second: Ballista_Inferno_Paths_18
+  - first:
+      213: 8865798716114993592
+    second: Ballista_Inferno_Paths_19
+  - first:
+      213: 1272894671534271940
+    second: Ballista_Inferno_Paths_20
+  - first:
+      213: -6009203846603934374
+    second: Ballista_Inferno_Paths_21
+  - first:
+      213: -7274489535555676551
+    second: Ballista_Inferno_Paths_22
+  - first:
+      213: -1056653817234437704
+    second: Ballista_Inferno_Paths_23
+  - first:
+      213: -3797090671381639623
+    second: Ballista_Inferno_Paths_24
+  - first:
+      213: -6092829790472807056
+    second: Ballista_Inferno_Paths_25
+  - first:
+      213: 1197371102326359104
+    second: Ballista_Inferno_Paths_26
+  - first:
+      213: -181365845938161699
+    second: Ballista_Inferno_Paths_27
+  - first:
+      213: -2435101971836161742
+    second: Ballista_Inferno_Paths_28
+  - first:
+      213: 2265445405472248180
+    second: Ballista_Inferno_Paths_29
+  - first:
+      213: 5495045321738242375
+    second: Ballista_Inferno_Paths_30
+  - first:
+      213: -1121685862445614538
+    second: Ballista_Inferno_Paths_31
+  - first:
+      213: -7721394888381984935
+    second: Ballista_Inferno_Paths_32
+  - first:
+      213: -4006612320335295584
+    second: Ballista_Inferno_Paths_33
+  - first:
+      213: 8028813962407306288
+    second: Ballista_Inferno_Paths_34
+  - first:
+      213: -3191568552749658640
+    second: Ballista_Inferno_Paths_35
+  - first:
+      213: -706315419265550226
+    second: Ballista_Inferno_Paths_36
+  - first:
+      213: 2235138381086973139
+    second: Ballista_Inferno_Paths_37
+  - first:
+      213: 4239606762422437541
+    second: Ballista_Inferno_Paths_38
+  - first:
+      213: 5576950151711501593
+    second: Ballista_Inferno_Paths_39
+  - first:
+      213: -5351759955683387233
+    second: Ballista_Inferno_Paths_40
+  - first:
+      213: -1921055463562190345
+    second: Ballista_Inferno_Paths_41
+  - first:
+      213: -8935099144304614280
+    second: Ballista_Inferno_Paths_42
+  - first:
+      213: 8268005322523987568
+    second: Ballista_Inferno_Paths_43
+  - first:
+      213: 5543575829693606385
+    second: Ballista_Inferno_Paths_44
+  - first:
+      213: -1299129524727261205
+    second: Ballista_Inferno_Paths_45
+  - first:
+      213: 3725703199151015631
+    second: Ballista_Inferno_Paths_46
+  - first:
+      213: 6452944455017460874
+    second: Ballista_Inferno_Paths_47
+  - first:
+      213: -248816169362500001
+    second: Ballista_Inferno_Paths_48
+  - first:
+      213: -19224731210790158
+    second: Ballista_Inferno_Paths_49
+  - first:
+      213: 5245518440420328968
+    second: Ballista_Inferno_Paths_50
+  - first:
+      213: 4870776725877172164
+    second: Ballista_Inferno_Paths_51
+  - first:
+      213: 7670390897364985891
+    second: Ballista_Inferno_Paths_52
+  - first:
+      213: 6100444888802784711
+    second: Ballista_Inferno_Paths_53
+  - first:
+      213: -937184562463475670
+    second: Ballista_Inferno_Paths_54
+  - first:
+      213: -5824633109439366540
+    second: Ballista_Inferno_Paths_55
+  - first:
+      213: -7642557326355827734
+    second: Ballista_Inferno_Paths_56
+  - first:
+      213: 4643360849817270485
+    second: Ballista_Inferno_Paths_57
+  - first:
+      213: -8214468787288639715
+    second: Ballista_Inferno_Paths_58
+  - first:
+      213: 3967982150839656670
+    second: Ballista_Inferno_Paths_59
+  - first:
+      213: -4190727960773570395
+    second: Ballista_Inferno_Paths_60
+  - first:
+      213: -4300144417076934501
+    second: Ballista_Inferno_Paths_61
+  - first:
+      213: -327573962272136326
+    second: Ballista_Inferno_Paths_62
+  - first:
+      213: -959706699154134823
+    second: Ballista_Inferno_Paths_63
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 506
+        width: 646
+        height: 734
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a9f032dc9f904580800000000000000
+      internalID: -8844894172265514590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_1
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 593
+        width: 606
+        height: 639
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b397529e97ede730800000000000000
+      internalID: 4030131909812523955
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_2
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 1164
+        width: 76
+        height: 69
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3a09b7cb9103c8a0800000000000000
+      internalID: -6286178886296729027
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_3
+      rect:
+        serializedVersion: 2
+        x: 1225
+        y: 1227
+        width: 29
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4410a497550a0f170800000000000000
+      internalID: 8210238409663971652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_4
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 1150
+        width: 84
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e21dabafae8298500800000000000000
+      internalID: 398895031693005102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_5
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 1189
+        width: 23
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe559c8d476b43590800000000000000
+      internalID: -7695325250299800081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_6
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 1207
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df94416db5cb7c3c0800000000000000
+      internalID: -4339292613328483843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_7
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 1190
+        width: 11
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2849eb585ca307200800000000000000
+      internalID: 175705005494277250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_8
+      rect:
+        serializedVersion: 2
+        x: 622
+        y: 1126
+        width: 28
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb8b6d16a07ecd0f0800000000000000
+      internalID: -1090742977953351489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_9
+      rect:
+        serializedVersion: 2
+        x: 1189
+        y: 1104
+        width: 61
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8bf998b8154988f0800000000000000
+      internalID: -537822708015432819
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_10
+      rect:
+        serializedVersion: 2
+        x: 642
+        y: 1064
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d62303f3aea6896d0800000000000000
+      internalID: -2983517198817938835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_11
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 860
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03244a0d811abfbf0800000000000000
+      internalID: -289460623083552208
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_12
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 835
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b198cde42e06dda40800000000000000
+      internalID: 5394574453761673499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_13
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 811
+        width: 21
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6dffd8bde3819e10800000000000000
+      internalID: 2202686749793058155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_14
+      rect:
+        serializedVersion: 2
+        x: 1179
+        y: 828
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84b287341c9c33df0800000000000000
+      internalID: -201595726403720376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_15
+      rect:
+        serializedVersion: 2
+        x: 633
+        y: 820
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c94816fcfa51a7310800000000000000
+      internalID: 1403458078722065564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_16
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 825
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfc1f28a85c7e5a20800000000000000
+      internalID: 3053014317624401149
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_17
+      rect:
+        serializedVersion: 2
+        x: 1183
+        y: 796
+        width: 47
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 205a49744747cbc00800000000000000
+      internalID: 917736466842690818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_18
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 804
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e46a5a06e639d8fe0800000000000000
+      internalID: -1185129024651418034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_19
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 784
+        width: 42
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b1062495f4a90b70800000000000000
+      internalID: 8865798716114993592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_20
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 774
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cda94da5fa3aa110800000000000000
+      internalID: 1272894671534271940
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_21
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 776
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a55f24c80f40b9ca0800000000000000
+      internalID: -6009203846603934374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_22
+      rect:
+        serializedVersion: 2
+        x: 648
+        y: 762
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97658ee2f42db0b90800000000000000
+      internalID: -7274489535555676551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_23
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 764
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b94e2d93f20651f0800000000000000
+      internalID: -1056653817234437704
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_24
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 778
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93e0958f6260e4bc0800000000000000
+      internalID: -3797090671381639623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_25
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 768
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07d53f5369be17ba0800000000000000
+      internalID: -6092829790472807056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_26
+      rect:
+        serializedVersion: 2
+        x: 1205
+        y: 764
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0440b727caaed9010800000000000000
+      internalID: 1197371102326359104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_27
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 683
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd7b77a59b8ab7df0800000000000000
+      internalID: -181365845938161699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_28
+      rect:
+        serializedVersion: 2
+        x: 630
+        y: 689
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2313ad888a7c43ed0800000000000000
+      internalID: -2435101971836161742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_29
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 633
+        height: 652
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 471d63be79a707f10800000000000000
+      internalID: 2265445405472248180
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_30
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 0
+        width: 612
+        height: 644
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74941ea2b92524c40800000000000000
+      internalID: 5495045321738242375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_31
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 615
+        width: 25
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63af95ba6a8fe60f0800000000000000
+      internalID: -1121685862445614538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_32
+      rect:
+        serializedVersion: 2
+        x: 1144
+        y: 623
+        width: 28
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95f897b324818d490800000000000000
+      internalID: -7721394888381984935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_33
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 603
+        width: 7
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ab06b59257a568c0800000000000000
+      internalID: -4006612320335295584
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_34
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 611
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 034ebf4a2c31c6f60800000000000000
+      internalID: 8028813962407306288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_35
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 597
+        width: 29
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fd8c099f4545b3d0800000000000000
+      internalID: -3191568552749658640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_36
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 579
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e68bb4f4ed9a236f0800000000000000
+      internalID: -706315419265550226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_37
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 579
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dcd78ce38ec40f10800000000000000
+      internalID: 2235138381086973139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_38
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 567
+        width: 38
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a6888553eb16da30800000000000000
+      internalID: 4239606762422437541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_39
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 544
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d23d27d9e456d40800000000000000
+      internalID: 5576950151711501593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 391
+        width: 27
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f98d456dcaabab5b0800000000000000
+      internalID: -5351759955683387233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_41
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 402
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f16d8ceb3a0755e0800000000000000
+      internalID: -1921055463562190345
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_42
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 397
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 874a3de1ba6200480800000000000000
+      internalID: -8935099144304614280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_43
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 311
+        width: 27
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07ec41af80bddb270800000000000000
+      internalID: 8268005322523987568
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_44
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 176
+        width: 70
+        height: 110
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f9245298dcbeec40800000000000000
+      internalID: 5543575829693606385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_45
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 247
+        width: 27
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be7d861949098fde0800000000000000
+      internalID: -1299129524727261205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_46
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 176
+        width: 102
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc6ceebe15b54b330800000000000000
+      internalID: 3725703199151015631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_47
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 231
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a8474aceac67d8950800000000000000
+      internalID: 6452944455017460874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_48
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 176
+        width: 32
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f5656c223070c8cf0800000000000000
+      internalID: -248816169362500001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_49
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 199
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fa47457533bbbff0800000000000000
+      internalID: -19224731210790158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_50
+      rect:
+        serializedVersion: 2
+        x: 673
+        y: 152
+        width: 73
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 806c308ca33dbc840800000000000000
+      internalID: 5245518440420328968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_51
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 162
+        width: 24
+        height: 47
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c7262e20a9789340800000000000000
+      internalID: 4870776725877172164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_52
+      rect:
+        serializedVersion: 2
+        x: 104
+        y: 170
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32864d5b1e3b27a60800000000000000
+      internalID: 7670390897364985891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_53
+      rect:
+        serializedVersion: 2
+        x: 1197
+        y: 128
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c5ffe80e4229a450800000000000000
+      internalID: 6100444888802784711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_54
+      rect:
+        serializedVersion: 2
+        x: 632
+        y: 96
+        width: 14
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2872691b937ef2f0800000000000000
+      internalID: -937184562463475670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_55
+      rect:
+        serializedVersion: 2
+        x: 608
+        y: 85
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47a33e41c0fba2fa0800000000000000
+      internalID: -5824633109439366540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_56
+      rect:
+        serializedVersion: 2
+        x: 612
+        y: 81
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae3700b8a9e20f590800000000000000
+      internalID: -7642557326355827734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_57
+      rect:
+        serializedVersion: 2
+        x: 616
+        y: 85
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d870516718807040800000000000000
+      internalID: 4643360849817270485
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_58
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 13
+        width: 68
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d17702bf828500e80800000000000000
+      internalID: -8214468787288639715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_59
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 47
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed063ef2eba111730800000000000000
+      internalID: 3967982150839656670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_60
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 59
+        width: 10
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a05bc38f1b87d5c0800000000000000
+      internalID: -4190727960773570395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_61
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 61
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9800419f61d254c0800000000000000
+      internalID: -4300144417076934501
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_62
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 29
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a732a158739347bf0800000000000000
+      internalID: -327573962272136326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ballista_Inferno_Paths_63
+      rect:
+        serializedVersion: 2
+        x: 1155
+        y: 15
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d8ea5487df6ea2f0800000000000000
+      internalID: -959706699154134823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ballista_Inferno_Paths_0: -8844894172265514590
+      Ballista_Inferno_Paths_1: 4030131909812523955
+      Ballista_Inferno_Paths_10: -2983517198817938835
+      Ballista_Inferno_Paths_11: -289460623083552208
+      Ballista_Inferno_Paths_12: 5394574453761673499
+      Ballista_Inferno_Paths_13: 2202686749793058155
+      Ballista_Inferno_Paths_14: -201595726403720376
+      Ballista_Inferno_Paths_15: 1403458078722065564
+      Ballista_Inferno_Paths_16: 3053014317624401149
+      Ballista_Inferno_Paths_17: 917736466842690818
+      Ballista_Inferno_Paths_18: -1185129024651418034
+      Ballista_Inferno_Paths_19: 8865798716114993592
+      Ballista_Inferno_Paths_2: -6286178886296729027
+      Ballista_Inferno_Paths_20: 1272894671534271940
+      Ballista_Inferno_Paths_21: -6009203846603934374
+      Ballista_Inferno_Paths_22: -7274489535555676551
+      Ballista_Inferno_Paths_23: -1056653817234437704
+      Ballista_Inferno_Paths_24: -3797090671381639623
+      Ballista_Inferno_Paths_25: -6092829790472807056
+      Ballista_Inferno_Paths_26: 1197371102326359104
+      Ballista_Inferno_Paths_27: -181365845938161699
+      Ballista_Inferno_Paths_28: -2435101971836161742
+      Ballista_Inferno_Paths_29: 2265445405472248180
+      Ballista_Inferno_Paths_3: 8210238409663971652
+      Ballista_Inferno_Paths_30: 5495045321738242375
+      Ballista_Inferno_Paths_31: -1121685862445614538
+      Ballista_Inferno_Paths_32: -7721394888381984935
+      Ballista_Inferno_Paths_33: -4006612320335295584
+      Ballista_Inferno_Paths_34: 8028813962407306288
+      Ballista_Inferno_Paths_35: -3191568552749658640
+      Ballista_Inferno_Paths_36: -706315419265550226
+      Ballista_Inferno_Paths_37: 2235138381086973139
+      Ballista_Inferno_Paths_38: 4239606762422437541
+      Ballista_Inferno_Paths_39: 5576950151711501593
+      Ballista_Inferno_Paths_4: 398895031693005102
+      Ballista_Inferno_Paths_40: -5351759955683387233
+      Ballista_Inferno_Paths_41: -1921055463562190345
+      Ballista_Inferno_Paths_42: -8935099144304614280
+      Ballista_Inferno_Paths_43: 8268005322523987568
+      Ballista_Inferno_Paths_44: 5543575829693606385
+      Ballista_Inferno_Paths_45: -1299129524727261205
+      Ballista_Inferno_Paths_46: 3725703199151015631
+      Ballista_Inferno_Paths_47: 6452944455017460874
+      Ballista_Inferno_Paths_48: -248816169362500001
+      Ballista_Inferno_Paths_49: -19224731210790158
+      Ballista_Inferno_Paths_5: -7695325250299800081
+      Ballista_Inferno_Paths_50: 5245518440420328968
+      Ballista_Inferno_Paths_51: 4870776725877172164
+      Ballista_Inferno_Paths_52: 7670390897364985891
+      Ballista_Inferno_Paths_53: 6100444888802784711
+      Ballista_Inferno_Paths_54: -937184562463475670
+      Ballista_Inferno_Paths_55: -5824633109439366540
+      Ballista_Inferno_Paths_56: -7642557326355827734
+      Ballista_Inferno_Paths_57: 4643360849817270485
+      Ballista_Inferno_Paths_58: -8214468787288639715
+      Ballista_Inferno_Paths_59: 3967982150839656670
+      Ballista_Inferno_Paths_6: -4339292613328483843
+      Ballista_Inferno_Paths_60: -4190727960773570395
+      Ballista_Inferno_Paths_61: -4300144417076934501
+      Ballista_Inferno_Paths_62: -327573962272136326
+      Ballista_Inferno_Paths_63: -959706699154134823
+      Ballista_Inferno_Paths_7: 175705005494277250
+      Ballista_Inferno_Paths_8: -1090742977953351489
+      Ballista_Inferno_Paths_9: -537822708015432819
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

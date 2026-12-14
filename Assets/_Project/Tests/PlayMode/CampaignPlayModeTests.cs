@@ -622,10 +622,21 @@ namespace MedievalDefense.Tests.PlayMode
                 foreach (var authored in map.Routes)
                 {
                     var road = GameObject.Find("Road " + authored.RouteId).GetComponent<LineRenderer>();
-                    Assert.AreEqual(map.RoadHalfWidth * 2, road.startWidth, .0001f);
+                    var edgeObject = GameObject.Find("Road Edge " + authored.RouteId);
+                    var boundary = edgeObject != null ? edgeObject.GetComponent<LineRenderer>() : road;
+                    Assert.AreEqual(map.RoadHalfWidth * 2, boundary.startWidth, .0001f);
+                    if (M11PrototypeArt.Applies(map))
+                    {
+                        Assert.IsNotNull(edgeObject);
+                        Assert.Less(road.startWidth, boundary.startWidth);
+                        Assert.AreEqual(authored.Waypoints.Length, boundary.positionCount);
+                    }
                     Assert.AreEqual(authored.Waypoints.Length, road.positionCount);
                     for (int point = 0; point < road.positionCount; point++)
+                    {
                         Assert.AreEqual((Vector3)authored.Waypoints[point], road.GetPosition(point));
+                        Assert.AreEqual((Vector3)authored.Waypoints[point], boundary.GetPosition(point));
+                    }
                     Assert.AreEqual(authored.Waypoints[0],
                         (Vector2)GameObject.Find("Spawn " + authored.RouteId).transform.position);
                 }

@@ -1,0 +1,2587 @@
+fileFormatVersion: 2
+guid: b55f26ea6489dc74d920adffa7e37976
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7651406453922095628
+    second: Base_Cannon_Bomb_Frost_Tesla_0
+  - first:
+      213: 6188025471201089431
+    second: Base_Cannon_Bomb_Frost_Tesla_1
+  - first:
+      213: -1355977897335550921
+    second: Base_Cannon_Bomb_Frost_Tesla_2
+  - first:
+      213: 6087831152912637869
+    second: Base_Cannon_Bomb_Frost_Tesla_3
+  - first:
+      213: 1440604684260111544
+    second: Base_Cannon_Bomb_Frost_Tesla_4
+  - first:
+      213: 5256450310724739827
+    second: Base_Cannon_Bomb_Frost_Tesla_5
+  - first:
+      213: 3892675375709674716
+    second: Base_Cannon_Bomb_Frost_Tesla_6
+  - first:
+      213: -4647927347288603132
+    second: Base_Cannon_Bomb_Frost_Tesla_7
+  - first:
+      213: 3990848652712333359
+    second: Base_Cannon_Bomb_Frost_Tesla_8
+  - first:
+      213: -4113149869125764941
+    second: Base_Cannon_Bomb_Frost_Tesla_9
+  - first:
+      213: -8583424874417350342
+    second: Base_Cannon_Bomb_Frost_Tesla_10
+  - first:
+      213: -9081301325924060090
+    second: Base_Cannon_Bomb_Frost_Tesla_11
+  - first:
+      213: 895009426106629558
+    second: Base_Cannon_Bomb_Frost_Tesla_12
+  - first:
+      213: 3588945835719322712
+    second: Base_Cannon_Bomb_Frost_Tesla_13
+  - first:
+      213: -7624479620045409933
+    second: Base_Cannon_Bomb_Frost_Tesla_14
+  - first:
+      213: -1385702930047326549
+    second: Base_Cannon_Bomb_Frost_Tesla_15
+  - first:
+      213: 4924121285793922526
+    second: Base_Cannon_Bomb_Frost_Tesla_16
+  - first:
+      213: 2688702480670985130
+    second: Base_Cannon_Bomb_Frost_Tesla_17
+  - first:
+      213: 112750855847964014
+    second: Base_Cannon_Bomb_Frost_Tesla_18
+  - first:
+      213: 5568648571434405
+    second: Base_Cannon_Bomb_Frost_Tesla_19
+  - first:
+      213: -8603753622030640071
+    second: Base_Cannon_Bomb_Frost_Tesla_20
+  - first:
+      213: 8075222409192813526
+    second: Base_Cannon_Bomb_Frost_Tesla_21
+  - first:
+      213: 4955340466066363795
+    second: Base_Cannon_Bomb_Frost_Tesla_22
+  - first:
+      213: 7269957002601045618
+    second: Base_Cannon_Bomb_Frost_Tesla_23
+  - first:
+      213: 5381426409486197580
+    second: Base_Cannon_Bomb_Frost_Tesla_24
+  - first:
+      213: -7599051476878463
+    second: Base_Cannon_Bomb_Frost_Tesla_25
+  - first:
+      213: -375220986075144391
+    second: Base_Cannon_Bomb_Frost_Tesla_26
+  - first:
+      213: -7422728050657086844
+    second: Base_Cannon_Bomb_Frost_Tesla_27
+  - first:
+      213: 7987318920734806312
+    second: Base_Cannon_Bomb_Frost_Tesla_28
+  - first:
+      213: -2235747147507906558
+    second: Base_Cannon_Bomb_Frost_Tesla_29
+  - first:
+      213: 7463098030809910136
+    second: Base_Cannon_Bomb_Frost_Tesla_30
+  - first:
+      213: 2057982012514138385
+    second: Base_Cannon_Bomb_Frost_Tesla_31
+  - first:
+      213: -3189303235791181399
+    second: Base_Cannon_Bomb_Frost_Tesla_32
+  - first:
+      213: -1011985279712542308
+    second: Base_Cannon_Bomb_Frost_Tesla_33
+  - first:
+      213: 3665098706995910293
+    second: Base_Cannon_Bomb_Frost_Tesla_34
+  - first:
+      213: -5640034567504648058
+    second: Base_Cannon_Bomb_Frost_Tesla_35
+  - first:
+      213: -2249134818523006415
+    second: Base_Cannon_Bomb_Frost_Tesla_36
+  - first:
+      213: 3758262574436915025
+    second: Base_Cannon_Bomb_Frost_Tesla_37
+  - first:
+      213: -4797933095920342733
+    second: Base_Cannon_Bomb_Frost_Tesla_38
+  - first:
+      213: -1876803716930890146
+    second: Base_Cannon_Bomb_Frost_Tesla_39
+  - first:
+      213: -2584258909980107480
+    second: Base_Cannon_Bomb_Frost_Tesla_40
+  - first:
+      213: -5037695388133356269
+    second: Base_Cannon_Bomb_Frost_Tesla_41
+  - first:
+      213: 2492528457062025586
+    second: Base_Cannon_Bomb_Frost_Tesla_42
+  - first:
+      213: -4780031278723603287
+    second: Base_Cannon_Bomb_Frost_Tesla_43
+  - first:
+      213: -8541801045901583320
+    second: Base_Cannon_Bomb_Frost_Tesla_44
+  - first:
+      213: -3543990572346723990
+    second: Base_Cannon_Bomb_Frost_Tesla_45
+  - first:
+      213: 2994490185239694454
+    second: Base_Cannon_Bomb_Frost_Tesla_46
+  - first:
+      213: 7739028186074815669
+    second: Base_Cannon_Bomb_Frost_Tesla_47
+  - first:
+      213: 2138181125696601730
+    second: Base_Cannon_Bomb_Frost_Tesla_48
+  - first:
+      213: -7899071101545147884
+    second: Base_Cannon_Bomb_Frost_Tesla_49
+  - first:
+      213: 2407515069604143717
+    second: Base_Cannon_Bomb_Frost_Tesla_50
+  - first:
+      213: 6545151860100367648
+    second: Base_Cannon_Bomb_Frost_Tesla_51
+  - first:
+      213: -5940012129932645847
+    second: Base_Cannon_Bomb_Frost_Tesla_52
+  - first:
+      213: -2851355557727842299
+    second: Base_Cannon_Bomb_Frost_Tesla_53
+  - first:
+      213: 357001318381302770
+    second: Base_Cannon_Bomb_Frost_Tesla_54
+  - first:
+      213: 752873224972455978
+    second: Base_Cannon_Bomb_Frost_Tesla_55
+  - first:
+      213: 2487654209242731666
+    second: Base_Cannon_Bomb_Frost_Tesla_56
+  - first:
+      213: 581626091007806778
+    second: Base_Cannon_Bomb_Frost_Tesla_57
+  - first:
+      213: 5286695606684723364
+    second: Base_Cannon_Bomb_Frost_Tesla_58
+  - first:
+      213: 6408944277646091941
+    second: Base_Cannon_Bomb_Frost_Tesla_59
+  - first:
+      213: -1154846790951706594
+    second: Base_Cannon_Bomb_Frost_Tesla_60
+  - first:
+      213: 5053148888022186218
+    second: Base_Cannon_Bomb_Frost_Tesla_61
+  - first:
+      213: -8445955590232849171
+    second: Base_Cannon_Bomb_Frost_Tesla_62
+  - first:
+      213: -7457979941928604051
+    second: Base_Cannon_Bomb_Frost_Tesla_63
+  - first:
+      213: 5327643914256210944
+    second: Base_Cannon_Bomb_Frost_Tesla_64
+  - first:
+      213: -2681570640614822771
+    second: Base_Cannon_Bomb_Frost_Tesla_65
+  - first:
+      213: 1536326154915540626
+    second: Base_Cannon_Bomb_Frost_Tesla_66
+  - first:
+      213: -3057709066314519122
+    second: Base_Cannon_Bomb_Frost_Tesla_67
+  - first:
+      213: 685392835048461226
+    second: Base_Cannon_Bomb_Frost_Tesla_68
+  - first:
+      213: -239334693625862616
+    second: Base_Cannon_Bomb_Frost_Tesla_69
+  - first:
+      213: -3027188604592208733
+    second: Base_Cannon_Bomb_Frost_Tesla_70
+  - first:
+      213: -7973142907879399162
+    second: Base_Cannon_Bomb_Frost_Tesla_71
+  - first:
+      213: -2783950958683279598
+    second: Base_Cannon_Bomb_Frost_Tesla_72
+  - first:
+      213: -7984770273936649234
+    second: Base_Cannon_Bomb_Frost_Tesla_73
+  - first:
+      213: 5773110310926587725
+    second: Base_Cannon_Bomb_Frost_Tesla_74
+  - first:
+      213: -7881282523134644489
+    second: Base_Cannon_Bomb_Frost_Tesla_75
+  - first:
+      213: -8092690864517093719
+    second: Base_Cannon_Bomb_Frost_Tesla_76
+  - first:
+      213: 2577779518548469715
+    second: Base_Cannon_Bomb_Frost_Tesla_77
+  - first:
+      213: 7581018961361196635
+    second: Base_Cannon_Bomb_Frost_Tesla_78
+  - first:
+      213: 2740163550927709278
+    second: Base_Cannon_Bomb_Frost_Tesla_79
+  - first:
+      213: -4658558164393258994
+    second: Base_Cannon_Bomb_Frost_Tesla_80
+  - first:
+      213: -7931051060681351828
+    second: Base_Cannon_Bomb_Frost_Tesla_81
+  - first:
+      213: 7713376249485165570
+    second: Base_Cannon_Bomb_Frost_Tesla_82
+  - first:
+      213: -8248687147027721510
+    second: Base_Cannon_Bomb_Frost_Tesla_83
+  - first:
+      213: 2853608078854965778
+    second: Base_Cannon_Bomb_Frost_Tesla_84
+  - first:
+      213: 237798604590967870
+    second: Base_Cannon_Bomb_Frost_Tesla_85
+  - first:
+      213: -5544425980702992070
+    second: Base_Cannon_Bomb_Frost_Tesla_86
+  - first:
+      213: -4159273189465470627
+    second: Base_Cannon_Bomb_Frost_Tesla_87
+  - first:
+      213: -6070164315859275632
+    second: Base_Cannon_Bomb_Frost_Tesla_88
+  - first:
+      213: 1516894320977650116
+    second: Base_Cannon_Bomb_Frost_Tesla_89
+  - first:
+      213: -5249479716809874832
+    second: Base_Cannon_Bomb_Frost_Tesla_90
+  - first:
+      213: 7061456604741574705
+    second: Base_Cannon_Bomb_Frost_Tesla_91
+  - first:
+      213: -8839260103056186243
+    second: Base_Cannon_Bomb_Frost_Tesla_92
+  - first:
+      213: 8520344813868908384
+    second: Base_Cannon_Bomb_Frost_Tesla_93
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_0
+      rect:
+        serializedVersion: 2
+        x: 251
+        y: 1253
+        width: 11
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c02682681a14f2a60800000000000000
+      internalID: 7651406453922095628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_1
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 648
+        width: 542
+        height: 616
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7979208616840e550800000000000000
+      internalID: 6188025471201089431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_2
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 1245
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73c880269499e2de0800000000000000
+      internalID: -1355977897335550921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_3
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 602
+        width: 600
+        height: 638
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: daf1ae9cd225c7450800000000000000
+      internalID: 6087831152912637869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_4
+      rect:
+        serializedVersion: 2
+        x: 214
+        y: 1232
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b47613e35e0ef310800000000000000
+      internalID: 1440604684260111544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_5
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1138
+        width: 80
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f26d3e25b9a2f840800000000000000
+      internalID: 5256450310724739827
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_6
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 1109
+        width: 30
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdcd51341af850630800000000000000
+      internalID: 3892675375709674716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_7
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 1121
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4060a0314be3f7fb0800000000000000
+      internalID: -4647927347288603132
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_8
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 1121
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f20d34984b7526730800000000000000
+      internalID: 3990848652712333359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_9
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 1117
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b870d68cf72be6c0800000000000000
+      internalID: -4113149869125764941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1069
+        width: 72
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a391a1cbd8c81e880800000000000000
+      internalID: -8583424874417350342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_11
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 1101
+        width: 23
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64433021f8cb8f180800000000000000
+      internalID: -9081301325924060090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_12
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 1066
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6bd36b1c456bb6c00800000000000000
+      internalID: 895009426106629558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_13
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 1068
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85cea28f83f7ec130800000000000000
+      internalID: 3588945835719322712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_14
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 1073
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 371fcf98e28603690800000000000000
+      internalID: -7624479620045409933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_15
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 977
+        width: 68
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba6af42e68ef4cce0800000000000000
+      internalID: -1385702930047326549
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_16
+      rect:
+        serializedVersion: 2
+        x: 556
+        y: 878
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eddbfa6683ef55440800000000000000
+      internalID: 4924121285793922526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_17
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 896
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aab0b1b29a0305520800000000000000
+      internalID: 2688702480670985130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_18
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 889
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6d60f65e42909100800000000000000
+      internalID: 112750855847964014
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_19
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 877
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a5baf708a8c31000800000000000000
+      internalID: 5568648571434405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_20
+      rect:
+        serializedVersion: 2
+        x: 582
+        y: 883
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93c12e75aa3599880800000000000000
+      internalID: -8603753622030640071
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_21
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 879
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d3363e2ff3f01070800000000000000
+      internalID: 8075222409192813526
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_22
+      rect:
+        serializedVersion: 2
+        x: 1157
+        y: 881
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 395110d36e7e4c440800000000000000
+      internalID: 4955340466066363795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_23
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 858
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27e1660406314e460800000000000000
+      internalID: 7269957002601045618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_24
+      rect:
+        serializedVersion: 2
+        x: 55
+        y: 863
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c43a452becaaeaa40800000000000000
+      internalID: 5381426409486197580
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_25
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 862
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18b3714f3b005eff0800000000000000
+      internalID: -7599051476878463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_26
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 814
+        width: 42
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 93f18bc4082facaf0800000000000000
+      internalID: -375220986075144391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_27
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 864
+        width: 6
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 482b14c4a2c2df890800000000000000
+      internalID: -7422728050657086844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_28
+      rect:
+        serializedVersion: 2
+        x: 1167
+        y: 838
+        width: 46
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82197226d38a8de60800000000000000
+      internalID: 7987318920734806312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_29
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 848
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 208c23990d709f0e0800000000000000
+      internalID: -2235747147507906558
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_30
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 850
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 87b875a2e10429760800000000000000
+      internalID: 7463098030809910136
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_31
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 840
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1197c0a9cbb6f8c10800000000000000
+      internalID: 2057982012514138385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_32
+      rect:
+        serializedVersion: 2
+        x: 601
+        y: 852
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a9a9adca915db3d0800000000000000
+      internalID: -3189303235791181399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_33
+      rect:
+        serializedVersion: 2
+        x: 1153
+        y: 824
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c914fc4ffb4b4f1f0800000000000000
+      internalID: -1011985279712542308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_34
+      rect:
+        serializedVersion: 2
+        x: 1179
+        y: 830
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5961c310bdb0dd230800000000000000
+      internalID: 3665098706995910293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_35
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 826
+        width: 16
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68826fa61729ab1b0800000000000000
+      internalID: -5640034567504648058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_36
+      rect:
+        serializedVersion: 2
+        x: 1189
+        y: 799
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13a39f98cc779c0e0800000000000000
+      internalID: -2249134818523006415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_37
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 727
+        width: 58
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15715f936e7082430800000000000000
+      internalID: 3758262574436915025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_38
+      rect:
+        serializedVersion: 2
+        x: 87
+        y: 652
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 339e39115415a6db0800000000000000
+      internalID: -4797933095920342733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_39
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 669
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56933396f044f5e0800000000000000
+      internalID: -1876803716930890146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_40
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 656
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82d5ffe963ed22cd0800000000000000
+      internalID: -2584258909980107480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_41
+      rect:
+        serializedVersion: 2
+        x: 119
+        y: 587
+        width: 70
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31d00bf3cb2861ab0800000000000000
+      internalID: -5037695388133356269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_42
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 636
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2790cbbfc6d379220800000000000000
+      internalID: 2492528457062025586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_43
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 648
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a46c60b0eae9adb0800000000000000
+      internalID: -4780031278723603287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_44
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 654
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82cd9f4843d657980800000000000000
+      internalID: -8541801045901583320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_45
+      rect:
+        serializedVersion: 2
+        x: 485
+        y: 646
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a61b0ffe95731dec0800000000000000
+      internalID: -3543990572346723990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_46
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 616
+        width: 21
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67c0b9e35f09e8920800000000000000
+      internalID: 2994490185239694454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_47
+      rect:
+        serializedVersion: 2
+        x: 708
+        y: 646
+        width: 11
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bc99b1d12d866b60800000000000000
+      internalID: 7739028186074815669
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_48
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 597
+        width: 70
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28e379eb7685cad10800000000000000
+      internalID: 2138181125696601730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_49
+      rect:
+        serializedVersion: 2
+        x: 906
+        y: 654
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41219d82facd06290800000000000000
+      internalID: -7899071101545147884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_50
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 628
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 562a7234336396120800000000000000
+      internalID: 2407515069604143717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_51
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 652
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 025054660fc05da50800000000000000
+      internalID: 6545151860100367648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_52
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 0
+        width: 600
+        height: 645
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92a6ad97076d09da0800000000000000
+      internalID: -5940012129932645847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_53
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 610
+        width: 29
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 500db453a33fd68d0800000000000000
+      internalID: -2851355557727842299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_54
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 630
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f3b67ebec254f400800000000000000
+      internalID: 357001318381302770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_55
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 0
+        width: 562
+        height: 651
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a20d26f853eb27a00800000000000000
+      internalID: 752873224972455978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_56
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 464
+        width: 147
+        height: 127
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2941be9b25ce58220800000000000000
+      internalID: 2487654209242731666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_57
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 556
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3d8e9229d9521800800000000000000
+      internalID: 581626091007806778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_58
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 571
+        width: 54
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a8af08e4ad1e5940800000000000000
+      internalID: 5286695606684723364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_59
+      rect:
+        serializedVersion: 2
+        x: 1196
+        y: 571
+        width: 21
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a62e5e4dd421f850800000000000000
+      internalID: 6408944277646091941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_60
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 509
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e10e25756f829ffe0800000000000000
+      internalID: -1154846790951706594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_61
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 517
+        width: 29
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae8f8b31424602640800000000000000
+      internalID: 5053148888022186218
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_62
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 494
+        width: 15
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de44277a320f9ca80800000000000000
+      internalID: -8445955590232849171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_63
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 507
+        width: 56
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6e6b53c1ceef7890800000000000000
+      internalID: -7457979941928604051
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_64
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 496
+        width: 22
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00c5307b9e79fe940800000000000000
+      internalID: 5327643914256210944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_65
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 434
+        width: 56
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8c690eb5b529cad0800000000000000
+      internalID: -2681570640614822771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_66
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 460
+        width: 27
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29ee1e28f70225510800000000000000
+      internalID: 1536326154915540626
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_67
+      rect:
+        serializedVersion: 2
+        x: 659
+        y: 498
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eade4dbfdc5d095d0800000000000000
+      internalID: -3057709066314519122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_68
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 452
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa359a0f621038900800000000000000
+      internalID: 685392835048461226
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_69
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 448
+        width: 20
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 826e00c3d56bdacf0800000000000000
+      internalID: -239334693625862616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_70
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 458
+        width: 11
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a4cb2bb0044df5d0800000000000000
+      internalID: -3027188604592208733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_71
+      rect:
+        serializedVersion: 2
+        x: 589
+        y: 409
+        width: 43
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6016c60d4c4b95190800000000000000
+      internalID: -7973142907879399162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_72
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 419
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21f23936a5b6d59d0800000000000000
+      internalID: -2783950958683279598
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_73
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 387
+        width: 30
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee358e0bdb5603190800000000000000
+      internalID: -7984770273936649234
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_74
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 403
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d479ce39d353e1050800000000000000
+      internalID: 5773110310926587725
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_75
+      rect:
+        serializedVersion: 2
+        x: 571
+        y: 403
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fea0125d4f00a290800000000000000
+      internalID: -7881282523134644489
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_76
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 308
+        width: 24
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a6e86f198cf0bf80800000000000000
+      internalID: -8092690864517093719
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_77
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 157
+        width: 82
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d7eb5080dc16c320800000000000000
+      internalID: 2577779518548469715
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_78
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 281
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b565f635490353960800000000000000
+      internalID: 7581018961361196635
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_79
+      rect:
+        serializedVersion: 2
+        x: 530
+        y: 184
+        width: 68
+        height: 95
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e54e4874b34070620800000000000000
+      internalID: 2740163550927709278
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_80
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 206
+        width: 24
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0018d5180a795fb0800000000000000
+      internalID: -4658558164393258994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_81
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 241
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6d5a90b41f3fe190800000000000000
+      internalID: -7931051060681351828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_82
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 203
+        width: 16
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2048f79e4da6b0b60800000000000000
+      internalID: 7713376249485165570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_83
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 171
+        width: 40
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad215124eb6c68d80800000000000000
+      internalID: -8248687147027721510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_84
+      rect:
+        serializedVersion: 2
+        x: 550
+        y: 161
+        width: 26
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21ac55cbd6d0a9720800000000000000
+      internalID: 2853608078854965778
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_85
+      rect:
+        serializedVersion: 2
+        x: 645
+        y: 175
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3c6aba2294dc4300800000000000000
+      internalID: 237798604590967870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_86
+      rect:
+        serializedVersion: 2
+        x: 1186
+        y: 149
+        width: 32
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3950c832fd3e03b0800000000000000
+      internalID: -5544425980702992070
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_87
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 138
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d59ca1a221b4746c0800000000000000
+      internalID: -4159273189465470627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_88
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 108
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 090b4f047b172cba0800000000000000
+      internalID: -6070164315859275632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_89
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 84
+        width: 8
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c12eab19571d0510800000000000000
+      internalID: 1516894320977650116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_90
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 17
+        width: 112
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 072edefa20a1627b0800000000000000
+      internalID: -5249479716809874832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_91
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 50
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 130257a6e555ff160800000000000000
+      internalID: 7061456604741574705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_92
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 21
+        width: 89
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d74ad08c4c3a45580800000000000000
+      internalID: -8839260103056186243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Cannon_Bomb_Frost_Tesla_93
+      rect:
+        serializedVersion: 2
+        x: 566
+        y: 33
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06f7f7a27785e3670800000000000000
+      internalID: 8520344813868908384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Base_Cannon_Bomb_Frost_Tesla_0: 7651406453922095628
+      Base_Cannon_Bomb_Frost_Tesla_1: 6188025471201089431
+      Base_Cannon_Bomb_Frost_Tesla_10: -8583424874417350342
+      Base_Cannon_Bomb_Frost_Tesla_11: -9081301325924060090
+      Base_Cannon_Bomb_Frost_Tesla_12: 895009426106629558
+      Base_Cannon_Bomb_Frost_Tesla_13: 3588945835719322712
+      Base_Cannon_Bomb_Frost_Tesla_14: -7624479620045409933
+      Base_Cannon_Bomb_Frost_Tesla_15: -1385702930047326549
+      Base_Cannon_Bomb_Frost_Tesla_16: 4924121285793922526
+      Base_Cannon_Bomb_Frost_Tesla_17: 2688702480670985130
+      Base_Cannon_Bomb_Frost_Tesla_18: 112750855847964014
+      Base_Cannon_Bomb_Frost_Tesla_19: 5568648571434405
+      Base_Cannon_Bomb_Frost_Tesla_2: -1355977897335550921
+      Base_Cannon_Bomb_Frost_Tesla_20: -8603753622030640071
+      Base_Cannon_Bomb_Frost_Tesla_21: 8075222409192813526
+      Base_Cannon_Bomb_Frost_Tesla_22: 4955340466066363795
+      Base_Cannon_Bomb_Frost_Tesla_23: 7269957002601045618
+      Base_Cannon_Bomb_Frost_Tesla_24: 5381426409486197580
+      Base_Cannon_Bomb_Frost_Tesla_25: -7599051476878463
+      Base_Cannon_Bomb_Frost_Tesla_26: -375220986075144391
+      Base_Cannon_Bomb_Frost_Tesla_27: -7422728050657086844
+      Base_Cannon_Bomb_Frost_Tesla_28: 7987318920734806312
+      Base_Cannon_Bomb_Frost_Tesla_29: -2235747147507906558
+      Base_Cannon_Bomb_Frost_Tesla_3: 6087831152912637869
+      Base_Cannon_Bomb_Frost_Tesla_30: 7463098030809910136
+      Base_Cannon_Bomb_Frost_Tesla_31: 2057982012514138385
+      Base_Cannon_Bomb_Frost_Tesla_32: -3189303235791181399
+      Base_Cannon_Bomb_Frost_Tesla_33: -1011985279712542308
+      Base_Cannon_Bomb_Frost_Tesla_34: 3665098706995910293
+      Base_Cannon_Bomb_Frost_Tesla_35: -5640034567504648058
+      Base_Cannon_Bomb_Frost_Tesla_36: -2249134818523006415
+      Base_Cannon_Bomb_Frost_Tesla_37: 3758262574436915025
+      Base_Cannon_Bomb_Frost_Tesla_38: -4797933095920342733
+      Base_Cannon_Bomb_Frost_Tesla_39: -1876803716930890146
+      Base_Cannon_Bomb_Frost_Tesla_4: 1440604684260111544
+      Base_Cannon_Bomb_Frost_Tesla_40: -2584258909980107480
+      Base_Cannon_Bomb_Frost_Tesla_41: -5037695388133356269
+      Base_Cannon_Bomb_Frost_Tesla_42: 2492528457062025586
+      Base_Cannon_Bomb_Frost_Tesla_43: -4780031278723603287
+      Base_Cannon_Bomb_Frost_Tesla_44: -8541801045901583320
+      Base_Cannon_Bomb_Frost_Tesla_45: -3543990572346723990
+      Base_Cannon_Bomb_Frost_Tesla_46: 2994490185239694454
+      Base_Cannon_Bomb_Frost_Tesla_47: 7739028186074815669
+      Base_Cannon_Bomb_Frost_Tesla_48: 2138181125696601730
+      Base_Cannon_Bomb_Frost_Tesla_49: -7899071101545147884
+      Base_Cannon_Bomb_Frost_Tesla_5: 5256450310724739827
+      Base_Cannon_Bomb_Frost_Tesla_50: 2407515069604143717
+      Base_Cannon_Bomb_Frost_Tesla_51: 6545151860100367648
+      Base_Cannon_Bomb_Frost_Tesla_52: -5940012129932645847
+      Base_Cannon_Bomb_Frost_Tesla_53: -2851355557727842299
+      Base_Cannon_Bomb_Frost_Tesla_54: 357001318381302770
+      Base_Cannon_Bomb_Frost_Tesla_55: 752873224972455978
+      Base_Cannon_Bomb_Frost_Tesla_56: 2487654209242731666
+      Base_Cannon_Bomb_Frost_Tesla_57: 581626091007806778
+      Base_Cannon_Bomb_Frost_Tesla_58: 5286695606684723364
+      Base_Cannon_Bomb_Frost_Tesla_59: 6408944277646091941
+      Base_Cannon_Bomb_Frost_Tesla_6: 3892675375709674716
+      Base_Cannon_Bomb_Frost_Tesla_60: -1154846790951706594
+      Base_Cannon_Bomb_Frost_Tesla_61: 5053148888022186218
+      Base_Cannon_Bomb_Frost_Tesla_62: -8445955590232849171
+      Base_Cannon_Bomb_Frost_Tesla_63: -7457979941928604051
+      Base_Cannon_Bomb_Frost_Tesla_64: 5327643914256210944
+      Base_Cannon_Bomb_Frost_Tesla_65: -2681570640614822771
+      Base_Cannon_Bomb_Frost_Tesla_66: 1536326154915540626
+      Base_Cannon_Bomb_Frost_Tesla_67: -3057709066314519122
+      Base_Cannon_Bomb_Frost_Tesla_68: 685392835048461226
+      Base_Cannon_Bomb_Frost_Tesla_69: -239334693625862616
+      Base_Cannon_Bomb_Frost_Tesla_7: -4647927347288603132
+      Base_Cannon_Bomb_Frost_Tesla_70: -3027188604592208733
+      Base_Cannon_Bomb_Frost_Tesla_71: -7973142907879399162
+      Base_Cannon_Bomb_Frost_Tesla_72: -2783950958683279598
+      Base_Cannon_Bomb_Frost_Tesla_73: -7984770273936649234
+      Base_Cannon_Bomb_Frost_Tesla_74: 5773110310926587725
+      Base_Cannon_Bomb_Frost_Tesla_75: -7881282523134644489
+      Base_Cannon_Bomb_Frost_Tesla_76: -8092690864517093719
+      Base_Cannon_Bomb_Frost_Tesla_77: 2577779518548469715
+      Base_Cannon_Bomb_Frost_Tesla_78: 7581018961361196635
+      Base_Cannon_Bomb_Frost_Tesla_79: 2740163550927709278
+      Base_Cannon_Bomb_Frost_Tesla_8: 3990848652712333359
+      Base_Cannon_Bomb_Frost_Tesla_80: -4658558164393258994
+      Base_Cannon_Bomb_Frost_Tesla_81: -7931051060681351828
+      Base_Cannon_Bomb_Frost_Tesla_82: 7713376249485165570
+      Base_Cannon_Bomb_Frost_Tesla_83: -8248687147027721510
+      Base_Cannon_Bomb_Frost_Tesla_84: 2853608078854965778
+      Base_Cannon_Bomb_Frost_Tesla_85: 237798604590967870
+      Base_Cannon_Bomb_Frost_Tesla_86: -5544425980702992070
+      Base_Cannon_Bomb_Frost_Tesla_87: -4159273189465470627
+      Base_Cannon_Bomb_Frost_Tesla_88: -6070164315859275632
+      Base_Cannon_Bomb_Frost_Tesla_89: 1516894320977650116
+      Base_Cannon_Bomb_Frost_Tesla_9: -4113149869125764941
+      Base_Cannon_Bomb_Frost_Tesla_90: -5249479716809874832
+      Base_Cannon_Bomb_Frost_Tesla_91: 7061456604741574705
+      Base_Cannon_Bomb_Frost_Tesla_92: -8839260103056186243
+      Base_Cannon_Bomb_Frost_Tesla_93: 8520344813868908384
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

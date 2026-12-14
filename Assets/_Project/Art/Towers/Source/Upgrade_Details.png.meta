@@ -1,0 +1,2977 @@
+fileFormatVersion: 2
+guid: 3704e83b88515a3418638da4bc239f76
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7718206786452755842
+    second: Upgrade_Details_0
+  - first:
+      213: -3503077282915248339
+    second: Upgrade_Details_1
+  - first:
+      213: 215765936602890534
+    second: Upgrade_Details_2
+  - first:
+      213: 4531377299457400762
+    second: Upgrade_Details_3
+  - first:
+      213: -7185986547838530480
+    second: Upgrade_Details_4
+  - first:
+      213: 872527986818108524
+    second: Upgrade_Details_5
+  - first:
+      213: -5192080479553690677
+    second: Upgrade_Details_6
+  - first:
+      213: -7506149878670031317
+    second: Upgrade_Details_7
+  - first:
+      213: -6530511394819351103
+    second: Upgrade_Details_8
+  - first:
+      213: 8911609929306440924
+    second: Upgrade_Details_9
+  - first:
+      213: 484844752221586472
+    second: Upgrade_Details_10
+  - first:
+      213: 6119479527417834352
+    second: Upgrade_Details_11
+  - first:
+      213: -3041529530673745166
+    second: Upgrade_Details_12
+  - first:
+      213: -1399578012220097301
+    second: Upgrade_Details_13
+  - first:
+      213: -329543758218562870
+    second: Upgrade_Details_14
+  - first:
+      213: 1768081644036766707
+    second: Upgrade_Details_15
+  - first:
+      213: -9220099049352087927
+    second: Upgrade_Details_16
+  - first:
+      213: -4486837281260049151
+    second: Upgrade_Details_17
+  - first:
+      213: 6532305409139077425
+    second: Upgrade_Details_18
+  - first:
+      213: -2373266690475693870
+    second: Upgrade_Details_19
+  - first:
+      213: 1968408323591656368
+    second: Upgrade_Details_20
+  - first:
+      213: 7263541779973290126
+    second: Upgrade_Details_21
+  - first:
+      213: -1065560413110378963
+    second: Upgrade_Details_22
+  - first:
+      213: -7189573072126643430
+    second: Upgrade_Details_23
+  - first:
+      213: 3459488921659634240
+    second: Upgrade_Details_24
+  - first:
+      213: -4774267439918607308
+    second: Upgrade_Details_25
+  - first:
+      213: -1483290416044482686
+    second: Upgrade_Details_26
+  - first:
+      213: 1175515108486414446
+    second: Upgrade_Details_27
+  - first:
+      213: 8303193164428342643
+    second: Upgrade_Details_28
+  - first:
+      213: 8754950748414948406
+    second: Upgrade_Details_29
+  - first:
+      213: 2064074218292643454
+    second: Upgrade_Details_30
+  - first:
+      213: 3698309969899924222
+    second: Upgrade_Details_31
+  - first:
+      213: -3412591821465148134
+    second: Upgrade_Details_32
+  - first:
+      213: -7877080116114893451
+    second: Upgrade_Details_33
+  - first:
+      213: 7212219296292110358
+    second: Upgrade_Details_34
+  - first:
+      213: -6428790455231708184
+    second: Upgrade_Details_35
+  - first:
+      213: -5212329941917241903
+    second: Upgrade_Details_36
+  - first:
+      213: -8890262876971497112
+    second: Upgrade_Details_37
+  - first:
+      213: 5004155374372282159
+    second: Upgrade_Details_38
+  - first:
+      213: -6455566158341437410
+    second: Upgrade_Details_39
+  - first:
+      213: 8285207682953985791
+    second: Upgrade_Details_40
+  - first:
+      213: -672636044969743295
+    second: Upgrade_Details_41
+  - first:
+      213: 2816731996026008456
+    second: Upgrade_Details_42
+  - first:
+      213: 6881154502191342729
+    second: Upgrade_Details_43
+  - first:
+      213: -147037109590562055
+    second: Upgrade_Details_44
+  - first:
+      213: -4806316626384110691
+    second: Upgrade_Details_45
+  - first:
+      213: -7762696514787802412
+    second: Upgrade_Details_46
+  - first:
+      213: 8752703461799910348
+    second: Upgrade_Details_47
+  - first:
+      213: -6680453444368147084
+    second: Upgrade_Details_48
+  - first:
+      213: 7590443108847452162
+    second: Upgrade_Details_49
+  - first:
+      213: -4814676036008010077
+    second: Upgrade_Details_50
+  - first:
+      213: -7716332658754467105
+    second: Upgrade_Details_51
+  - first:
+      213: 8755196489399773033
+    second: Upgrade_Details_52
+  - first:
+      213: -5512664050429399816
+    second: Upgrade_Details_53
+  - first:
+      213: -4592350002935195894
+    second: Upgrade_Details_54
+  - first:
+      213: -1325545298013044263
+    second: Upgrade_Details_55
+  - first:
+      213: -7405107911982427843
+    second: Upgrade_Details_56
+  - first:
+      213: -5500916549193993952
+    second: Upgrade_Details_57
+  - first:
+      213: -2684673121166521175
+    second: Upgrade_Details_58
+  - first:
+      213: -6085598310735185059
+    second: Upgrade_Details_59
+  - first:
+      213: 7882525524517386437
+    second: Upgrade_Details_60
+  - first:
+      213: 3550725179747214936
+    second: Upgrade_Details_61
+  - first:
+      213: -1130124323327354390
+    second: Upgrade_Details_62
+  - first:
+      213: -3948464796419667557
+    second: Upgrade_Details_63
+  - first:
+      213: -8478575131600466941
+    second: Upgrade_Details_64
+  - first:
+      213: 7443046316921579049
+    second: Upgrade_Details_65
+  - first:
+      213: 8373762847103784692
+    second: Upgrade_Details_66
+  - first:
+      213: 3968702312902874706
+    second: Upgrade_Details_67
+  - first:
+      213: -5643694816884542840
+    second: Upgrade_Details_68
+  - first:
+      213: -5521312956535878709
+    second: Upgrade_Details_69
+  - first:
+      213: 178589575050195966
+    second: Upgrade_Details_70
+  - first:
+      213: -2607848100325567469
+    second: Upgrade_Details_71
+  - first:
+      213: -7833804268226072243
+    second: Upgrade_Details_72
+  - first:
+      213: -3487606250107502687
+    second: Upgrade_Details_73
+  - first:
+      213: -2868574858550032373
+    second: Upgrade_Details_74
+  - first:
+      213: -4757808060942701436
+    second: Upgrade_Details_75
+  - first:
+      213: 3030498659530796319
+    second: Upgrade_Details_76
+  - first:
+      213: 2746070997948225289
+    second: Upgrade_Details_77
+  - first:
+      213: -7678284427678083738
+    second: Upgrade_Details_78
+  - first:
+      213: -7979991519954944594
+    second: Upgrade_Details_79
+  - first:
+      213: -8351758802181201492
+    second: Upgrade_Details_80
+  - first:
+      213: 1005025025647517163
+    second: Upgrade_Details_81
+  - first:
+      213: -8132636323189955170
+    second: Upgrade_Details_82
+  - first:
+      213: 4763752255138379828
+    second: Upgrade_Details_83
+  - first:
+      213: 8641152613396542754
+    second: Upgrade_Details_84
+  - first:
+      213: -4629902845719694817
+    second: Upgrade_Details_85
+  - first:
+      213: -2614311602094783096
+    second: Upgrade_Details_86
+  - first:
+      213: 1218126858700900314
+    second: Upgrade_Details_87
+  - first:
+      213: -8906861561898122160
+    second: Upgrade_Details_88
+  - first:
+      213: -1004675407309506453
+    second: Upgrade_Details_89
+  - first:
+      213: -3939579727402678410
+    second: Upgrade_Details_90
+  - first:
+      213: -1765989627598714802
+    second: Upgrade_Details_91
+  - first:
+      213: 1425811595628759148
+    second: Upgrade_Details_92
+  - first:
+      213: 5519056102431596435
+    second: Upgrade_Details_93
+  - first:
+      213: 2529644256978309877
+    second: Upgrade_Details_94
+  - first:
+      213: 5520402141686092583
+    second: Upgrade_Details_95
+  - first:
+      213: 567767331738412968
+    second: Upgrade_Details_96
+  - first:
+      213: -3762402754623627188
+    second: Upgrade_Details_97
+  - first:
+      213: 2911933405573196572
+    second: Upgrade_Details_98
+  - first:
+      213: -7538232677628712547
+    second: Upgrade_Details_99
+  - first:
+      213: -8608976175542194382
+    second: Upgrade_Details_100
+  - first:
+      213: -1173234081198773565
+    second: Upgrade_Details_101
+  - first:
+      213: 5112839627882377242
+    second: Upgrade_Details_102
+  - first:
+      213: 8453372205368997189
+    second: Upgrade_Details_103
+  - first:
+      213: 5708001392457116041
+    second: Upgrade_Details_104
+  - first:
+      213: -5610041706290216390
+    second: Upgrade_Details_105
+  - first:
+      213: 2678834995836914398
+    second: Upgrade_Details_106
+  - first:
+      213: -4446083378209605001
+    second: Upgrade_Details_107
+  - first:
+      213: 6052603627045432174
+    second: Upgrade_Details_108
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Upgrade_Details_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 918
+        width: 7
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2859681fd249c1b60800000000000000
+      internalID: 7718206786452755842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 509
+        width: 419
+        height: 513
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27981375c1926fc0800000000000000
+      internalID: -3503077282915248339
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_2
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 1013
+        width: 25
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62148d5e9fd8ef200800000000000000
+      internalID: 215765936602890534
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_3
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 989
+        width: 63
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abf5d6545afa2ee30800000000000000
+      internalID: 4531377299457400762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_4
+      rect:
+        serializedVersion: 2
+        x: 333
+        y: 1015
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05c4957ce4f364c90800000000000000
+      internalID: -7185986547838530480
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_5
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 373
+        width: 417
+        height: 643
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6c41e6c497db1c00800000000000000
+      internalID: 872527986818108524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_6
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 915
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc366fa005602f7b0800000000000000
+      internalID: -5192080479553690677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_7
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 953
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b260803647cc4d790800000000000000
+      internalID: -7506149878670031317
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_8
+      rect:
+        serializedVersion: 2
+        x: 751
+        y: 913
+        width: 14
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cdd62e8c76fe55a0800000000000000
+      internalID: -6530511394819351103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_9
+      rect:
+        serializedVersion: 2
+        x: 816
+        y: 451
+        width: 337
+        height: 561
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd48725d3066cab70800000000000000
+      internalID: 8911609929306440924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_10
+      rect:
+        serializedVersion: 2
+        x: 842
+        y: 933
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 824416bbbb38ab600800000000000000
+      internalID: 484844752221586472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_11
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 439
+        width: 378
+        height: 571
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07be3023532cce450800000000000000
+      internalID: 6119479527417834352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_12
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 902
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f2b45ea1015ac5d0800000000000000
+      internalID: -3041529530673745166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_13
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 927
+        width: 9
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bec7c229633b39ce0800000000000000
+      internalID: -1399578012220097301
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_14
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 911
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac27f69a2b93d6bf0800000000000000
+      internalID: -329543758218562870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_15
+      rect:
+        serializedVersion: 2
+        x: 1414
+        y: 910
+        width: 93
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fb33b633ec798810800000000000000
+      internalID: 1768081644036766707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_16
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 934
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 986b379c3c0ab0080800000000000000
+      internalID: -9220099049352087927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_17
+      rect:
+        serializedVersion: 2
+        x: 1458
+        y: 949
+        width: 13
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10de385d34d8bb1c0800000000000000
+      internalID: -4486837281260049151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_18
+      rect:
+        serializedVersion: 2
+        x: 1470
+        y: 957
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 131f814f82967aa50800000000000000
+      internalID: 6532305409139077425
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_19
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 889
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d8ede4e486701fd0800000000000000
+      internalID: -2373266690475693870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_20
+      rect:
+        serializedVersion: 2
+        x: 1452
+        y: 757
+        width: 69
+        height: 149
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b35a94f0f0315b10800000000000000
+      internalID: 1968408323591656368
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_21
+      rect:
+        serializedVersion: 2
+        x: 404
+        y: 877
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e883486d3c84dc460800000000000000
+      internalID: 7263541779973290126
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_22
+      rect:
+        serializedVersion: 2
+        x: 402
+        y: 845
+        width: 20
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2e56d9237e5631f0800000000000000
+      internalID: -1065560413110378963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_23
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 849
+        width: 13
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a137d250261893c90800000000000000
+      internalID: -7189573072126643430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_24
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 857
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 042fbe758d2920030800000000000000
+      internalID: 3459488921659634240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_25
+      rect:
+        serializedVersion: 2
+        x: 758
+        y: 809
+        width: 9
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43410fcfe056ebdb0800000000000000
+      internalID: -4774267439918607308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_26
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 781
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f5de4b93b4a6be0800000000000000
+      internalID: -1483290416044482686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_27
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 729
+        width: 13
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e60007553c4405010800000000000000
+      internalID: 1175515108486414446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_28
+      rect:
+        serializedVersion: 2
+        x: 726
+        y: 726
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 375f33bd03eda3370800000000000000
+      internalID: 8303193164428342643
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_29
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 709
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6343059e155df7970800000000000000
+      internalID: 8754950748414948406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_30
+      rect:
+        serializedVersion: 2
+        x: 392
+        y: 666
+        width: 25
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e76006bc09015ac10800000000000000
+      internalID: 2064074218292643454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_31
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 667
+        width: 29
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efaab29b259035330800000000000000
+      internalID: 3698309969899924222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_32
+      rect:
+        serializedVersion: 2
+        x: 774
+        y: 673
+        width: 11
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a15aa2ea1d904a0d0800000000000000
+      internalID: -3412591821465148134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_33
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 641
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 575dda37e5dfea290800000000000000
+      internalID: -7877080116114893451
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_34
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 603
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61085bdec33f61460800000000000000
+      internalID: 7212219296292110358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_35
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 573
+        width: 15
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e30e74642958c6a0800000000000000
+      internalID: -6428790455231708184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_36
+      rect:
+        serializedVersion: 2
+        x: 764
+        y: 549
+        width: 15
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1dde3efa8851aa7b0800000000000000
+      internalID: -5212329941917241903
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_37
+      rect:
+        serializedVersion: 2
+        x: 782
+        y: 575
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 869854a14017f9480800000000000000
+      internalID: -8890262876971497112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_38
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 573
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f2f5252ccc4527540800000000000000
+      internalID: 5004155374372282159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_39
+      rect:
+        serializedVersion: 2
+        x: 1120
+        y: 566
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e18860438c83966a0800000000000000
+      internalID: -6455566158341437410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_40
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 673
+        height: 549
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe3fc0ad78faf270800000000000000
+      internalID: 8285207682953985791
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_41
+      rect:
+        serializedVersion: 2
+        x: 40
+        y: 533
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14c6474b4115aa6f0800000000000000
+      internalID: -672636044969743295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_42
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 529
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8837b92a3da071720800000000000000
+      internalID: 2816731996026008456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_43
+      rect:
+        serializedVersion: 2
+        x: 744
+        y: 534
+        width: 15
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 984e1b3df85ce7f50800000000000000
+      internalID: 6881154502191342729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_44
+      rect:
+        serializedVersion: 2
+        x: 776
+        y: 535
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9faed02278e95fdf0800000000000000
+      internalID: -147037109590562055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_45
+      rect:
+        serializedVersion: 2
+        x: 824
+        y: 545
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9b32564e788c4db0800000000000000
+      internalID: -4806316626384110691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_46
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 531
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d209e8f5ac554490800000000000000
+      internalID: -7762696514787802412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_47
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 509
+        width: 15
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ccb5ae8bc69d77970800000000000000
+      internalID: 8752703461799910348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_48
+      rect:
+        serializedVersion: 2
+        x: 1130
+        y: 527
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47dd6e5acf24a43a0800000000000000
+      internalID: -6680453444368147084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_49
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 513
+        width: 19
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2000aa6aacba65960800000000000000
+      internalID: 7590443108847452162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_50
+      rect:
+        serializedVersion: 2
+        x: 1416
+        y: 517
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ae182d87a5de2db0800000000000000
+      internalID: -4814676036008010077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_51
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 503
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdac13a64541ae490800000000000000
+      internalID: -7716332658754467105
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_52
+      rect:
+        serializedVersion: 2
+        x: 1174
+        y: 511
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 967ab61f1d4b08970800000000000000
+      internalID: 8755196489399773033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_53
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 457
+        width: 31
+        height: 48
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fce614e0451f73b0800000000000000
+      internalID: -5512664050429399816
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_54
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 451
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a0798cee002b440c0800000000000000
+      internalID: -4592350002935195894
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_55
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 0
+        width: 791
+        height: 457
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d14e321397ba9de0800000000000000
+      internalID: -1325545298013044263
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_56
+      rect:
+        serializedVersion: 2
+        x: 978
+        y: 429
+        width: 39
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d315ad68695cb3990800000000000000
+      internalID: -7405107911982427843
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_57
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 469
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 021793a2b81d8a3b0800000000000000
+      internalID: -5500916549193993952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_58
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 423
+        width: 39
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9ac84d235002ebad0800000000000000
+      internalID: -2684673121166521175
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_59
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 477
+        width: 23
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5b79ea449c9b8ba0800000000000000
+      internalID: -6085598310735185059
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_60
+      rect:
+        serializedVersion: 2
+        x: 1054
+        y: 461
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c8fecd733b546d60800000000000000
+      internalID: 7882525524517386437
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_61
+      rect:
+        serializedVersion: 2
+        x: 1104
+        y: 481
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8562ed90db5b64130800000000000000
+      internalID: 3550725179747214936
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_62
+      rect:
+        serializedVersion: 2
+        x: 1150
+        y: 479
+        width: 9
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae95b046aedf050f0800000000000000
+      internalID: -1130124323327354390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_63
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 465
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b994541003c3439c0800000000000000
+      internalID: -3948464796419667557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_64
+      rect:
+        serializedVersion: 2
+        x: 1172
+        y: 485
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30c4e77d6dc065a80800000000000000
+      internalID: -8478575131600466941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_65
+      rect:
+        serializedVersion: 2
+        x: 1194
+        y: 427
+        width: 143
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 926e3e6b0330b4760800000000000000
+      internalID: 7443046316921579049
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_66
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 437
+        width: 16
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f61cfe71f4953470800000000000000
+      internalID: 8373762847103784692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_67
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 441
+        width: 9
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 256d8dbf9b9a31730800000000000000
+      internalID: 3968702312902874706
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_68
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 435
+        width: 15
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88232e237719da1b0800000000000000
+      internalID: -5643694816884542840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_69
+      rect:
+        serializedVersion: 2
+        x: 1448
+        y: 435
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcbcae38e1b5063b0800000000000000
+      internalID: -5521312956535878709
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_70
+      rect:
+        serializedVersion: 2
+        x: 1454
+        y: 397
+        width: 29
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef37475b54a7a7200800000000000000
+      internalID: 178589575050195966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_71
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 423
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 314daef38ff0fcbd0800000000000000
+      internalID: -2607848100325567469
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_72
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 397
+        width: 29
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d413278f58cb84390800000000000000
+      internalID: -7833804268226072243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_73
+      rect:
+        serializedVersion: 2
+        x: 844
+        y: 413
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aff8e9f798899fc0800000000000000
+      internalID: -3487606250107502687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_74
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 313
+        width: 87
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0842805d56c038d0800000000000000
+      internalID: -2868574858550032373
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_75
+      rect:
+        serializedVersion: 2
+        x: 1466
+        y: 375
+        width: 29
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48c250ac6ced8fdb0800000000000000
+      internalID: -4757808060942701436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_76
+      rect:
+        serializedVersion: 2
+        x: 1476
+        y: 395
+        width: 21
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1d61ad797e7e0a20800000000000000
+      internalID: 3030498659530796319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_77
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 333
+        width: 37
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 907d4b8f5010c1620800000000000000
+      internalID: 2746070997948225289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_78
+      rect:
+        serializedVersion: 2
+        x: 830
+        y: 369
+        width: 21
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66595db8ef0417590800000000000000
+      internalID: -7678284427678083738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_79
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 367
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eadb47e0eff514190800000000000000
+      internalID: -7979991519954944594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_80
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 311
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca16f327e97981c80800000000000000
+      internalID: -8351758802181201492
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_81
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 171
+        width: 77
+        height: 109
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bed191c9fe092fd00800000000000000
+      internalID: 1005025025647517163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_82
+      rect:
+        serializedVersion: 2
+        x: 1464
+        y: 260
+        width: 11
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e95e2d44a52132f80800000000000000
+      internalID: -8132636323189955170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_83
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 221
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4383d75cf6f3c1240800000000000000
+      internalID: 4763752255138379828
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_84
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 117
+        width: 25
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2257073e48a8be770800000000000000
+      internalID: 8641152613396542754
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_85
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 150
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f12be4064e74fbfb0800000000000000
+      internalID: -4629902845719694817
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_86
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 111
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88545f8f27918bbd0800000000000000
+      internalID: -2614311602094783096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_87
+      rect:
+        serializedVersion: 2
+        x: 634
+        y: 113
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ad7ca309ce7a7e010800000000000000
+      internalID: 1218126858700900314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_88
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 87
+        width: 24
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0544b7b9998746480800000000000000
+      internalID: -8906861561898122160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_89
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 87
+        width: 13
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b68feb04a0dae02f0800000000000000
+      internalID: -1004675407309506453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_90
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 87
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67745d75c1dc359c0800000000000000
+      internalID: -3939579727402678410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_91
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 63
+        width: 19
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4844f15ac1fd77e0800000000000000
+      internalID: -1765989627598714802
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_92
+      rect:
+        serializedVersion: 2
+        x: 1456
+        y: 97
+        width: 7
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c68c51a871089c310800000000000000
+      internalID: 1425811595628759148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_93
+      rect:
+        serializedVersion: 2
+        x: 1434
+        y: 63
+        width: 15
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39f13e0b840a79c40800000000000000
+      internalID: 5519056102431596435
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_94
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 83
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f29c419c0a1b1320800000000000000
+      internalID: 2529644256978309877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_95
+      rect:
+        serializedVersion: 2
+        x: 1462
+        y: 81
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7235180ef786c9c40800000000000000
+      internalID: 5520402141686092583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_96
+      rect:
+        serializedVersion: 2
+        x: 1477
+        y: 82
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a7e65b416d11e700800000000000000
+      internalID: 567767331738412968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_97
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 71
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4025b4f0a249cbc0800000000000000
+      internalID: -3762402754623627188
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_98
+      rect:
+        serializedVersion: 2
+        x: 296
+        y: 29
+        width: 17
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1ba8c81104496820800000000000000
+      internalID: 2911933405573196572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_99
+      rect:
+        serializedVersion: 2
+        x: 382
+        y: 33
+        width: 19
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99e2b7a151d26790800000000000000
+      internalID: -7538232677628712547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_100
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 55
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23fa109d7c5c68880800000000000000
+      internalID: -8608976175542194382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_101
+      rect:
+        serializedVersion: 2
+        x: 1230
+        y: 21
+        width: 29
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3cae3c7b1d5d7bfe0800000000000000
+      internalID: -1173234081198773565
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_102
+      rect:
+        serializedVersion: 2
+        x: 1288
+        y: 44
+        width: 7
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1038757d8474f640800000000000000
+      internalID: 5112839627882377242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_103
+      rect:
+        serializedVersion: 2
+        x: 1390
+        y: 29
+        width: 51
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 545fd2f9b39605570800000000000000
+      internalID: 8453372205368997189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_104
+      rect:
+        serializedVersion: 2
+        x: 14
+        y: 31
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98967de2605e63f40800000000000000
+      internalID: 5708001392457116041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_105
+      rect:
+        serializedVersion: 2
+        x: 734
+        y: 33
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3202799ac02522b0800000000000000
+      internalID: -5610041706290216390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_106
+      rect:
+        serializedVersion: 2
+        x: 1034
+        y: 25
+        width: 15
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eda8eb25c322d2520800000000000000
+      internalID: 2678834995836914398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_107
+      rect:
+        serializedVersion: 2
+        x: 1300
+        y: 21
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77a3c0059b65c42c0800000000000000
+      internalID: -4446083378209605001
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Upgrade_Details_108
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 17
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6ba8444eea2ff350800000000000000
+      internalID: 6052603627045432174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Upgrade_Details_0: 7718206786452755842
+      Upgrade_Details_1: -3503077282915248339
+      Upgrade_Details_10: 484844752221586472
+      Upgrade_Details_100: -8608976175542194382
+      Upgrade_Details_101: -1173234081198773565
+      Upgrade_Details_102: 5112839627882377242
+      Upgrade_Details_103: 8453372205368997189
+      Upgrade_Details_104: 5708001392457116041
+      Upgrade_Details_105: -5610041706290216390
+      Upgrade_Details_106: 2678834995836914398
+      Upgrade_Details_107: -4446083378209605001
+      Upgrade_Details_108: 6052603627045432174
+      Upgrade_Details_11: 6119479527417834352
+      Upgrade_Details_12: -3041529530673745166
+      Upgrade_Details_13: -1399578012220097301
+      Upgrade_Details_14: -329543758218562870
+      Upgrade_Details_15: 1768081644036766707
+      Upgrade_Details_16: -9220099049352087927
+      Upgrade_Details_17: -4486837281260049151
+      Upgrade_Details_18: 6532305409139077425
+      Upgrade_Details_19: -2373266690475693870
+      Upgrade_Details_2: 215765936602890534
+      Upgrade_Details_20: 1968408323591656368
+      Upgrade_Details_21: 7263541779973290126
+      Upgrade_Details_22: -1065560413110378963
+      Upgrade_Details_23: -7189573072126643430
+      Upgrade_Details_24: 3459488921659634240
+      Upgrade_Details_25: -4774267439918607308
+      Upgrade_Details_26: -1483290416044482686
+      Upgrade_Details_27: 1175515108486414446
+      Upgrade_Details_28: 8303193164428342643
+      Upgrade_Details_29: 8754950748414948406
+      Upgrade_Details_3: 4531377299457400762
+      Upgrade_Details_30: 2064074218292643454
+      Upgrade_Details_31: 3698309969899924222
+      Upgrade_Details_32: -3412591821465148134
+      Upgrade_Details_33: -7877080116114893451
+      Upgrade_Details_34: 7212219296292110358
+      Upgrade_Details_35: -6428790455231708184
+      Upgrade_Details_36: -5212329941917241903
+      Upgrade_Details_37: -8890262876971497112
+      Upgrade_Details_38: 5004155374372282159
+      Upgrade_Details_39: -6455566158341437410
+      Upgrade_Details_4: -7185986547838530480
+      Upgrade_Details_40: 8285207682953985791
+      Upgrade_Details_41: -672636044969743295
+      Upgrade_Details_42: 2816731996026008456
+      Upgrade_Details_43: 6881154502191342729
+      Upgrade_Details_44: -147037109590562055
+      Upgrade_Details_45: -4806316626384110691
+      Upgrade_Details_46: -7762696514787802412
+      Upgrade_Details_47: 8752703461799910348
+      Upgrade_Details_48: -6680453444368147084
+      Upgrade_Details_49: 7590443108847452162
+      Upgrade_Details_5: 872527986818108524
+      Upgrade_Details_50: -4814676036008010077
+      Upgrade_Details_51: -7716332658754467105
+      Upgrade_Details_52: 8755196489399773033
+      Upgrade_Details_53: -5512664050429399816
+      Upgrade_Details_54: -4592350002935195894
+      Upgrade_Details_55: -1325545298013044263
+      Upgrade_Details_56: -7405107911982427843
+      Upgrade_Details_57: -5500916549193993952
+      Upgrade_Details_58: -2684673121166521175
+      Upgrade_Details_59: -6085598310735185059
+      Upgrade_Details_6: -5192080479553690677
+      Upgrade_Details_60: 7882525524517386437
+      Upgrade_Details_61: 3550725179747214936
+      Upgrade_Details_62: -1130124323327354390
+      Upgrade_Details_63: -3948464796419667557
+      Upgrade_Details_64: -8478575131600466941
+      Upgrade_Details_65: 7443046316921579049
+      Upgrade_Details_66: 8373762847103784692
+      Upgrade_Details_67: 3968702312902874706
+      Upgrade_Details_68: -5643694816884542840
+      Upgrade_Details_69: -5521312956535878709
+      Upgrade_Details_7: -7506149878670031317
+      Upgrade_Details_70: 178589575050195966
+      Upgrade_Details_71: -2607848100325567469
+      Upgrade_Details_72: -7833804268226072243
+      Upgrade_Details_73: -3487606250107502687
+      Upgrade_Details_74: -2868574858550032373
+      Upgrade_Details_75: -4757808060942701436
+      Upgrade_Details_76: 3030498659530796319
+      Upgrade_Details_77: 2746070997948225289
+      Upgrade_Details_78: -7678284427678083738
+      Upgrade_Details_79: -7979991519954944594
+      Upgrade_Details_8: -6530511394819351103
+      Upgrade_Details_80: -8351758802181201492
+      Upgrade_Details_81: 1005025025647517163
+      Upgrade_Details_82: -8132636323189955170
+      Upgrade_Details_83: 4763752255138379828
+      Upgrade_Details_84: 8641152613396542754
+      Upgrade_Details_85: -4629902845719694817
+      Upgrade_Details_86: -2614311602094783096
+      Upgrade_Details_87: 1218126858700900314
+      Upgrade_Details_88: -8906861561898122160
+      Upgrade_Details_89: -1004675407309506453
+      Upgrade_Details_9: 8911609929306440924
+      Upgrade_Details_90: -3939579727402678410
+      Upgrade_Details_91: -1765989627598714802
+      Upgrade_Details_92: 1425811595628759148
+      Upgrade_Details_93: 5519056102431596435
+      Upgrade_Details_94: 2529644256978309877
+      Upgrade_Details_95: 5520402141686092583
+      Upgrade_Details_96: 567767331738412968
+      Upgrade_Details_97: -3762402754623627188
+      Upgrade_Details_98: 2911933405573196572
+      Upgrade_Details_99: -7538232677628712547
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

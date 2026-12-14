@@ -223,3 +223,17 @@ The existing Greenlands 1 campaign battle now offers a short, skippable tutorial
 Final M10-B Unity 6000.3.8f1 batch suites passed **115/115 EditMode** and **80/80 PlayMode** tests. Rendered Game View and Android touch validation remain outstanding.
 
 M10-B.1 makes tutorial highlights hollow 4-unit golden borders so shop and control labels remain visible. Final batch suites passed **115/115 EditMode** and **82/82 PlayMode** tests; rendered portrait inspection remains outstanding.
+
+## M11-A Greenlands visual prototype
+
+Greenlands Level 1 now loads original prototype terrain, road, castle, entrance, small edge decorations, Archer tower, Goblin, and arrow artwork. The visuals bind at runtime to the existing authored map and combat views; other maps retain their fallback presentation. Gameplay geometry, balance, saves, UI, and tutorial behavior remain unchanged. See [M11 art direction](Docs/M11_Art_Direction.md) for the palette, asset standards, sorting, and manual visual checklist. Rendered Game View and final art approval remain outstanding.
+
+Final Unity 6000.3.8f1 batch suites passed **117/117 EditMode** and **85/85 PlayMode** tests. The graphics-enabled batch capture produced no Game View screenshots, so portrait visual review remains outstanding.
+
+M11-A.1 adds view-only Goblin route interpolation, restrained distance-driven walking motion, and horizontal facing for Greenlands 1. Pool reuse and Tactical Pause reset or hold cosmetic state without changing enemy simulation. Full batch suites passed **120/120 EditMode** and **86/86 PlayMode** tests. Rendered movement smoothness still requires manual review.
+
+## M11-B tower artwork
+
+All seven tower families now have painterly base art, fourteen specialization sprites, and modular visual details covering the 49 valid Level 1–5 configurations. Placed towers and previews use the art on every campaign map, while the existing tower stats and input remain authoritative. The Greenlands grass tiling mesh warning is fixed at import. See [M11 tower visuals](Docs/M11_Tower_Visuals.md) and the [comparison sheet](Docs/M11_Tower_Comparison.png). Final suite and rendered validation status are recorded in the milestone report.
+
+M11-B.2 removes floating level and path labels from placed towers. The selected tower's level and specialization remain in the existing management panel and refresh after upgrades. Selection range and placement indicators remain available. See [M11 tower visuals](Docs/M11_Tower_Visuals.md) for the visual cleanup and validation limits.

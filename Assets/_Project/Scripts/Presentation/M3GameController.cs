@@ -90,6 +90,8 @@ namespace MedievalDefense.Presentation
         private UpgradeSpec shownUpgradeA, shownUpgradeB;
         private float lastUpgradeTime = -100;
         private TowerPanelMode panelMode = TowerPanelMode.Shop;
+        private Sprite prototypeGoblin;
+        private Sprite prototypeArrow;
 
         public LevelSession Session => session;
         public TowerDefinition Archer => archer;
@@ -126,6 +128,11 @@ namespace MedievalDefense.Presentation
                 sellButton == null || startButton == null || pauseButton == null ||
                 speedButton == null || autoButton == null || previewButton == null)
                 throw new InvalidOperationException("M3 scene references are incomplete.");
+            if (M11PrototypeArt.Applies(campaignMap))
+            {
+                prototypeGoblin = M11PrototypeArt.Sprite("Goblin");
+                prototypeArrow = M11PrototypeArt.Sprite("Arrow");
+            }
             Route a, b;
             if (campaignMap == null) { a = routeA.BuildRoute(); b = routeB.BuildRoute(); }
             else { campaignMap.Validate(level); campaignMap.BuildRoutes(out a, out b); }
@@ -167,26 +174,30 @@ namespace MedievalDefense.Presentation
 
         private void Update()
         {
-            session.AdvanceFrame(Time.unscaledDeltaTime);
-            SyncViews();
+            int ticks = session.AdvanceFrame(Time.unscaledDeltaTime);
+            SyncViews(ticks);
             Refresh();
         }
 
         public int SimulateFrame(float unscaledDeltaTime)
         {
             int ticks = session.AdvanceFrame(unscaledDeltaTime);
-            SyncViews(); Refresh(); return ticks;
+            SyncViews(ticks); Refresh(); return ticks;
         }
 
-        private void SyncViews()
+        private void SyncViews(int ticks)
         {
             foreach (var lease in session.Enemies.Active)
             {
                 if (!enemyViews.TryGetValue(lease.Enemy.RuntimeId, out var view)) continue;
-                view.transform.position = lease.Enemy.Position;
+                var motion = view.GetComponent<GoblinVisualMotion>();
+                if (motion != null && motion.IsInitialized)
+                    motion.Render(lease, ticks, session.Clock.Accumulator, session.State);
+                else view.transform.position = lease.Enemy.Position;
                 var renderer = view.GetComponent<SpriteRenderer>();
                 float previous = enemyHealth[lease.Enemy.RuntimeId];
-                var baseColor = EnemyVisualDefinition(lease.Enemy.EnemyId).PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+                var baseColor = prototypeGoblin != null && lease.Enemy.EnemyId == "goblin" ?
+                    Color.white : EnemyVisualDefinition(lease.Enemy.EnemyId).PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
                 if (lease.Enemy.IsBoss)
                     baseColor = lease.Enemy.Phase == BossPhase.Berserk ? new Color(1f, 0.2f, 0.12f) :
                         lease.Enemy.Phase == BossPhase.Enraged ? new Color(1f, 0.55f, 0.12f) : baseColor;
@@ -200,7 +211,16 @@ namespace MedievalDefense.Presentation
             UpdateBossHealthBar();
             foreach (var lease in session.Combat.Projectiles)
                 if (projectileViews.TryGetValue(lease.Projectile.RuntimeId, out var view))
+                {
                     view.transform.position = lease.Projectile.Position;
+                    if (prototypeArrow != null && lease.Projectile.Source.Stats.Id == "archer")
+                    {
+                        var direction = lease.Projectile.Position - lease.Projectile.PreviousPosition;
+                        if (direction.sqrMagnitude <= .000001f && lease.Projectile.Target.IsCurrent)
+                            direction = lease.Projectile.Target.Enemy.Position - lease.Projectile.Position;
+                        if (direction.sqrMagnitude > .000001f) view.transform.right = direction;
+                    }
+                }
             foreach (var tower in session.Combat.Towers)
             {
                 if (!beamViews.TryGetValue(tower.RuntimeId, out var visuals)) continue;
@@ -383,7 +403,8 @@ namespace MedievalDefense.Presentation
             if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
             selectedRange = Circle("Selected Range", towerContainer, selectedTower.Position, selectedTower.Stats.Range,
                 new Color(1f, 0.95f, 0.35f, 0.85f));
-            UpdateTowerMarker(selectedTower);
+            if (campaignMap != null && towerViews.TryGetValue(selectedTower.RuntimeId, out var upgradedView))
+                TowerVisualCatalog.Apply(upgradedView, selectedTower.Stats.Id, selectedTower.Level, selectedTower.Path);
             message = null; Refresh(); return true;
         }
         public void UpgradeButtonA()
@@ -468,6 +489,10 @@ namespace MedievalDefense.Presentation
             preview = Instantiate(pendingTower.PlaceholderPrefab, towerContainer);
             preview.name = "Placement Preview";
             previewRenderer = preview.GetComponent<SpriteRenderer>();
+            if (campaignMap != null && TowerVisualCatalog.Resolve(pendingTower.TowerId, 1, "") != null)
+            {
+                TowerVisualCatalog.Apply(preview, pendingTower.TowerId, 1, "", true);
+            }
             previewFootprint = Circle("Footprint", preview.transform, Vector2.zero,
                 pendingTower.ToStats().FootprintRadius, Color.green, true);
             previewRange = Circle("Attack Range", preview.transform, Vector2.zero,
@@ -501,7 +526,18 @@ namespace MedievalDefense.Presentation
             var definition = EnemyVisualDefinition(id);
             var view = pool.Count > 0 ? pool.Pop() : Instantiate(definition.PlaceholderPrefab, enemyContainer);
             view.transform.position = lease.Enemy.Position;
-            view.GetComponent<SpriteRenderer>().color = definition.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
+            var spriteRenderer = view.GetComponent<SpriteRenderer>();
+            if (id == "goblin" && prototypeGoblin != null)
+            {
+                spriteRenderer.sprite = prototypeGoblin;
+                spriteRenderer.sortingOrder = 11;
+                M11PrototypeArt.FitWidth(view.transform, prototypeGoblin, .4f);
+                var motion = view.GetComponent<GoblinVisualMotion>();
+                if (motion == null) motion = view.AddComponent<GoblinVisualMotion>();
+                motion.Initialize(lease, spriteRenderer);
+            }
+            spriteRenderer.color = id == "goblin" && prototypeGoblin != null ?
+                Color.white : definition.PlaceholderPrefab.GetComponent<SpriteRenderer>().color;
             if (lease.Enemy.IsSupport && view.transform.Find("Support Aura") == null)
                 Circle("Support Aura", view.transform, Vector2.zero, lease.Enemy.AuraRadius,
                     new Color(0.45f, 0.9f, 0.55f, 0.48f), true);
@@ -515,6 +551,8 @@ namespace MedievalDefense.Presentation
             if (!enemyViews.Remove(lease.Enemy.RuntimeId, out var view)) return;
             enemyHealth.Remove(lease.Enemy.RuntimeId);
             string id = enemyViewTypes[lease.Enemy.RuntimeId]; enemyViewTypes.Remove(lease.Enemy.RuntimeId);
+            var motion = view.GetComponent<GoblinVisualMotion>();
+            if (motion != null) motion.Release();
             view.SetActive(false); enemyViewPools[id].Push(view);
             UpdateBossHealthBar();
         }
@@ -578,6 +616,8 @@ namespace MedievalDefense.Presentation
             var definition = FindTowerDefinition(tower.Stats.Id);
             var view = Instantiate(definition.PlaceholderPrefab, towerContainer);
             view.transform.position = tower.Position;
+            if (campaignMap != null)
+                TowerVisualCatalog.Apply(view, tower.Stats.Id, tower.Level, tower.Path);
             towerViews.Add(tower.RuntimeId, view);
             if (tower.Stats.Behavior == AttackBehavior.InfernoBeam)
             {
@@ -587,7 +627,6 @@ namespace MedievalDefense.Presentation
                         Inner = MakeBeamLine("Inferno Inner", 17) };
                 beamViews.Add(tower.RuntimeId, visuals);
             }
-            UpdateTowerMarker(tower);
         }
         private void OnTowerRemoved(TowerRuntime tower)
         {
@@ -597,41 +636,29 @@ namespace MedievalDefense.Presentation
                 { Destroy(beam.Outer.gameObject); Destroy(beam.Inner.gameObject); }
             if (selectedTower == tower) ClearSelection();
         }
-        private void UpdateTowerMarker(TowerRuntime tower)
-        {
-            if (session.Upgrades == null || !towerViews.TryGetValue(tower.RuntimeId, out var view)) return;
-            var marker = view.transform.Find("Upgrade Marker");
-            if (marker == null)
-            {
-                var obj = new GameObject("Upgrade Marker", typeof(TextMesh));
-                obj.transform.SetParent(view.transform, false);
-                obj.transform.localPosition = new Vector3(0, 0.39f, -0.2f);
-                obj.transform.localScale = Vector3.one * 0.14f;
-                marker = obj.transform;
-                var text = obj.GetComponent<TextMesh>(); text.fontSize = 36;
-                text.anchor = TextAnchor.MiddleCenter; text.alignment = TextAlignment.Center;
-                text.GetComponent<MeshRenderer>().sortingOrder = 13;
-            }
-            var label = marker.GetComponent<TextMesh>();
-            label.text = tower.Path == "" ? "L" + tower.Level : "L" + tower.Level + tower.Path;
-            label.color = tower.Path == "A" ? new Color(1f, 0.75f, 0.2f) :
-                tower.Path == "B" ? new Color(0.45f, 0.9f, 1f) : Color.white;
-        }
         private void OnProjectileLaunched(ProjectileLease lease)
         {
             var view = freeProjectileViews.Count > 0 ? freeProjectileViews.Pop() : new GameObject("Projectile", typeof(SpriteRenderer));
             view.transform.SetParent(projectileContainer, false);
             var definition = FindTowerDefinition(lease.Projectile.Source.Stats.Id);
             var renderer = view.GetComponent<SpriteRenderer>();
-            renderer.sprite = squareSprite; renderer.color = definition.ProjectileColor; renderer.sortingOrder = 15;
+            bool arrow = definition.TowerId == "archer" && prototypeArrow != null &&
+                lease.Projectile.Kind == ProjectileKind.Tracking;
+            renderer.sprite = arrow ? prototypeArrow : squareSprite;
+            renderer.color = arrow ? Color.white : definition.ProjectileColor;
+            renderer.sortingOrder = 15;
             if (lease.Projectile.Damage > lease.Projectile.Payload.Damage)
                 renderer.color = new Color(1f, 0.25f, 0.9f);
-            view.transform.localScale = lease.Projectile.Kind == ProjectileKind.Piercing ?
+            view.transform.localScale = arrow ? Vector3.one * (.28f / prototypeArrow.bounds.size.x) :
+                lease.Projectile.Kind == ProjectileKind.Piercing ?
                 new Vector3(definition.ProjectileVisualSize * 2.5f, definition.ProjectileVisualSize * 0.6f, 1) :
                 Vector3.one * definition.ProjectileVisualSize;
             if (lease.Projectile.Damage > lease.Projectile.Payload.Damage) view.transform.localScale *= 1.5f;
+            view.transform.rotation = Quaternion.identity;
             if (lease.Projectile.Kind == ProjectileKind.Piercing)
                 view.transform.right = lease.Projectile.Direction;
+            else if (arrow && lease.Projectile.Target.IsCurrent)
+                view.transform.right = lease.Projectile.Target.Enemy.Position - lease.Projectile.Position;
             view.transform.position = lease.Projectile.Position;
             view.SetActive(true);
             projectileViews.Add(lease.Projectile.RuntimeId, view);

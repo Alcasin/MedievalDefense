@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 277deeed3020c56478a1a612227f13e9
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5594136744761849484
+    second: Base_Ballista_Inferno_ArcherPaths_0
+  - first:
+      213: -2995098068786789907
+    second: Base_Ballista_Inferno_ArcherPaths_1
+  - first:
+      213: -7106690727175640929
+    second: Base_Ballista_Inferno_ArcherPaths_2
+  - first:
+      213: -8697978404660398557
+    second: Base_Ballista_Inferno_ArcherPaths_3
+  - first:
+      213: -472054406035602344
+    second: Base_Ballista_Inferno_ArcherPaths_4
+  - first:
+      213: 4284642548678101869
+    second: Base_Ballista_Inferno_ArcherPaths_5
+  - first:
+      213: 700205190771573250
+    second: Base_Ballista_Inferno_ArcherPaths_6
+  - first:
+      213: 4132768535892422393
+    second: Base_Ballista_Inferno_ArcherPaths_7
+  - first:
+      213: 6613195053096985595
+    second: Base_Ballista_Inferno_ArcherPaths_8
+  - first:
+      213: -1337779000845297052
+    second: Base_Ballista_Inferno_ArcherPaths_9
+  - first:
+      213: -6772558952626785118
+    second: Base_Ballista_Inferno_ArcherPaths_10
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_0
+      rect:
+        serializedVersion: 2
+        x: 68
+        y: 614
+        width: 548
+        height: 634
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47982870542ad52b0800000000000000
+      internalID: -5594136744761849484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_1
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 1172
+        width: 15
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de14186dc264f66d0800000000000000
+      internalID: -2995098068786789907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_2
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 644
+        width: 490
+        height: 630
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f98222ebf66ff5d90800000000000000
+      internalID: -7106690727175640929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_3
+      rect:
+        serializedVersion: 2
+        x: 583
+        y: 1081
+        width: 31
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 326b23e89b29a4780800000000000000
+      internalID: -8697978404660398557
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_4
+      rect:
+        serializedVersion: 2
+        x: 1161
+        y: 830
+        width: 50
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 854079dc40de279f0800000000000000
+      internalID: -472054406035602344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_5
+      rect:
+        serializedVersion: 2
+        x: 1177
+        y: 860
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6b8b7f62bb167b30800000000000000
+      internalID: 4284642548678101869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_6
+      rect:
+        serializedVersion: 2
+        x: 591
+        y: 808
+        width: 49
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20203d149e0a7b900800000000000000
+      internalID: 700205190771573250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_7
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 0
+        width: 555
+        height: 634
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fe67c8461b8a5930800000000000000
+      internalID: 4132768535892422393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_8
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 12
+        width: 554
+        height: 624
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf36732dcd9c6cb50800000000000000
+      internalID: 6613195053096985595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_9
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 535
+        width: 17
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 46a93aa26114f6de0800000000000000
+      internalID: -1337779000845297052
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Base_Ballista_Inferno_ArcherPaths_10
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 201
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a4f940e3890302a0800000000000000
+      internalID: -6772558952626785118
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Base_Ballista_Inferno_ArcherPaths_0: -5594136744761849484
+      Base_Ballista_Inferno_ArcherPaths_1: -2995098068786789907
+      Base_Ballista_Inferno_ArcherPaths_10: -6772558952626785118
+      Base_Ballista_Inferno_ArcherPaths_2: -7106690727175640929
+      Base_Ballista_Inferno_ArcherPaths_3: -8697978404660398557
+      Base_Ballista_Inferno_ArcherPaths_4: -472054406035602344
+      Base_Ballista_Inferno_ArcherPaths_5: 4284642548678101869
+      Base_Ballista_Inferno_ArcherPaths_6: 700205190771573250
+      Base_Ballista_Inferno_ArcherPaths_7: 4132768535892422393
+      Base_Ballista_Inferno_ArcherPaths_8: 6613195053096985595
+      Base_Ballista_Inferno_ArcherPaths_9: -1337779000845297052
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
