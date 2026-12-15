@@ -44,18 +44,18 @@ namespace MedievalDefense.Presentation
             renderer.sprite = sprite;
             renderer.color = Color.white;
             M11PrototypeArt.FitWidth(view.transform, sprite, 0.7f);
-            var indicator = view.transform.Find("Attack Indicator");
-            if (indicator != null) indicator.gameObject.SetActive(false);
-            // Bomb's legacy placeholder uses a differently named dark square over the launcher.
-            if (towerId == "bomb")
-            {
-                var emblem = view.transform.Find("Attack Emblem");
-                if (emblem != null) emblem.gameObject.SetActive(false);
-            }
+            DisableLegacyOverlay(view.transform, "Attack Indicator");
+            DisableLegacyOverlay(view.transform, "Attack Emblem");
             if (preview) return;
             SetDetail(view.transform, "Visual Reinforcement", level >= 2 ? Reinforcement : null, 0f, -0.25f, 0.21f);
             SetDetail(view.transform, "Visual Pennants", level >= 3 ? Pennants : null, 0.18f, -0.05f, 0.22f);
             SetDetail(view.transform, "Visual Crown", level >= 5 ? Crown : null, 0f, 0.26f, 0.26f);
+        }
+
+        private static void DisableLegacyOverlay(Transform view, string name)
+        {
+            var overlay = view.Find(name);
+            if (overlay != null) overlay.gameObject.SetActive(false);
         }
 
         private static void SetDetail(Transform parent, string name, Sprite sprite, float x, float y, float width)

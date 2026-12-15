@@ -95,5 +95,33 @@ namespace MedievalDefense.Tests.EditMode
             Assert.AreEqual(0f, motion.RenderedDistance);
             Assert.AreEqual(Vector3.zero, view.transform.position);
         }
+
+        [TestCase("skeleton")]
+        [TestCase("armored_orc")]
+        [TestCase("stone_golem")]
+        [TestCase("troll")]
+        [TestCase("dark_shaman")]
+        [TestCase("ogre_warlord")]
+        public void OtherFamiliesShareBoundedPoolSafeVisualMotion(string id)
+        {
+            motion.Release();
+            Assert.IsTrue(pool.Release(lease));
+            stats = new EnemyStats(id, 100, 1, 1, 1, isBoss: id == "ogre_warlord");
+            lease = pool.Acquire(stats, route);
+            motion.Initialize(lease, sprite);
+            lease.Tick(SimulationClock.FixedStep);
+            Vector2 authoritative = lease.Enemy.Position;
+            motion.Render(lease, 1, SimulationClock.FixedStep * .5f, LevelState.Combat);
+            Assert.LessOrEqual(Vector2.Distance(view.transform.position,
+                route.EvaluatePosition(motion.RenderedDistance)), .0121f);
+            Assert.AreEqual(authoritative, lease.Enemy.Position);
+            Assert.IsTrue(lease.ApplyFreeze(.5f));
+            lease.Tick(SimulationClock.FixedStep);
+            motion.Render(lease, 1, SimulationClock.FixedStep, LevelState.Combat);
+            Assert.AreEqual(new Vector3(.3f, .3f, 1f), view.transform.localScale);
+            motion.Release();
+            Assert.IsFalse(motion.IsInitialized);
+            Assert.AreEqual(Vector3.zero, view.transform.position);
+        }
     }
 }

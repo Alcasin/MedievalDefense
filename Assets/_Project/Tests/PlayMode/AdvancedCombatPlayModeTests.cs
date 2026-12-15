@@ -219,6 +219,10 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsTrue(outer.gameObject.activeSelf);
             Assert.AreEqual(0.22f, outer.widthMultiplier, 0.001f);
             Assert.AreEqual(0.1f, inner.widthMultiplier, 0.001f);
+            Assert.LessOrEqual(outer.startColor.a, .4f);
+            Assert.GreaterOrEqual(inner.startColor.a, .88f);
+            Assert.AreEqual((Vector3)tower.Position, outer.GetPosition(0));
+            Assert.AreEqual((Vector3)target.Enemy.Position, outer.GetPosition(1));
             float health = durable.Enemy.Health;
             Assert.IsTrue(session.Pause());
             controller.SimulateFrame(10);
@@ -243,6 +247,9 @@ namespace MedievalDefense.Tests.PlayMode
             controller.SimulateFrame(1f / 30f);
             Assert.Greater(VisualCount("Tesla Arc"), 0);
             Assert.IsNotNull(GameObject.Find("Tesla Arc"));
+            Assert.AreEqual(5, GameObject.Find("Tesla Arc").GetComponent<LineRenderer>().positionCount);
+            Assert.AreSame(EnemyCombatVisualCatalog.Effect("TeslaSpark"),
+                GameObject.Find("Tesla Spark").GetComponent<SpriteRenderer>().sprite);
             Assert.IsTrue(session.Pause());
             double pausedTime = session.Clock.SimulationTime;
             controller.SimulateFrame(10);
@@ -251,6 +258,7 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsTrue(session.Resume());
             controller.SimulateFrame(0.2f);
             Assert.IsNull(GameObject.Find("Tesla Arc"));
+            Assert.IsNull(GameObject.Find("Tesla Spark"));
             yield return null;
             Assert.AreEqual(0, VisualCount("Tesla Arc"));
         }
@@ -293,10 +301,24 @@ namespace MedievalDefense.Tests.PlayMode
             SpawnDurablePair(session);
             controller.SimulateFrame(1f / 30f);
             Assert.Greater(VisualCount("Frost Burst"), 0);
+            var frostRing = GameObject.Find("Frost Burst").GetComponent<LineRenderer>();
+            var frostCrystals = GameObject.Find("Frost Crystals").GetComponent<SpriteRenderer>();
+            Assert.LessOrEqual(frostRing.startColor.a, .435f);
+            Assert.AreSame(EnemyCombatVisualCatalog.Effect("FrostBurst"), frostCrystals.sprite);
+            Assert.LessOrEqual(frostCrystals.color.a, .53f);
+            Assert.LessOrEqual(frostCrystals.bounds.size.x, 1.151f);
+            float initialOpacity = frostCrystals.color.a;
+            Assert.IsTrue(session.Pause());
+            controller.SimulateFrame(10f);
+            Assert.AreEqual(initialOpacity, frostCrystals.color.a, .0001f);
+            Assert.IsTrue(session.Resume());
+            controller.SimulateFrame(.08f);
+            Assert.Less(frostCrystals.color.a, initialOpacity);
             session.Enemies.KillAll();
             controller.SimulateFrame(1f / 30f);
             Assert.AreEqual(LevelState.Preparation, session.State);
             Assert.IsNull(GameObject.Find("Frost Burst"));
+            Assert.IsNull(GameObject.Find("Frost Crystals"));
             yield return null;
             Assert.AreEqual(0, VisualCount("Frost Burst"));
 
@@ -308,6 +330,8 @@ namespace MedievalDefense.Tests.PlayMode
             SpawnDurablePair(session);
             controller.SimulateFrame(1f / 30f);
             Assert.AreEqual(1, session.Combat.ActiveProjectileCount);
+            Assert.AreSame(EnemyCombatVisualCatalog.Projectile("bomb"),
+                GameObject.Find("Projectile").GetComponent<SpriteRenderer>().sprite);
             session.Enemies.KillAll();
             controller.SimulateFrame(1f / 30f);
             Assert.AreEqual(LevelState.Preparation, session.State);
@@ -318,8 +342,12 @@ namespace MedievalDefense.Tests.PlayMode
             controller.SimulateFrame(0.2f);
             Assert.AreEqual(0, session.Combat.ActiveProjectileCount);
             Assert.Greater(VisualCount("Bomb Explosion"), 0);
+            Assert.LessOrEqual(GameObject.Find("Bomb Explosion").GetComponent<LineRenderer>().startColor.a, .345f);
+            Assert.AreSame(EnemyCombatVisualCatalog.Effect("FireImpact"),
+                GameObject.Find("Bomb Fire").GetComponent<SpriteRenderer>().sprite);
             controller.SimulateFrame(0.3f);
             Assert.IsNull(GameObject.Find("Bomb Explosion"));
+            Assert.IsNull(GameObject.Find("Bomb Fire"));
             yield return null;
             Assert.AreEqual(0, VisualCount("Bomb Explosion"));
         }

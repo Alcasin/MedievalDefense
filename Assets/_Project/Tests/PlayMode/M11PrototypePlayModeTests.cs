@@ -53,6 +53,82 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator RangeVisualsUseBattlefieldClipWithoutChangingRadiusOrFeedback()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            var bounds = Gameplay.ActiveMap.Battlefield;
+            var point = LegalArcherPosition();
+            Gameplay.ChooseTower(Gameplay.Archer);
+            Gameplay.ProposeAtWorld(point);
+            var preview = GameObject.Find("Placement Preview");
+            var range = preview.transform.Find("Attack Range").GetComponent<LineRenderer>();
+            Assert.AreEqual("MedievalDefense/BattlefieldClippedRange", range.sharedMaterial.shader.name);
+            Assert.AreEqual(Gameplay.Archer.ToStats().Range, range.GetPosition(0).x, .001f);
+            var block = new MaterialPropertyBlock();
+            range.GetPropertyBlock(block);
+            var clip = block.GetVector(Shader.PropertyToID("_ClipRect"));
+            Assert.AreEqual(new Vector4(bounds.xMin, bounds.yMin, bounds.xMax, bounds.yMax), clip);
+            Assert.Greater(range.startColor.g, range.startColor.r);
+            Gameplay.ProposeAtWorld(new Vector2(bounds.xMax + 1f, bounds.yMax + 1f));
+            Assert.Greater(range.startColor.r, range.startColor.g);
+            Gameplay.ProposeAtWorld(point);
+            Assert.IsTrue(Gameplay.ConfirmPlacement());
+            Gameplay.SelectTowerAt(point);
+            var selected = GameObject.Find("Selected Range").GetComponent<LineRenderer>();
+            Assert.AreEqual("MedievalDefense/BattlefieldClippedRange", selected.sharedMaterial.shader.name);
+            Assert.AreEqual(Gameplay.SelectedTower.Stats.Range, selected.GetPosition(0).x, .001f);
+            selected.GetPropertyBlock(block);
+            Assert.AreEqual(clip, block.GetVector(Shader.PropertyToID("_ClipRect")));
+            Gameplay.CloseTowerManagement();
+            Assert.IsNull(GameObject.Find("Selected Range"));
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyRosterViewsUseArtworkAndResetCuesOnPoolReturn()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            foreach (var id in new[] { "skeleton", "armored_orc", "stone_golem", "troll", "dark_shaman", "ogre_warlord" })
+            {
+                var lease = Gameplay.Session.Enemies.Spawn(0,
+                    new EnemyStats(id, 100, 1, 1, 1, isBoss: id == "ogre_warlord"));
+                Gameplay.SimulateFrame(0);
+                var renderer = UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None);
+                GameObject view = null;
+                foreach (var item in renderer)
+                    if (item.sprite == EnemyCombatVisualCatalog.Enemy(id) && item.gameObject.activeInHierarchy)
+                    { view = item.gameObject; break; }
+                Assert.IsNotNull(view, id);
+                Assert.IsTrue(view.GetComponent<GoblinVisualMotion>().IsInitialized);
+                var cues = view.GetComponent<EnemyVisualCues>();
+                Assert.IsNotNull(cues);
+                Assert.IsTrue(lease.ApplyFreeze(.5f));
+                Gameplay.SimulateFrame(0);
+                Assert.IsTrue(view.transform.Find("Freeze Cue").gameObject.activeSelf);
+                Assert.Greater(view.GetComponent<SpriteRenderer>().color.r, .8f,
+                    "Freeze feedback should leave the enemy texture readable.");
+                if (id == "ogre_warlord")
+                {
+                    Assert.IsTrue(Gameplay.Session.Enemies.Damage(lease, 55));
+                    Gameplay.SimulateFrame(0);
+                    Assert.AreEqual(BossPhase.Enraged, lease.Enemy.Phase);
+                    Assert.IsTrue(view.transform.Find("Boss Phase Ring").gameObject.activeSelf);
+                    Assert.Greater(view.GetComponent<SpriteRenderer>().color.g, .7f);
+                    Assert.IsTrue(Gameplay.Session.Enemies.Damage(lease, 25));
+                    Gameplay.SimulateFrame(0);
+                    Assert.AreEqual(BossPhase.Berserk, lease.Enemy.Phase);
+                }
+                lease.Tick(.6f);
+                Gameplay.SimulateFrame(0);
+                Assert.IsFalse(view.transform.Find("Freeze Cue").gameObject.activeSelf);
+                Gameplay.Session.Enemies.KillAll();
+                Assert.IsFalse(view.activeSelf);
+                Assert.IsFalse(view.GetComponent<GoblinVisualMotion>().IsInitialized);
+                Assert.IsFalse(view.transform.Find("Freeze Cue").gameObject.activeSelf);
+            }
+            Gameplay.Retry();
+        }
+
+        [UnityTest]
         public IEnumerator GreenlandsOneUsesAuthoredGeometryAndPrototypeArt()
         {
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;

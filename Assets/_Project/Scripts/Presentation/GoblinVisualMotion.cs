@@ -4,12 +4,12 @@ using UnityEngine;
 
 namespace MedievalDefense.Presentation
 {
-    // Render-only movement for the Greenlands prototype Goblin. No gameplay reads this transform.
+    // Render-only movement shared by enemy artwork. No gameplay reads this transform.
     public sealed class GoblinVisualMotion : MonoBehaviour
     {
-        private const float StepLength = .42f;
-        private const float BobHeight = .012f;
-        private const float Stretch = .012f;
+        private float stepLength = .42f;
+        private float bobHeight = .012f;
+        private float stretchAmount = .012f;
         private EnemyLease lease;
         private SpriteRenderer sprite;
         private float baseScale;
@@ -27,6 +27,16 @@ namespace MedievalDefense.Presentation
         public void Initialize(EnemyLease current, SpriteRenderer renderer)
         {
             if (!current.IsCurrent || renderer == null) return;
+            switch (current.Enemy.EnemyId)
+            {
+                case "skeleton": stepLength = .35f; bobHeight = .009f; stretchAmount = .008f; break;
+                case "armored_orc": stepLength = .55f; bobHeight = .008f; stretchAmount = .006f; break;
+                case "stone_golem": stepLength = .72f; bobHeight = .005f; stretchAmount = .003f; break;
+                case "troll": stepLength = .62f; bobHeight = .008f; stretchAmount = .006f; break;
+                case "dark_shaman": stepLength = .48f; bobHeight = .006f; stretchAmount = .004f; break;
+                case "ogre_warlord": stepLength = .68f; bobHeight = .009f; stretchAmount = .006f; break;
+                default: stepLength = .42f; bobHeight = .012f; stretchAmount = .012f; break;
+            }
             lease = current;
             sprite = renderer;
             baseScale = transform.localScale.x;
@@ -55,11 +65,11 @@ namespace MedievalDefense.Presentation
             var route = current.Enemy.Route;
             Vector2 position = route.EvaluatePosition(renderedDistance);
             bool moving = toDistance - fromDistance > .00001f;
-            float phase = renderedDistance * (Mathf.PI * 2f / StepLength);
+            float phase = renderedDistance * (Mathf.PI * 2f / stepLength);
             float stride = moving ? Mathf.Sin(phase) : 0f;
-            float bob = moving ? BobHeight * Mathf.Max(0f, stride) : 0f;
+            float bob = moving ? bobHeight * Mathf.Max(0f, stride) : 0f;
             transform.position = position + Vector2.up * bob;
-            float stretch = moving ? Stretch * stride : 0f;
+            float stretch = moving ? stretchAmount * stride : 0f;
             transform.localScale = new Vector3(baseScale * (1f - stretch * .5f),
                 baseScale * (1f + stretch), 1f);
             if (moving)

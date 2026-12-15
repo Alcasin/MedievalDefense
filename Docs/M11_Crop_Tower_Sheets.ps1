@@ -49,6 +49,28 @@ foreach ($sheet in $sheets) {
                     $target = [System.Drawing.Rectangle]::new([int]((512 - $width) / 2), 512 - $height - 12, $width, $height)
                     $graphics.DrawImage($bitmap, $target, $bounds, [System.Drawing.GraphicsUnit]::Pixel)
                 } finally { $graphics.Dispose() }
+                # Generated sheets can place the next cell's artwork just below a tower's base.
+                # A transparent gap before the normal 12 px ground margin identifies that stray island.
+                $firstGap = -1
+                $laterOpaque = $false
+                $seenOpaque = $false
+                for ($y = 440; $y -lt 512; $y++) {
+                    $rowOpaque = $false
+                    for ($x = 0; $x -lt 512; $x++) {
+                        if ($cut.GetPixel($x, $y).A -gt 20) { $rowOpaque = $true; break }
+                    }
+                    if ($rowOpaque) {
+                        if ($firstGap -ge 0) { $laterOpaque = $true }
+                        $seenOpaque = $true
+                    } elseif ($seenOpaque -and $firstGap -lt 0) { $firstGap = $y }
+                }
+                if ($firstGap -ge 0 -and $firstGap -lt 490 -and $laterOpaque) {
+                    for ($y = $firstGap; $y -lt 512; $y++) {
+                        for ($x = 0; $x -lt 512; $x++) {
+                            $cut.SetPixel($x, $y, [System.Drawing.Color]::Transparent)
+                        }
+                    }
+                }
                 $cut.Save((Join-Path $outputRoot ($sheet.Names[$index] + '.png')), [System.Drawing.Imaging.ImageFormat]::Png)
             } finally { $cut.Dispose() }
         }
