@@ -689,6 +689,49 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator CampaignArtworkAndProgressionStatesStayDataDriven()
+        {
+            var safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+            Assert.IsNotNull(safe.Find("Campaign Background").GetComponent<Image>().sprite);
+            Assert.IsNull(CampaignMenuArtCatalog.Region("unknown"));
+            var ids = new[] { "greenlands", "frostlands", "ashlands" };
+            for (int region = 0; region < 3; region++)
+            {
+                var card = safe.Find(Selection.Campaign.Regions[region].DisplayName + " Card");
+                Assert.IsNotNull(card);
+                Assert.AreSame(CampaignMenuArtCatalog.Region(ids[region]).texture,
+                    card.Find("Region Artwork").GetComponent<RawImage>().texture);
+                Assert.IsFalse(card.Find("Region Artwork").GetComponent<RawImage>().raycastTarget);
+                Assert.IsFalse(card.Find("Title Backplate").GetComponent<Image>().raycastTarget);
+                Assert.IsNotNull(safe.Find(Selection.Campaign.Regions[region].DisplayName + " Title"));
+            }
+            Assert.AreEqual(12, Selection.LevelButtons.Length);
+            for (int i = 0; i < 12; i++)
+            {
+                var button = Selection.LevelButtons[i];
+                Assert.AreEqual("Level " + (i + 1).ToString("00"), button.name);
+                StringAssert.Contains((i + 1).ToString("00"), button.GetComponentInChildren<Text>().text);
+                Assert.AreEqual(i == 0, button.interactable);
+                Assert.AreEqual(i != 0, button.transform.Find("Lock Icon").gameObject.activeSelf);
+                Assert.AreEqual(i == 0 ? "☆☆☆" : "", button.transform.Find("Stars").GetComponent<Text>().text);
+            }
+            Assert.IsNotNull(safe.Find("Replay Tutorial").GetComponent<Button>());
+            StringAssert.Contains("0 / 36", safe.Find("Total Stars").GetComponent<Text>().text);
+
+            var progression = CampaignRuntime.Progression;
+            Assert.IsTrue(progression.TryRecordVictory("greenlands_01", Guid.NewGuid().ToString("N"),
+                20, 20, out _));
+            Selection.Refresh();
+            var record = progression.GetRecord("greenlands_01");
+            Assert.AreEqual(new string('★', record.bestStars) + new string('☆', 3 - record.bestStars),
+                Selection.LevelButtons[0].transform.Find("Stars").GetComponent<Text>().text);
+            Assert.IsTrue(Selection.LevelButtons[1].interactable);
+            Assert.IsFalse(Selection.LevelButtons[1].transform.Find("Lock Icon").gameObject.activeSelf);
+            StringAssert.Contains(progression.TotalStars + " / 36", safe.Find("Total Stars").GetComponent<Text>().text);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator SelectionRejectsLockedEntryAndLaunchesOnlyFirstLevel()
         {
             Assert.IsNotNull(Selection); Assert.AreEqual(12, Selection.LevelButtons.Length);

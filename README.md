@@ -251,3 +251,8 @@ obstacle rock grids with cohesive regional art.
 See [regional environment documentation](Docs/M11_Regional_Environments.md)
 and the [decoration comparison](Docs/M11_Decoration_Before_After.png). Final rendered
 art approval and Android device performance review remain separate.
+
+M11-D.2 gives Campaign Selection a medieval stone and timber background,
+three regional panorama cards, and reusable level, star, and lock states while
+retaining the twelve-level progression and Replay Tutorial. See the
+[campaign artwork notes](Docs/M11_Campaign_Artwork.md).

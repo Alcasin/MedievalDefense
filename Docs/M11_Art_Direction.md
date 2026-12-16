@@ -68,3 +68,9 @@ current assets, processing, sorting, and validation limits.
 ## Minimal manual QA
 
 Use an isolated campaign save and tutorial preference profile. At 1080 × 1920, open fresh Greenlands 1 and inspect the empty field, Archer preview and placements, route edges, castle and entrance, moving Goblins, fired arrows, selection/range, level marker, tutorial, Victory and Defeat. Place multiple Archers, upgrade one, Retry, and Return. Confirm other maps retain their placeholder fallback. Check a device-sized portrait view for legibility and touch input. Do not treat this checklist as completed visual validation.
+
+## Campaign selection
+
+M11-D.2 extends the established painterly castle and regional palette into
+Campaign Selection. See [campaign artwork](M11_Campaign_Artwork.md) for asset
+inventory, layout, and validation.

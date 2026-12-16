@@ -19,6 +19,7 @@ namespace MedievalDefense.Editor
         private const string SelectionScene = "Assets/_Project/Scenes/M7_CampaignSelection.unity";
         private const string BattleScene = "Assets/_Project/Scenes/M7_CampaignBattle.unity";
         private const string SourceBattle = "Assets/_Project/Scenes/M6_TowerUpgrades.unity";
+        private const string MenuArt = "Assets/_Project/Art/Campaign/Resources/CampaignMenu/";
         private static readonly string[] Regions = { "greenlands", "frostlands", "ashlands" };
         private static readonly string[] Names = { "Greenlands", "Frostlands", "Ashlands" };
         private static readonly string[] Towers = { "archer", "cannon", "bomb", "frost", "tesla", "ballista", "inferno" };
@@ -111,8 +112,38 @@ namespace MedievalDefense.Editor
             Debug.Log("M7 campaign assets and scenes generated.");
         }
 
+        [MenuItem("Medieval Defense/Rebuild Campaign Selection Artwork")]
+        public static void RebuildSelectionArtwork()
+        {
+            ImportMenuArt();
+            var campaign = Load<CampaignDefinition>(Data + "/M7_Campaign.asset");
+            BuildSelection(campaign);
+            EnsureCampaignReference(SelectionScene);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+        }
+
+        private static void ImportMenuArt()
+        {
+            foreach (string name in new[] { "Background", "Greenlands", "Frostlands", "Ashlands" })
+            {
+                string path = MenuArt + name + ".png";
+                AssetDatabase.ImportAsset(path);
+                var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (importer == null) continue;
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.alphaSource = TextureImporterAlphaSource.None;
+                importer.mipmapEnabled = false;
+                importer.maxTextureSize = 2048;
+                importer.textureCompression = TextureImporterCompression.Compressed;
+                importer.SaveAndReimport();
+            }
+        }
+
         private static void BuildSelection(CampaignDefinition campaign)
         {
+            ImportMenuArt();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = new GameObject("Main Camera", typeof(Camera));
             camera.tag = "MainCamera"; camera.GetComponent<Camera>().clearFlags = CameraClearFlags.SolidColor;
@@ -125,32 +156,106 @@ namespace MedievalDefense.Editor
             safe.transform.SetParent(canvas.transform, false);
             var safeRect = safe.GetComponent<RectTransform>(); safeRect.anchorMin = Vector2.zero; safeRect.anchorMax = Vector2.one;
             safeRect.offsetMin = safeRect.offsetMax = Vector2.zero;
+            var background = new GameObject("Campaign Background", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(safe.transform, false);
+            var bgRect = background.GetComponent<RectTransform>(); bgRect.anchorMin = Vector2.zero; bgRect.anchorMax = Vector2.one;
+            bgRect.offsetMin = bgRect.offsetMax = Vector2.zero;
+            var bgImage = background.GetComponent<Image>(); bgImage.sprite = CampaignMenuArtCatalog.Background;
+            bgImage.color = bgImage.sprite == null ? new Color(.13f, .16f, .18f) : Color.white;
+            bgImage.raycastTarget = false;
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             var controller = new GameObject("Campaign Selection Controller").AddComponent<CampaignSelectionController>();
             var data = new SerializedObject(controller); data.FindProperty("campaign").objectReferenceValue = campaign;
-            var heading = Label(safe.transform, "Campaign Title", font, 46, 0, -25, 1080, 80);
-            heading.text = "MEDIEVAL DEFENSE  /  CAMPAIGN";
-            var stars = Label(safe.transform, "Total Stars", font, 34, 0, -105, 1080, 65);
-            var status = Label(safe.transform, "Campaign Status", font, 23, 0, -174, 1080, 65);
+            var heading = Label(safe.transform, "Campaign Title", font, 51, 0, -24, 1000, 72);
+            heading.text = "MEDIEVAL DEFENSE"; heading.fontStyle = FontStyle.Bold;
+            heading.color = new Color(.95f, .79f, .46f);
+            heading.gameObject.AddComponent<Shadow>().effectColor = new Color(.05f, .04f, .03f, .9f);
+            var stars = Label(safe.transform, "Total Stars", font, 32, 0, -99, 1000, 54);
+            stars.color = new Color(.98f, .87f, .62f);
+            var status = Label(safe.transform, "Campaign Status", font, 22, 0, -157, 1000, 45);
             data.FindProperty("starsLabel").objectReferenceValue = stars;
             data.FindProperty("statusLabel").objectReferenceValue = status;
             var buttons = new Button[12]; var labels = new Text[12];
             for (int region = 0; region < 3; region++)
             {
-                int top = -265 - region * 500;
-                var title = Label(safe.transform, Names[region] + " Title", font, 34, 0, top, 1000, 60);
+                int top = -227 - region * 480;
+                var card = new GameObject(Names[region] + " Card", typeof(RectTransform), typeof(Image));
+                card.transform.SetParent(safe.transform, false);
+                var cardRect = card.GetComponent<RectTransform>(); cardRect.anchorMin = cardRect.anchorMax = new Vector2(.5f, 1);
+                cardRect.pivot = new Vector2(.5f, 1); cardRect.sizeDelta = new Vector2(1000, 462);
+                cardRect.anchoredPosition = new Vector2(0, top);
+                var cardImage = card.GetComponent<Image>(); cardImage.color = new Color(.17f, .19f, .20f);
+                cardImage.raycastTarget = false;
+                var art = new GameObject("Region Artwork", typeof(RectTransform), typeof(RawImage));
+                art.transform.SetParent(card.transform, false);
+                var artRect = art.GetComponent<RectTransform>(); artRect.anchorMin = Vector2.zero; artRect.anchorMax = Vector2.one;
+                artRect.offsetMin = artRect.offsetMax = Vector2.zero;
+                var artImage = art.GetComponent<RawImage>();
+                var sprite = CampaignMenuArtCatalog.Region(Regions[region]);
+                artImage.texture = sprite == null ? null : sprite.texture;
+                artImage.uvRect = new Rect(0, .30f, 1, .70f);
+                artImage.color = sprite == null ? new Color(.30f, .31f, .29f) : Color.white;
+                artImage.raycastTarget = false;
+                var titlePlate = new GameObject("Title Backplate", typeof(RectTransform), typeof(Image));
+                titlePlate.transform.SetParent(card.transform, false);
+                var titlePlateRect = titlePlate.GetComponent<RectTransform>();
+                titlePlateRect.anchorMin = new Vector2(0, 1); titlePlateRect.anchorMax = Vector2.one;
+                titlePlateRect.pivot = new Vector2(.5f, 1); titlePlateRect.sizeDelta = new Vector2(0, 63);
+                titlePlateRect.anchoredPosition = Vector2.zero;
+                var titlePlateImage = titlePlate.GetComponent<Image>();
+                titlePlateImage.color = new Color(.07f, .09f, .11f, .62f);
+                titlePlateImage.raycastTarget = false;
+                var shade = new GameObject("Button Backplate", typeof(RectTransform), typeof(Image));
+                shade.transform.SetParent(card.transform, false);
+                var shadeRect = shade.GetComponent<RectTransform>(); shadeRect.anchorMin = new Vector2(0, 0);
+                shadeRect.anchorMax = new Vector2(1, 0); shadeRect.pivot = new Vector2(.5f, 0);
+                shadeRect.sizeDelta = new Vector2(0, 230); shadeRect.anchoredPosition = Vector2.zero;
+                shade.GetComponent<Image>().color = new Color(.10f, .12f, .14f, .84f);
+                shade.GetComponent<Image>().raycastTarget = false;
+                var title = Label(safe.transform, Names[region] + " Title", font, 35, 0, top - 12, 940, 56);
                 title.text = Names[region].ToUpperInvariant();
+                title.fontStyle = FontStyle.Bold;
+                title.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, .9f);
                 for (int local = 0; local < 4; local++)
                 {
                     int index = region * 4 + local;
                     buttons[index] = MakeButton(safe.transform, "Level " + (index + 1).ToString("00"), font,
-                        0, top - 62 - local * 96, 900, 82, out labels[index]);
+                        local % 2 == 0 ? -234 : 234, top - 250 - local / 2 * 103,
+                        440, 90, out labels[index]);
+                    labels[index].fontSize = 27;
+                    labels[index].alignment = TextAnchor.MiddleLeft;
+                    var labelRect = labels[index].rectTransform; labelRect.sizeDelta = new Vector2(330, 90);
+                    labelRect.anchoredPosition = new Vector2(-45, 0);
+                    var border = buttons[index].gameObject.AddComponent<Outline>();
+                    border.effectDistance = new Vector2(2, -2);
+                    border.effectColor = new Color(.56f, .44f, .25f);
+                    var starIcons = Label(buttons[index].transform, "Stars", font, 25, 157, -43, 110, 42);
+                    starIcons.color = new Color(.95f, .78f, .38f);
+                    var lockRoot = new GameObject("Lock Icon", typeof(RectTransform));
+                    lockRoot.transform.SetParent(buttons[index].transform, false);
+                    var lockRect = lockRoot.GetComponent<RectTransform>(); lockRect.anchorMin = lockRect.anchorMax = new Vector2(1, .5f);
+                    lockRect.pivot = new Vector2(.5f, .5f); lockRect.sizeDelta = new Vector2(40, 46);
+                    lockRect.anchoredPosition = new Vector2(-35, 0);
+                    LockPart(lockRoot.transform, "Shackle Left", -11, 11, 5, 18);
+                    LockPart(lockRoot.transform, "Shackle Right", 11, 11, 5, 18);
+                    LockPart(lockRoot.transform, "Shackle Top", 0, 19, 27, 5);
+                    LockPart(lockRoot.transform, "Lock Body", 0, -6, 34, 26);
                 }
             }
             SetArray(data, "levelButtons", buttons); SetArray(data, "levelLabels", labels);
             data.ApplyModifiedPropertiesWithoutUndo();
             if (!EditorSceneManager.SaveScene(scene, SelectionScene)) throw new InvalidOperationException("Campaign selection scene save failed.");
+        }
+
+        private static void LockPart(Transform parent, string name, float x, float y, float width, float height)
+        {
+            var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
+            obj.transform.SetParent(parent, false);
+            var rect = obj.GetComponent<RectTransform>(); rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(width, height); rect.anchoredPosition = new Vector2(x, y);
+            var image = obj.GetComponent<Image>(); image.color = new Color(.75f, .70f, .58f);
+            image.raycastTarget = false;
         }
 
         private static void BuildBattle(CampaignDefinition campaign)

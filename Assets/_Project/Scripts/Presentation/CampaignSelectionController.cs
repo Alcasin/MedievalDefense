@@ -45,13 +45,25 @@ namespace MedievalDefense.Presentation
                 bool unlocked = progression.IsUnlocked(level.LevelId);
                 var record = progression.GetRecord(level.LevelId);
                 levelButtons[i].interactable = unlocked;
-                levelLabels[i].text = (i + 1).ToString("00") + "  " + level.DisplayName + "  " +
-                    (record != null ? new string('★', record.bestStars) + new string('☆', 3 - record.bestStars) :
-                    unlocked ? "NEXT" : "LOCKED");
+                levelLabels[i].text = (i + 1).ToString("00") + "  " + level.DisplayName +
+                    (unlocked ? "" : "  LOCKED");
                 var card = levelButtons[i].GetComponent<Image>();
-                if (card != null) card.color = !unlocked ? FunctionalUiStyle.Locked : record != null ?
-                    FunctionalUiStyle.Selected : FunctionalUiStyle.Ready;
+                if (card != null) card.color = !unlocked ? new Color(.21f, .23f, .25f, .96f) :
+                    record != null ? new Color(.42f, .32f, .19f, .95f) :
+                    new Color(.25f, .35f, .30f, .96f);
                 levelLabels[i].color = FunctionalUiStyle.Text;
+                var starLabel = levelButtons[i].transform.Find("Stars");
+                if (starLabel != null)
+                {
+                    var text = starLabel.GetComponent<Text>();
+                    text.text = !unlocked ? "" : new string('★', record == null ? 0 : record.bestStars) +
+                        new string('☆', 3 - (record == null ? 0 : record.bestStars));
+                }
+                var lockIcon = levelButtons[i].transform.Find("Lock Icon");
+                if (lockIcon != null) lockIcon.gameObject.SetActive(!unlocked);
+                var border = levelButtons[i].GetComponent<Outline>();
+                if (border != null) border.effectColor = !unlocked ? new Color(.36f, .38f, .39f) :
+                    record != null ? new Color(.85f, .65f, .29f) : new Color(.56f, .67f, .52f);
             }
             foreach (var region in campaign.Regions)
             {
@@ -93,14 +105,17 @@ namespace MedievalDefense.Presentation
             rect.anchorMin = new Vector2(.22f, 0); rect.anchorMax = new Vector2(.78f, 0);
             rect.pivot = new Vector2(.5f, 0); rect.sizeDelta = new Vector2(0, 78);
             rect.anchoredPosition = new Vector2(0, 35);
-            root.GetComponent<Image>().color = FunctionalUiStyle.Ready;
+            root.GetComponent<Image>().color = new Color(.23f, .28f, .29f, .95f);
+            var border = root.AddComponent<Outline>();
+            border.effectColor = new Color(.63f, .50f, .31f);
+            border.effectDistance = new Vector2(2, -2);
             root.GetComponent<Button>().onClick.AddListener(() => ReplayTutorial());
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(root.transform, false);
             var labelRect = label.GetComponent<RectTransform>();
             labelRect.anchorMin = Vector2.zero; labelRect.anchorMax = Vector2.one;
             labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
-            var text = label.GetComponent<Text>(); text.font = starsLabel.font; text.fontSize = 26;
+            var text = label.GetComponent<Text>(); text.font = starsLabel.font; text.fontSize = 24;
             text.alignment = TextAnchor.MiddleCenter; text.color = FunctionalUiStyle.Text;
             text.text = "REPLAY TUTORIAL"; text.raycastTarget = false;
         }
