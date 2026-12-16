@@ -470,7 +470,13 @@ namespace MedievalDefense.Tests.PlayMode
                     if (child.name != "Placement Obstacle") continue;
                     var bounds = map.Obstacles[renderedObstacles++];
                     Assert.AreEqual(bounds.center, (Vector2)child.position);
-                    Assert.AreEqual(bounds.size, (Vector2)child.localScale);
+                    var renderer = child.GetComponent<SpriteRenderer>();
+                    Assert.AreEqual(bounds.size.x, renderer.bounds.size.x, .005f);
+                    Assert.AreEqual(bounds.size.y, renderer.bounds.size.y, .005f);
+                    var theme = RegionalEnvironmentCatalog.Resolve(map);
+                    var expected = bounds.height > bounds.width * 1.3f ? theme.ObstacleTall :
+                        bounds.width > bounds.height * 1.25f ? theme.ObstacleWide : theme.ObstacleCompact;
+                    Assert.AreSame(expected, renderer.sprite);
                     Assert.AreNotEqual(PlacementFailure.None,
                         Gameplay.Session.Combat.Placement.Check(bounds.center, .18f, Gameplay.Session.Combat.Towers));
                 }
@@ -625,7 +631,7 @@ namespace MedievalDefense.Tests.PlayMode
                     var edgeObject = GameObject.Find("Road Edge " + authored.RouteId);
                     var boundary = edgeObject != null ? edgeObject.GetComponent<LineRenderer>() : road;
                     Assert.AreEqual(map.RoadHalfWidth * 2, boundary.startWidth, .0001f);
-                    if (M11PrototypeArt.Applies(map))
+                    if (RegionalEnvironmentCatalog.Resolve(map).Road != null)
                     {
                         Assert.IsNotNull(edgeObject);
                         Assert.Less(road.startWidth, boundary.startWidth);

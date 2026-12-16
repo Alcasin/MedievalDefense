@@ -6,9 +6,9 @@ Stylized medieval fantasy for a portrait casual tower-defense game: clear cartoo
 
 | Region | Terrain and road | Structures and accents | Status |
 | --- | --- | --- | --- |
-| Greenlands | Spring greens, warm ochre earth, worn pale stones | Light masonry, honey timber, blue cloth, small vegetation | Level 1 prototype assets integrated |
-| Frostlands | Cool blue-white snow, muted slate, icy blue road edges | Snow-capped masonry, dark pine and cold steel | Concept only |
-| Ashlands | Charcoal volcanic ground, russet ash, restrained amber lava light | Blackened stone, iron, ember-red cloth | Concept only |
+| Greenlands | Softened spring greens, warm ochre earth, worn pale stones | Light masonry, honey timber, blue cloth, small vegetation | Environment integrated on Levels 1–4 |
+| Frostlands | Cool blue-white snow, muted slate, icy blue road edges | Snow-capped masonry, dark pine and cold steel | Environment integrated on Levels 5–8 |
+| Ashlands | Charcoal volcanic ground, russet ash, restrained amber lava light | Blackened stone, iron, ember-red cloth | Environment integrated on Levels 9–12 |
 
 ## Production method and rights
 
@@ -53,7 +53,17 @@ Final automated results are recorded in the M11-A implementation report. The lat
 
 Rendered gameplay views were **not verified**. The Unity Editor opened at the 1080 × 1920 Game View preset, but it was in an empty scene. An isolated graphics-enabled batch capture test ran without producing screenshots; its first variant also confirmed that `WaitForEndOfFrame` is not supported by this batch runner. The temporary capture fixture was removed. Empty battlefield, preview, placed/multiple towers, moving Goblins, arrow attacks, active combat, selection/range, tutorial overlay, and Victory all still need rendered gameplay inspection before art approval. Texture repetition, road seam appearance, scale, contrast, and sprite-edge artifacts remain visual risks.
 
-The remaining artwork includes six tower families, additional Archer upgrade appearances, six enemy families, regional environment sets beyond Greenlands 1, effects polish, complete animations, finished UI, and audio. The current visuals are source prototypes. Inspect actual rendered Game View before approving style, including terrain repetition, road seams, object scale, layering, contrast, projectile readability, ten requested gameplay states, and Android safe-area appearance.
+At the time of M11-A, remaining artwork included six tower families, additional Archer upgrade appearances, six enemy families, regional environment sets beyond Greenlands 1, effects polish, complete animations, finished UI, and audio. The original visuals were source prototypes. Later milestones addressed several of these items; the current status is documented below and in their milestone reports.
+
+## M11-D.1 regional environments
+
+The historical prototype notes above describe M11-A. M11-D.1 extends the approved
+Greenlands structures and style to every authored map, reduces the bright green
+ground saturation, and introduces original Frostlands and Ashlands terrain,
+roads, castles, entrances, and restrained decorations. The twelve map geometries
+and gameplay rules remain authoritative. See [regional environments](M11_Regional_Environments.md)
+and the [three-region comparison sheet](M11_Regional_Comparison.png) for the
+current assets, processing, sorting, and validation limits.
 
 ## Minimal manual QA
 

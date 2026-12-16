@@ -53,6 +53,137 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator EveryCampaignMapUsesItsRegionalEnvironmentAndCleansUpOnReturn()
+        {
+            foreach (var region in new[] { "greenlands", "frostlands", "ashlands" })
+                for (int index = 1; index <= 4; index++)
+                    Assert.IsTrue(CampaignRuntime.Progression.TryRecordVictory(
+                        region + "_" + index.ToString("00"), Guid.NewGuid().ToString("N"),
+                        20, 20, out _));
+            Selection.Refresh();
+            foreach (var region in new[] { "greenlands", "frostlands", "ashlands" })
+                for (int index = 1; index <= 4; index++)
+                {
+                    string id = region + "_" + index.ToString("00");
+                    Assert.IsTrue(Selection.Launch(id), id);
+                    yield return null;
+                    var map = Gameplay.ActiveMap;
+                    var theme = RegionalEnvironmentCatalog.Resolve(map);
+                    Assert.IsNotNull(theme, id);
+                    Assert.AreEqual(region, theme.RegionId, id);
+                    var view = GameObject.Find("Loaded Campaign Map " + map.MapId);
+                    Assert.IsNotNull(view, id);
+                    var ground = view.transform.Find(region == "greenlands" ? "Greenlands Grass" :
+                        region == "frostlands" ? "Frostlands Ground" : "Ashlands Ground")
+                        .GetComponent<SpriteRenderer>();
+                    Assert.AreSame(theme.Ground, ground.sprite, id);
+                    Assert.AreEqual(map.Battlefield.center, (Vector2)ground.transform.position, id);
+                    Assert.AreEqual(map.Battlefield.size, ground.size, id);
+                    Assert.AreSame(theme.Castle, GameObject.Find("Shared Castle Destination")
+                        .GetComponent<SpriteRenderer>().sprite, id);
+                    Assert.AreEqual(map.CastlePosition,
+                        (Vector2)GameObject.Find("Shared Castle Destination").transform.position, id);
+                    foreach (var route in map.Routes)
+                    {
+                        var entrance = GameObject.Find("Spawn " + route.RouteId);
+                        Assert.AreSame(theme.Entrance, entrance.GetComponent<SpriteRenderer>().sprite, id);
+                        Assert.AreEqual(route.Waypoints[0], (Vector2)entrance.transform.position, id);
+                        var road = GameObject.Find("Road " + route.RouteId).GetComponent<LineRenderer>();
+                        Assert.AreEqual(map.RoadHalfWidth * 2 - .025f, road.startWidth, .0001f, id);
+                        Assert.AreEqual(route.Waypoints.Length, road.positionCount, id);
+                        for (int point = 0; point < road.positionCount; point++)
+                            Assert.AreEqual((Vector3)route.Waypoints[point], road.GetPosition(point), id);
+                    }
+                    int decorations = 0;
+                    var castleBounds = GameObject.Find("Shared Castle Destination")
+                        .GetComponent<SpriteRenderer>().bounds;
+                    foreach (Transform child in view.transform)
+                        if (child.name.StartsWith("Castle Decoration "))
+                        {
+                            decorations++;
+                            var renderer = child.GetComponent<SpriteRenderer>();
+                            Assert.IsNotNull(renderer.sprite, id);
+                            var bounds = renderer.bounds;
+                            Assert.GreaterOrEqual(BoundsGap(bounds, castleBounds), .099f, id);
+                            Assert.Greater(bounds.min.x, map.Battlefield.xMin, id);
+                            Assert.Less(bounds.max.x, map.Battlefield.xMax, id);
+                            Assert.Greater(bounds.min.y, map.Battlefield.yMin, id);
+                            Assert.Less(bounds.max.y, map.Battlefield.yMax, id);
+                            foreach (var point in new[] {
+                                new Vector2(bounds.min.x, bounds.min.y),
+                                new Vector2(bounds.min.x, bounds.max.y),
+                                new Vector2(bounds.max.x, bounds.min.y),
+                                new Vector2(bounds.max.x, bounds.max.y),
+                                new Vector2(bounds.center.x, bounds.center.y) })
+                                Assert.AreNotEqual(PlacementFailure.None,
+                                    map.CreatePlacement().Check(point, .35f,
+                                        Array.Empty<TowerRuntime>()), id);
+                        }
+                    Assert.LessOrEqual(decorations, 2, id);
+                    TestContext.WriteLine(id + ": " + decorations + " castle decorations");
+                    string composition = DecorationSignature(view);
+                    Gameplay.Retry();
+                    Assert.AreEqual(decorations, CountCastleDecorations(view), id);
+                    Assert.AreEqual(composition, DecorationSignature(view), id);
+                    UnityEngine.Object.FindFirstObjectByType<CampaignBattleController>().ReturnToCampaign();
+                    yield return null;
+                    Assert.IsNull(GameObject.Find("Loaded Campaign Map " + map.MapId), id);
+                }
+        }
+
+        [UnityTest]
+        public IEnumerator UnknownRegionalArtUsesExistingMapFallbacks()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01"));
+            yield return null;
+            var fallbackMap = UnityEngine.Object.Instantiate(Gameplay.ActiveMap);
+            var field = typeof(MapDefinition).GetField("regionId",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsNotNull(field);
+            field.SetValue(fallbackMap, "unknown_region");
+            Assert.IsNull(RegionalEnvironmentCatalog.Resolve(fallbackMap));
+            var host = new GameObject("Missing Regional Art Test");
+            var view = host.AddComponent<CampaignMapView>();
+            view.Show(fallbackMap, Gameplay.SquareSprite);
+            var mapRoot = host.transform.Find("Loaded Campaign Map " + fallbackMap.MapId);
+            Assert.IsNotNull(mapRoot);
+            Assert.IsNull(mapRoot.Find("Regional Terrain Edge"));
+            Assert.IsNull(mapRoot.Find("Road Edge route_a"));
+            Assert.AreSame(Gameplay.SquareSprite,
+                mapRoot.Find("Spawn route_a").GetComponent<SpriteRenderer>().sprite);
+            Assert.AreSame(Gameplay.SquareSprite,
+                mapRoot.Find("Shared Castle Destination").GetComponent<SpriteRenderer>().sprite);
+            view.Clear();
+            Assert.IsFalse(mapRoot.gameObject.activeSelf);
+            UnityEngine.Object.Destroy(host);
+            UnityEngine.Object.Destroy(fallbackMap);
+        }
+
+        private static int CountCastleDecorations(GameObject view)
+        {
+            int count = 0;
+            foreach (Transform child in view.transform)
+                if (child.name.StartsWith("Castle Decoration ")) count++;
+            return count;
+        }
+
+        private static float BoundsGap(Bounds a, Bounds b)
+        {
+            float dx = Mathf.Max(0, Mathf.Max(a.min.x - b.max.x, b.min.x - a.max.x));
+            float dy = Mathf.Max(0, Mathf.Max(a.min.y - b.max.y, b.min.y - a.max.y));
+            return Mathf.Sqrt(dx * dx + dy * dy);
+        }
+
+        private static string DecorationSignature(GameObject view)
+        {
+            string signature = "";
+            foreach (Transform child in view.transform)
+                if (child.name.StartsWith("Castle Decoration "))
+                    signature += child.name + ":" + child.position + ":" + child.localScale + ";";
+            return signature;
+        }
+
+        [UnityTest]
         public IEnumerator RangeVisualsUseBattlefieldClipWithoutChangingRadiusOrFeedback()
         {
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
@@ -135,7 +266,7 @@ namespace MedievalDefense.Tests.PlayMode
             var map = Gameplay.ActiveMap;
             Assert.IsTrue(M11PrototypeArt.Applies(map));
             var grass = GameObject.Find("Greenlands Grass").GetComponent<SpriteRenderer>();
-            Assert.AreSame(M11PrototypeArt.Sprite("Grass"), grass.sprite);
+            Assert.AreSame(RegionalEnvironmentCatalog.Resolve(map).Ground, grass.sprite);
             Assert.AreEqual(map.Battlefield.size, grass.size);
             Assert.AreEqual((Vector3)map.Battlefield.center, grass.transform.position);
             var originalGrass = GameObject.Find("Battlefield").transform.Find("Grass Placeholder");
@@ -152,7 +283,7 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.AreEqual((Vector3)map.CastlePosition, castle.transform.position);
             Assert.AreSame(M11PrototypeArt.Sprite("Entrance"),
                 GameObject.Find("Spawn route_a").GetComponent<SpriteRenderer>().sprite);
-            Assert.Greater(GameObject.Find("Edge Tree").transform.position.x, map.Battlefield.xMax);
+            Assert.LessOrEqual(CountCastleDecorations(GameObject.Find("Loaded Campaign Map " + map.MapId)), 2);
         }
 
         [UnityTest]
@@ -254,14 +385,15 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator LaterCampaignMapRetainsEnvironmentFallbackAndUsesTowerArt()
+        public IEnumerator LaterCampaignMapUsesRegionalEnvironmentAndTowerArt()
         {
             Assert.IsTrue(CampaignRuntime.TryRecordVictory("greenlands_01", "m11-unlock", 20, 20, out _));
             Selection.Refresh();
             Assert.IsTrue(Selection.Launch("greenlands_02")); yield return null;
             Assert.IsFalse(M11PrototypeArt.Applies(Gameplay.ActiveMap));
-            Assert.IsNull(GameObject.Find("Greenlands Grass"));
-            Assert.IsNull(GameObject.Find("Road Edge route_a"));
+            Assert.AreSame(RegionalEnvironmentCatalog.Resolve(Gameplay.ActiveMap).Ground,
+                GameObject.Find("Greenlands Grass").GetComponent<SpriteRenderer>().sprite);
+            Assert.IsNotNull(GameObject.Find("Road Edge route_a"));
             Gameplay.ChooseTower(Gameplay.Archer);
             Gameplay.ProposeAtWorld(LegalArcherPosition());
             Assert.AreSame(TowerVisualCatalog.Resolve("archer", 1, ""),

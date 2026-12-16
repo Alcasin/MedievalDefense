@@ -237,3 +237,17 @@ M11-A.1 adds view-only Goblin route interpolation, restrained distance-driven wa
 All seven tower families now have painterly base art, fourteen specialization sprites, and modular visual details covering the 49 valid Level 1–5 configurations. Placed towers and previews use the art on every campaign map, while the existing tower stats and input remain authoritative. The Greenlands grass tiling mesh warning is fixed at import. See [M11 tower visuals](Docs/M11_Tower_Visuals.md) and the [comparison sheet](Docs/M11_Tower_Comparison.png). Final suite and rendered validation status are recorded in the milestone report.
 
 M11-B.2 removes floating level and path labels from placed towers. The selected tower's level and specialization remain in the existing management panel and refresh after upgrades. Selection range and placement indicators remain available. See [M11 tower visuals](Docs/M11_Tower_Visuals.md) for the visual cleanup and validation limits.
+
+## M11-D.1 regional battlefield environments
+
+The reusable campaign battle scene now presents all twelve authored maps with
+region-specific painterly ground, roads, castles, and entrances. Castle-side
+decorations are placed only where their full sprite bounds fit safely; the
+current twelve maps omit them to preserve castle clearance. Greenlands retains its approved structures and gains a subdued ground
+tile; Frostlands and Ashlands have original environment sets. Roads, spawns,
+castles, and static obstacles still follow the existing `MapDefinition` geometry.
+M11-D.1.1 replaces the small decorative cutouts and the repeated Ashlands
+obstacle rock grids with cohesive regional art.
+See [regional environment documentation](Docs/M11_Regional_Environments.md)
+and the [decoration comparison](Docs/M11_Decoration_Before_After.png). Final rendered
+art approval and Android device performance review remain separate.
