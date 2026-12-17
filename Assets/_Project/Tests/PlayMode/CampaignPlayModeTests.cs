@@ -732,6 +732,41 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator BattleArtworkUsesSharedFramesAndOriginalTowerIcons()
+        {
+            Assert.IsNull(BattleUiArtCatalog.Tower("not_a_tower"));
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            var safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+            Assert.IsNotNull(UnityEngine.Object.FindFirstObjectByType<BattleUiArtwork>());
+            foreach (var path in new[] { "M3 Gameplay HUD", "M4 Gameplay Controls",
+                         "M4 Gameplay Controls/M6 Tower Shop", "Result Panel" })
+            {
+                var image = safe.Find(path).GetComponent<Image>();
+                Assert.AreSame(BattleUiArtCatalog.Panel, image.sprite);
+                Assert.AreEqual(Image.Type.Sliced, image.type);
+                Assert.IsFalse(image.raycastTarget);
+            }
+            var shop = safe.Find("M4 Gameplay Controls/M6 Tower Shop");
+            var sources = shop.GetComponentsInChildren<TowerShopDragSource>(true);
+            Assert.AreEqual(7, sources.Length);
+            foreach (var source in sources)
+            {
+                var icon = source.transform.Find("Tower Icon").GetComponent<Image>();
+                Assert.AreSame(BattleUiArtCatalog.Tower(source.Definition.TowerId), icon.sprite);
+                Assert.IsFalse(icon.raycastTarget);
+                Assert.AreSame(BattleUiArtCatalog.Button, source.GetComponent<Image>().sprite);
+                Assert.IsTrue(source.GetComponent<Image>().raycastTarget);
+                Assert.IsFalse(source.transform.Find("Art Surface").GetComponent<Image>().raycastTarget);
+                Assert.AreEqual(source.Definition.TowerId == "archer", source.enabled);
+            }
+            var start = safe.Find("M4 Gameplay Controls/START WAVE");
+            Assert.AreSame(BattleUiArtCatalog.Button, start.GetComponent<Image>().sprite);
+            Assert.IsTrue(start.GetComponent<Image>().raycastTarget);
+            Assert.IsFalse(start.Find("Art Surface").GetComponent<Image>().raycastTarget);
+            Battle.ReturnToCampaign(); yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator SelectionRejectsLockedEntryAndLaunchesOnlyFirstLevel()
         {
             Assert.IsNotNull(Selection); Assert.AreEqual(12, Selection.LevelButtons.Length);
@@ -768,7 +803,13 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsFalse(CampaignRuntime.Progression.IsUnlocked("greenlands_02"));
             var resultPanel = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/Result Panel");
             Assert.IsTrue(resultPanel.gameObject.activeSelf);
+            var controls = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/M4 Gameplay Controls");
+            Assert.IsFalse(controls.gameObject.activeSelf);
+            Assert.AreEqual("DEFEAT", resultPanel.Find("Outcome Heading").GetComponent<Text>().text);
+            StringAssert.Contains("WAVES", resultPanel.Find("Outcome Summary").GetComponent<Text>().text);
+            StringAssert.Contains("Gold earned", resultPanel.Find("Economy Statistics").GetComponent<Text>().text);
             Click(resultPanel.Find("RETRY").GetComponent<Button>());
+            Assert.IsTrue(controls.gameObject.activeSelf);
             Assert.AreEqual(LevelState.Preparation, Gameplay.Session.State);
             Assert.AreEqual("greenlands_01", Battle.LevelId);
             Battle.ReturnToCampaign(); yield return null;
@@ -825,6 +866,7 @@ namespace MedievalDefense.Tests.PlayMode
                 Gameplay.SimulateFrame(0);
                 var bar = GameObject.Find("Boss Health Bar");
                 Assert.IsNotNull(bar);
+                Assert.AreSame(BattleUiArtCatalog.Button, bar.GetComponent<Image>().sprite);
                 var label = bar.transform.Find("Label").GetComponent<Text>();
                 var fill = bar.transform.Find("Fill").GetComponent<Image>();
                 StringAssert.Contains(item.Health+"/"+item.Health,label.text);
@@ -865,6 +907,10 @@ namespace MedievalDefense.Tests.PlayMode
                 totalStars += Battle.AttemptStars;
                 var result = GameObject.Find("Campaign Result").GetComponent<Text>();
                 StringAssert.Contains("EARNED " + Battle.AttemptStars, result.text);
+                var panel = result.transform.parent;
+                Assert.AreEqual("VICTORY", panel.Find("Outcome Heading").GetComponent<Text>().text);
+                Assert.AreEqual(new string('★', Battle.AttemptStars) + new string('☆', 3 - Battle.AttemptStars),
+                    panel.Find("Earned Stars").GetComponent<Text>().text);
                 Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
                 Assert.IsTrue(CampaignRuntime.LastSaveSucceeded, CampaignRuntime.Warning);
                 if (i == 3) Assert.IsTrue(CampaignRuntime.Progression.IsRegionUnlocked("frostlands"));

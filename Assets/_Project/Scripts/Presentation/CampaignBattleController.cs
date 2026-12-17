@@ -58,6 +58,7 @@ namespace MedievalDefense.Presentation
             campaignResult.text = "";
             tutorial = gameObject.AddComponent<TutorialBattleController>();
             tutorial.Configure(gameplay, campaign, definition);
+            gameObject.AddComponent<BattleUiArtwork>();
         }
 
         private void Start()

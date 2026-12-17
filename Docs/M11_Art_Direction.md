@@ -74,3 +74,7 @@ Use an isolated campaign save and tutorial preference profile. At 1080 × 1920, 
 M11-D.2 extends the established painterly castle and regional palette into
 Campaign Selection. See [campaign artwork](M11_Campaign_Artwork.md) for asset
 inventory, layout, and validation.
+
+## M11-D.3 battle interface
+
+The remaining battle panels and controls now use reusable sliced stone and bronze artwork, while shop icons reuse the approved tower sprites. Result information is grouped inside the existing panel without changing rewards or progression. See [battle UI artwork](M11_Battle_UI_Artwork.md) for inventory, import settings, runtime styling, rendered review, and limitations.

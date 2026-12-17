@@ -1031,7 +1031,7 @@ namespace MedievalDefense.Presentation
                     string price = stats.PurchasePrice + "G";
                     if (available && !affordable) price = "<color=#FF7777>" + price + "</color>";
                     label.supportRichText = true;
-                    label.fontSize = available ? 21 : 19;
+                    label.fontSize = source.transform.Find("Tower Icon") != null ? 17 : available ? 21 : 19;
                     label.text = name + "\n" + price + "\n" + FunctionalUiStyle.Role(stats) +
                         (available ? "" : "\nLOCKED");
                 }

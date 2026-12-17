@@ -256,3 +256,5 @@ M11-D.2 gives Campaign Selection a medieval stone and timber background,
 three regional panorama cards, and reusable level, star, and lock states while
 retaining the twelve-level progression and Replay Tutorial. See the
 [campaign artwork notes](Docs/M11_Campaign_Artwork.md).
+
+M11-D.3 brings the same stone, timber, and bronze styling to the battle HUD, shop, management, controls, tutorial, and results. The seven shop icons reuse production tower art; all interaction and gameplay state remain in the existing controllers. See [battle UI artwork](Docs/M11_Battle_UI_Artwork.md) for assets, integration, validation, and visual review limits.
