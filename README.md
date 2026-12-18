@@ -258,3 +258,11 @@ retaining the twelve-level progression and Replay Tutorial. See the
 [campaign artwork notes](Docs/M11_Campaign_Artwork.md).
 
 M11-D.3 brings the same stone, timber, and bronze styling to the battle HUD, shop, management, controls, tutorial, and results. The seven shop icons reuse production tower art; all interaction and gameplay state remain in the existing controllers. See [battle UI artwork](Docs/M11_Battle_UI_Artwork.md) for assets, integration, validation, and visual review limits.
+
+## M12-A audio prototype
+
+Campaign selection and battles now use a bounded audio manager with original procedural menu, regional, and boss loops; seven tower cue mappings; event-driven combat and result feedback; and independent Music/SFX sliders. The loops are functional placeholders pending final music production and audible approval. See [M12 audio system](Docs/M12_Audio_System.md) for asset provenance, limits, and validation.
+
+The M12-A full Unity suites passed **139/139 EditMode** and **97/97 PlayMode** tests. The settings panel and independent volume controls were verified by PlayMode tests; audible sound quality and device playback remain for manual review.
+
+M12-A.1 replaces the shared hit sound with 31 original effects. Open the [offline sound comparison](Docs/M12_Sound_Review.html) in a browser for individual old and new previews. Full suites passed 139/139 EditMode and 99/99 PlayMode. Listening approval is pending.

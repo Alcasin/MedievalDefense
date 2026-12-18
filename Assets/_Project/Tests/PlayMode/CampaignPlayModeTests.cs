@@ -767,6 +767,44 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator AudioSettingsRemainAccessibleAndIndependentAcrossScenes()
+        {
+            var audio = GameAudio.Ensure();
+            bool hadMusic = PlayerPrefs.HasKey("MedievalDefense.Audio.v1.Music");
+            bool hadSfx = PlayerPrefs.HasKey("MedievalDefense.Audio.v1.Sfx");
+            float originalMusic = audio.MusicVolume, originalSfx = audio.SfxVolume;
+            try
+            {
+                var safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+                var entry = safe.Find("Audio Settings").GetComponent<Button>();
+                var panel = safe.Find("Audio Settings Panel");
+                Assert.IsFalse(panel.gameObject.activeSelf);
+                entry.onClick.Invoke();
+                Assert.IsTrue(panel.gameObject.activeSelf);
+                var music = panel.Find("MUSIC Slider").GetComponent<Slider>();
+                var sfx = panel.Find("SFX Slider").GetComponent<Slider>();
+                music.value = .2f;
+                Assert.AreEqual(.2f, audio.MusicVolume, .0001f);
+                Assert.AreEqual(originalSfx, audio.SfxVolume, .0001f);
+                sfx.value = .4f;
+                Assert.AreEqual(.4f, audio.SfxVolume, .0001f);
+                Assert.AreEqual(.2f, audio.MusicVolume, .0001f);
+                Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+                safe = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area");
+                Assert.IsNotNull(safe.Find("Audio Settings").GetComponent<Button>());
+                Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<GameAudio>(FindObjectsSortMode.None).Length);
+                Battle.ReturnToCampaign(); yield return null;
+            }
+            finally
+            {
+                audio.MusicVolume = originalMusic;
+                audio.SfxVolume = originalSfx;
+                if (!hadMusic) PlayerPrefs.DeleteKey("MedievalDefense.Audio.v1.Music");
+                if (!hadSfx) PlayerPrefs.DeleteKey("MedievalDefense.Audio.v1.Sfx");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator SelectionRejectsLockedEntryAndLaunchesOnlyFirstLevel()
         {
             Assert.IsNotNull(Selection); Assert.AreEqual(12, Selection.LevelButtons.Length);
@@ -841,6 +879,65 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsTrue(shop.gameObject.activeSelf); Assert.IsFalse(management.gameObject.activeSelf);
             Battle.ReturnToCampaign(); yield return null;
             Assert.AreEqual(0, CampaignRuntime.Progression.TotalStars);
+        }
+
+        [UnityTest]
+        public IEnumerator InfernoSharesOneVoiceAndReleasesItAcrossBattleTransitions()
+        {
+            var progression = CampaignRuntime.Progression;
+            for (int i = 0; i < 11; i++)
+                Assert.IsTrue(progression.TryRecordVictory(progression.OrderedLevels[i].LevelId,
+                    Guid.NewGuid().ToString("N"), 20, 20, out _));
+            Assert.IsTrue(Selection.Launch("ashlands_04"));
+            yield return null;
+            var session = Gameplay.Session;
+            var audio = GameAudio.Ensure();
+            var sources = audio.GetComponents<AudioSource>();
+            var clip = Resources.Load<AudioClip>("Audio/Sfx/Inferno");
+            int Flames() => Array.FindAll(sources, s => s.clip == clip && s.loop).Length;
+            const string key = "MedievalDefense.Audio.v1.Sfx";
+            bool existed = PlayerPrefs.HasKey(key);
+            float volume = audio.SfxVolume;
+            try
+            {
+                audio.SfxVolume = .5f;
+                foreach (string action in new[] { "sale", "retry", "defeat", "return" })
+                {
+                    var waves = Gameplay.ActiveLevel.Waves;
+                    var boss = Array.Find(waves[waves.Length - 1].Groups, g => g.Enemy.IsBoss);
+                    var enemy = session.Enemies.Spawn(0, boss.Enemy.ToStats());
+                    TowerRuntime tower = null;
+                    for (float x = -1; x <= 1 && tower == null; x += .15f)
+                        for (float y = -1; y <= 1 && tower == null; y += .15f)
+                            session.TryPurchase("inferno", enemy.Enemy.Position + new Vector2(x, y), out tower, out _);
+                    Assert.IsNotNull(tower);
+                    Assert.IsTrue(session.StartWave());
+                    Gameplay.SimulateFrame(.1f);
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(1, Flames(), action);
+                    if (action == "sale")
+                    {
+                        Assert.IsTrue(session.Pause());
+                        Assert.AreEqual(0, Flames());
+                        Assert.IsTrue(session.Resume());
+                        yield return null;
+                        yield return null;
+                        Assert.AreEqual(1, Flames());
+                        Assert.IsTrue(session.TrySell(tower, out _));
+                    }
+                    if (action == "defeat") session.Enemies.Castle.ApplyDamage(session.Enemies.Castle.Maximum);
+                    if (action == "return") { Battle.ReturnToCampaign(); yield return null; }
+                    if (action == "retry") Battle.Retry();
+                    Assert.AreEqual(0, Flames(), action);
+                    if (action == "sale" || action == "defeat") Battle.Retry();
+                }
+            }
+            finally
+            {
+                audio.SfxVolume = volume;
+                if (!existed) PlayerPrefs.DeleteKey(key);
+            }
         }
 
         [UnityTest]

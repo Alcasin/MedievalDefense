@@ -350,6 +350,7 @@ namespace MedievalDefense.Presentation
             if (pendingTower == null || !previewHasPosition) return false;
             if (!session.TryPurchase(pendingTower.TowerId, proposedPosition, out _, out var failure))
             {
+                GameAudio.Instance?.Play(AudioCue.Invalid);
                 message = failure == PurchaseFailure.Unaffordable ? "Insufficient gold" :
                     failure == PurchaseFailure.InvalidPlacement ? FunctionalUiStyle.Placement(
                         session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)) : failure.ToString();
@@ -423,6 +424,7 @@ namespace MedievalDefense.Presentation
         public bool SellSelectedTower()
         {
             if (selectedTower == null || !session.TrySell(selectedTower, out _)) return false;
+            GameAudio.Instance?.Play(AudioCue.Sell);
             ClearSelection(); Refresh(); return true;
         }
         public void SellSelectedTowerButton() => SellSelectedTower();

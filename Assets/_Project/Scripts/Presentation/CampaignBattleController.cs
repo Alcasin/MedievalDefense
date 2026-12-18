@@ -59,6 +59,8 @@ namespace MedievalDefense.Presentation
             tutorial = gameObject.AddComponent<TutorialBattleController>();
             tutorial.Configure(gameplay, campaign, definition);
             gameObject.AddComponent<BattleUiArtwork>();
+            gameObject.AddComponent<BattleAudioBridge>();
+            gameObject.AddComponent<AudioSettingsUi>();
         }
 
         private void Start()
