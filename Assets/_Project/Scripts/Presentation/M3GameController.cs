@@ -9,7 +9,7 @@ namespace MedievalDefense.Presentation
 {
     public enum TowerPanelMode { Shop, Management }
 
-    public sealed class M3GameController : MonoBehaviour, IPlacementInputController
+    public sealed partial class M3GameController : MonoBehaviour, IPlacementInputController
     {
         [SerializeField] private LevelDefinition level;
         [SerializeField] private EnemyDefinition goblin;
@@ -168,6 +168,7 @@ namespace MedievalDefense.Presentation
             session.Combat.AreaTriggered += OnAreaTriggered;
             session.Combat.ChainJumped += OnChainJumped;
             session.StateChanged += OnStateChanged;
+            if (campaignMap != null) InitializeFeedback();
             autoLabel = autoButton.GetComponentInChildren<Text>();
             speedLabel = speedButton.GetComponentInChildren<Text>();
             pauseLabel = pauseButton.GetComponentInChildren<Text>();
@@ -178,14 +179,13 @@ namespace MedievalDefense.Presentation
 
         private void Update()
         {
-            int ticks = session.AdvanceFrame(Time.unscaledDeltaTime);
-            SyncViews(ticks);
-            Refresh();
+            SimulateFrame(Time.unscaledDeltaTime);
         }
 
         public int SimulateFrame(float unscaledDeltaTime)
         {
             int ticks = session.AdvanceFrame(unscaledDeltaTime);
+            if (campaignMap != null) AnimateFeedback(unscaledDeltaTime);
             SyncViews(ticks); Refresh(); return ticks;
         }
 
@@ -210,7 +210,7 @@ namespace MedievalDefense.Presentation
                 Color statusColor = baseColor;
                 float statusWeight = 0f;
                 if (lease.Enemy.IsFrozen) { statusColor = new Color(.55f, .9f, 1f); statusWeight = .22f; }
-                else if (lease.Enemy.Health < previous) { statusColor = new Color(1f, .45f, .38f); statusWeight = .23f; }
+                else if (campaignMap == null && lease.Enemy.Health < previous) { statusColor = new Color(1f, .45f, .38f); statusWeight = .23f; }
                 else if (lease.Enemy.EffectivePhysicalArmor < lease.Enemy.PhysicalArmor)
                 { statusColor = new Color(1f, .7f, .4f); statusWeight = .14f; }
                 else if (lease.Enemy.StrongestSlow > 0) { statusColor = new Color(.6f, .85f, 1f); statusWeight = .13f; }
@@ -218,6 +218,7 @@ namespace MedievalDefense.Presentation
                 { statusColor = new Color(.55f, 1f, .6f); statusWeight = .13f; }
                 else if (lease.Enemy.Haste > 0) { statusColor = new Color(1f, .96f, .55f); statusWeight = .1f; }
                 renderer.color = Color.Lerp(baseColor, statusColor, statusWeight);
+                if (campaignMap != null) TintEnemy(lease, renderer);
                 UpdateEnemyCues(view, lease, lease.Enemy.Health > previous);
                 enemyHealth[lease.Enemy.RuntimeId] = lease.Enemy.Health;
             }
@@ -240,6 +241,11 @@ namespace MedievalDefense.Presentation
                 if (!beamViews.TryGetValue(tower.RuntimeId, out var visuals)) continue;
                 int count = (session.State == LevelState.Combat || session.State == LevelState.TacticalPause) ?
                     session.Combat.GetBeamTargets(tower, beamTargets, beamStages) : 0;
+                if (towerMotion.TryGetValue(tower.RuntimeId, out var motion))
+                {
+                    motion.BeamStage = count > 0 ? beamStages[0] : 0;
+                    Pose(motion);
+                }
                 for (int slot = 0; slot < visuals.Length; slot++)
                 {
                     var beam = visuals[slot]; bool active = slot < count;
@@ -439,8 +445,6 @@ namespace MedievalDefense.Presentation
             selectedRange = Circle("Selected Range", towerContainer, selectedTower.Position, selectedTower.Stats.Range,
                 new Color(1f, 0.95f, 0.35f, 0.85f));
             ClipRange(selectedRange);
-            if (campaignMap != null && towerViews.TryGetValue(selectedTower.RuntimeId, out var upgradedView))
-                TowerVisualCatalog.Apply(upgradedView, selectedTower.Stats.Id, selectedTower.Level, selectedTower.Path);
             message = null; Refresh(); return true;
         }
         public void UpgradeButtonA()
@@ -474,6 +478,7 @@ namespace MedievalDefense.Presentation
             activePointer = int.MinValue;
             CancelPlacement(); ClearSelection();
             session.Retry();
+            if (campaignMap != null) ResetFeedback();
             lastUpgradeTime = -100f;
             ClearTimedVisuals();
             UpdateBossHealthBar();
@@ -484,6 +489,7 @@ namespace MedievalDefense.Presentation
 
         private void OnStateChanged(LevelState state)
         {
+            if (campaignMap != null) FeedbackState(state);
             if (state == LevelState.WaveComplete || state == LevelState.Preparation ||
                 state == LevelState.Victory || state == LevelState.Defeat)
                 ClearTimedVisuals();
@@ -511,6 +517,7 @@ namespace MedievalDefense.Presentation
 
         private void SetPanelMode(TowerPanelMode mode)
         {
+            if (mode != panelMode && campaignMap != null) BeginPanelFade(mode);
             panelMode = mode;
             if (shopPanel == null || managementPanel == null) return;
             bool enabled = session != null && session.CanManageTowers;
@@ -601,6 +608,7 @@ namespace MedievalDefense.Presentation
             enemyViews.Add(lease.Enemy.RuntimeId, view);
             enemyViewTypes.Add(lease.Enemy.RuntimeId, id);
             enemyHealth.Add(lease.Enemy.RuntimeId, lease.Enemy.Health);
+            if (campaignMap != null && lease.Enemy.IsBoss) BossEntrance();
             EnsureEnemyCues(view, lease);
             UpdateEnemyCues(view, lease);
         }
@@ -608,6 +616,7 @@ namespace MedievalDefense.Presentation
         {
             if (!enemyViews.Remove(lease.Enemy.RuntimeId, out var view)) return;
             enemyHealth.Remove(lease.Enemy.RuntimeId);
+            if (campaignMap != null) RetireEnemy(lease, outcome, view);
             string id = enemyViewTypes[lease.Enemy.RuntimeId]; enemyViewTypes.Remove(lease.Enemy.RuntimeId);
             var motion = view.GetComponent<GoblinVisualMotion>();
             if (motion != null) motion.Release();
@@ -703,6 +712,10 @@ namespace MedievalDefense.Presentation
         }
         private void OnTowerRemoved(TowerRuntime tower)
         {
+            towerMotion.Remove(tower.RuntimeId);
+            for (int i = 0; i < contacts.Length; i++)
+                if (contactLife[i] > 0 && contactOwner[i] == tower.RuntimeId)
+                { contactLife[i] = 0; DrawContact(i); }
             if (towerViews.Remove(tower.RuntimeId, out var view)) { view.SetActive(false); Destroy(view); }
             if (beamViews.Remove(tower.RuntimeId, out var visuals))
                 foreach (var beam in visuals)
@@ -859,7 +872,7 @@ namespace MedievalDefense.Presentation
             if (session == null) return;
             if (selectedTower != null && !selectedTower.IsActive) ClearSelection();
             SetPanelMode(selectedTower != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
-            statusText.text = $"CASTLE {session.Enemies.Castle.Current}/{session.Enemies.Castle.Maximum}     GOLD {session.Wallet.Current}     WAVE {session.CurrentWaveNumber}/{session.TotalWaves}\n" +
+            statusText.text = HudValues() +
                 $"{session.State.ToString().ToUpperInvariant()}  •  {session.Clock.Speed}x  •  ENEMIES {session.Enemies.ActiveCount}  •  SHOTS {session.Combat.ActiveProjectileCount}";
             if (selectedTower != null)
             {
@@ -1108,6 +1121,7 @@ namespace MedievalDefense.Presentation
         private void OnDestroy()
         {
             if (session == null) return;
+            if (campaignMap != null) DisposeFeedback();
             ClearTimedVisuals();
             foreach (var view in freeImpactViews) if (view != null) Destroy(view);
             freeImpactViews.Clear();

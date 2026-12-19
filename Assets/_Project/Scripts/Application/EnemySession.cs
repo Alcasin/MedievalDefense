@@ -61,6 +61,7 @@ namespace MedievalDefense.Application
         public int PendingCount => pendingSpawns;
         public IReadOnlyList<EnemyLease> Active => active;
         public event Action<EnemyLease> Spawned;
+        public event Action<EnemyLease> Damaged;
         public event Action<EnemyLease, EnemyOutcome> Removed;
         public event Action<EnemyLease, BossPhase> BossPhaseChanged;
 
@@ -143,7 +144,10 @@ namespace MedievalDefense.Application
             int index = FindActive(lease);
             if (index < 0) return false;
             var previousPhase = lease.Enemy.Phase;
+            float previousHealth = lease.Enemy.Health;
             var outcome = lease.TakeDamage(amount);
+            if (outcome != EnemyOutcome.Died && lease.Enemy.Health < previousHealth)
+                Damaged?.Invoke(lease);
             if (lease.Enemy.Phase != previousPhase) BossPhaseChanged?.Invoke(lease, lease.Enemy.Phase);
             if (outcome == EnemyOutcome.Died) Resolve(index, outcome);
             return outcome == EnemyOutcome.Died || (amount > 0 && !float.IsNaN(amount) && !float.IsInfinity(amount));

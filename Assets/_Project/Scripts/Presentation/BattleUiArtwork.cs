@@ -12,6 +12,8 @@ namespace MedievalDefense.Presentation
         private CampaignBattleController campaign;
         private Transform controls;
         private Text resultTitle, resultSummary, resultBattle, resultEconomy, resultStars;
+        private CanvasGroup resultGroup;
+        private float resultAge, resultDuration, emphasis;
 
         private void Start()
         {
@@ -60,6 +62,13 @@ namespace MedievalDefense.Presentation
             image.sprite = BattleUiArtCatalog.Button;
             image.type = Image.Type.Sliced;
             image.pixelsPerUnitMultiplier = 4;
+            if (button.transition == Selectable.Transition.ColorTint)
+            {
+                var colors = button.colors;
+                colors.pressedColor = new Color(.86f, .81f, .7f);
+                colors.fadeDuration = .065f;
+                button.colors = colors;
+            }
             AddFrameHighlight(button.transform);
         }
 
@@ -228,10 +237,28 @@ namespace MedievalDefense.Presentation
             return text;
         }
 
+        private void Update()
+        {
+            if (resultGroup == null || resultAge >= resultDuration) return;
+            resultAge += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(resultAge / resultDuration);
+            resultGroup.alpha = Mathf.SmoothStep(.86f, 1, t);
+            resultTitle.transform.localScale = Vector3.one * (1 + emphasis * Mathf.Sin(t * Mathf.PI));
+        }
+
         private void OnStateChanged(LevelState state)
         {
             if (controls != null) controls.gameObject.SetActive(state != LevelState.Victory && state != LevelState.Defeat);
-            if (state != LevelState.Victory && state != LevelState.Defeat) return;
+            if (state != LevelState.Victory && state != LevelState.Defeat)
+            {
+                if (resultGroup != null)
+                {
+                    resultAge = resultDuration;
+                    resultGroup.alpha = 1;
+                    resultTitle.transform.localScale = Vector3.one;
+                }
+                return;
+            }
             var session = gameplay.Session;
             if (resultTitle == null || session == null) return;
             bool victory = state == LevelState.Victory;
@@ -243,6 +270,12 @@ namespace MedievalDefense.Presentation
             int earned = victory && campaign != null ? campaign.AttemptStars : 0;
             resultStars.text = victory ? new string('★', earned) + new string('☆', 3 - earned) : "";
             var panel = resultTitle.transform.parent;
+            if (resultGroup == null) resultGroup = panel.gameObject.AddComponent<CanvasGroup>();
+            bool finale = victory && campaign != null && campaign.LevelId == "ashlands_04" && CampaignRuntime.Progression.IsComplete;
+            resultAge = 0;
+            resultDuration = finale ? .42f : .28f;
+            emphasis = finale ? .085f : victory ? .045f : -.015f;
+            resultGroup.alpha = .86f;
             var retry = panel.Find("RETRY") as RectTransform;
             var next = panel.Find("NEXT LEVEL") as RectTransform;
             var back = panel.Find("RETURN") as RectTransform;

@@ -49,6 +49,8 @@ namespace MedievalDefense.Application
         public event Action<LevelState> StateChanged;
         public event Action<TowerRuntime> TowerPurchased;
         public event Action<TowerRuntime> TowerUpgraded;
+        public event Action<Vector2, int> KillRewardCredited;
+        public event Action<int> WaveRewardCredited;
 
         public LevelSession(LevelPlan plan, Route routeA, Route routeB, PlacementValidator placement,
             int enemyPoolCapacity = 24, int projectilePoolCapacity = 32)
@@ -116,8 +118,10 @@ namespace MedievalDefense.Application
             if (!wave.Complete()) return true;
             CompletedWaves++;
             SetState(LevelState.WaveComplete);
-            if (!wallet.TryCredit(plan.Waves[nextWaveIndex].CompletionReward, "wave:" + nextWaveIndex))
+            int completionReward = plan.Waves[nextWaveIndex].CompletionReward;
+            if (!wallet.TryCredit(completionReward, "wave:" + nextWaveIndex))
                 throw new InvalidOperationException("Wave reward could not be credited.");
+            if (completionReward > 0) WaveRewardCredited?.Invoke(completionReward);
             nextWaveIndex++;
             Clock.ClearAccumulator();
             if (nextWaveIndex >= plan.Waves.Length)
@@ -229,6 +233,7 @@ namespace MedievalDefense.Application
             int reward = lease.Enemy.KillReward;
             if (!wallet.TryCredit(reward, "kill:" + lease.Enemy.RuntimeId + ":" + lease.Generation))
                 throw new InvalidOperationException("Kill reward could not be credited.");
+            if (reward > 0) KillRewardCredited?.Invoke(lease.Enemy.Position, reward);
         }
 
         private void OnCastleDepleted()

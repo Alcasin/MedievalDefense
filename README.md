@@ -266,3 +266,9 @@ Campaign selection and battles now use a bounded audio manager with original pro
 The M12-A full Unity suites passed **139/139 EditMode** and **97/97 PlayMode** tests. The settings panel and independent volume controls were verified by PlayMode tests; audible sound quality and device playback remain for manual review.
 
 M12-A.1 replaces the shared hit sound with 31 original effects. Open the [offline sound comparison](Docs/M12_Sound_Review.html) in a browser for individual old and new previews. Full suites passed 139/139 EditMode and 99/99 PlayMode. Listening approval is pending.
+
+## M12-B game feel
+
+Campaign battles now show placement and upgrade responses, tower-specific firing cues, enemy hit and death feedback, credited gold, and short boss and result transitions. Combat feedback follows simulation time. Purchases and upgrades remain responsive during Tactical Pause.
+
+All 139 EditMode and 103 PlayMode tests passed. The normal campaign replay matched the previous 164-wave result. See [game feel and final gameplay polish](Docs/M12_Game_Feel_Polish.md) for timing, limits, portrait review and device QA.

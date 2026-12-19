@@ -844,14 +844,204 @@ namespace MedievalDefense.Tests.PlayMode
             var controls = UnityEngine.Object.FindFirstObjectByType<Canvas>().transform.Find("Safe Area/M4 Gameplay Controls");
             Assert.IsFalse(controls.gameObject.activeSelf);
             Assert.AreEqual("DEFEAT", resultPanel.Find("Outcome Heading").GetComponent<Text>().text);
+            Assert.Less(resultPanel.GetComponent<CanvasGroup>().alpha, 1);
+            Assert.IsNull(GameObject.Find("Fallen silhouette"));
             StringAssert.Contains("WAVES", resultPanel.Find("Outcome Summary").GetComponent<Text>().text);
             StringAssert.Contains("Gold earned", resultPanel.Find("Economy Statistics").GetComponent<Text>().text);
             Click(resultPanel.Find("RETRY").GetComponent<Button>());
+            Assert.AreEqual(1, resultPanel.GetComponent<CanvasGroup>().alpha);
             Assert.IsTrue(controls.gameObject.activeSelf);
             Assert.AreEqual(LevelState.Preparation, Gameplay.Session.State);
             Assert.AreEqual("greenlands_01", Battle.LevelId);
             Battle.ReturnToCampaign(); yield return null;
             Assert.IsFalse(Selection.LevelButtons[1].interactable);
+        }
+
+        [UnityTest]
+        public IEnumerator PurchaseUpgradeAndRecoilStaySeparateFromSimulation()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            var game = Gameplay;
+            var s = game.Session;
+            Assert.IsFalse(s.TryPurchase("archer", Vector2.one * 100, out _, out _));
+            Assert.IsNull(GameObject.Find("Ground contact"));
+            Assert.IsTrue(s.StartWave());
+            Assert.IsTrue(s.Pause());
+            var point = ArcherPositions[0];
+            int gold = s.Wallet.Current;
+            Assert.IsTrue(s.TryPurchase("archer", point, out var tower, out _));
+            var art = GameObject.Find("Archer_Placeholder(Clone)").GetComponent<SpriteRenderer>();
+            Assert.Greater(art.transform.position.y, point.y);
+            Assert.IsNotNull(GameObject.Find("Ground contact"));
+            Assert.AreEqual(point, tower.Position);
+            Assert.AreEqual(gold - tower.Stats.PurchasePrice, s.Wallet.Current);
+            game.SimulateFrame(.22f);
+            Assert.IsNull(GameObject.Find("Ground contact"));
+            Assert.AreEqual(point, (Vector2)art.transform.position);
+            Assert.IsTrue(s.Upgrades.TryNext("archer", 1, "", out var next));
+            gold = s.Wallet.Current;
+            Assert.IsTrue(s.TryUpgrade(tower, 1, "", next.Id, out _));
+            Assert.AreEqual(gold - next.Cost, s.Wallet.Current);
+            Assert.AreNotEqual(Color.white, art.color);
+            game.SimulateFrame(.32f);
+            Assert.AreEqual(Color.white, art.color);
+            Assert.AreEqual(0, tower.ShotsFired);
+            Assert.AreEqual(0, s.Clock.TotalTicks);
+            Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<BattleAudioBridge>(FindObjectsSortMode.None).Length);
+            foreach (string cue in new[] { "Build", "Upgrade" })
+            {
+                var clip = Resources.Load<AudioClip>("Audio/Sfx/" + cue);
+                Assert.IsNotNull(clip);
+                Assert.LessOrEqual(Array.FindAll(GameAudio.Ensure().GetComponents<AudioSource>(),
+                    source => source.isPlaying && source.clip == clip).Length, 1);
+            }
+            Vector2 origin = Vector2.zero;
+            s.Combat.ProjectileLaunched += lease => origin = lease.Projectile.Position;
+            Assert.IsTrue(s.Resume());
+            for (int i = 0; i < 700 && tower.ShotsFired == 0; i++)
+            {
+                Assert.AreEqual(point, (Vector2)art.transform.position);
+                game.SimulateFrame(SimulationClock.FixedStep);
+            }
+            Assert.AreEqual(1, tower.ShotsFired);
+            Assert.AreEqual(point, origin);
+            Assert.AreEqual(point, tower.Position);
+            var recoil = art.transform.position;
+            Assert.AreNotEqual(point, (Vector2)recoil);
+            Assert.IsTrue(s.Pause());
+            game.SimulateFrame(1);
+            Assert.AreEqual(recoil, art.transform.position);
+            Battle.ReturnToCampaign(); yield return null;
+            Assert.IsTrue(art == null);
+        }
+
+
+        [UnityTest]
+        public IEnumerator HitDeathAndCreditAreBoundedAcrossPauseSpeedAndReuse()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            var game = Gameplay;
+            var s = game.Session;
+            var enemies = s.Enemies;
+            var lease = enemies.Spawn(0);
+            enemies.Damage(lease, float.MaxValue);
+            Assert.IsNull(GameObject.Find("Credited gold"));
+            Assert.IsTrue(s.StartWave());
+            lease = enemies.Spawn(0);
+            var art = GameObject.Find("GoblinPlaceholder(Clone)").GetComponent<SpriteRenderer>();
+            Assert.IsTrue(enemies.Damage(lease, 1));
+            game.SimulateFrame(0);
+            Assert.Less(art.color.g, .95f);
+            int gold = s.Wallet.Current;
+            int reward = lease.Enemy.KillReward;
+            enemies.Damage(lease, float.MaxValue);
+            Assert.AreEqual(gold + reward, s.Wallet.Current);
+            var echo = GameObject.Find("Fallen silhouette").GetComponent<SpriteRenderer>();
+            var label = GameObject.Find("Credited gold").GetComponent<Text>();
+            Assert.AreEqual("+" + reward + "G", label.text);
+            Assert.IsFalse(label.raycastTarget);
+            Assert.IsFalse(art.gameObject.activeSelf);
+            var reused = enemies.Spawn(1);
+            Assert.AreSame(lease.Enemy, reused.Enemy);
+            Assert.AreEqual(Color.white, art.color);
+            Assert.AreNotSame(art, echo);
+            for (int i = 0; i < 48; i++) enemies.Damage(enemies.Spawn(0), float.MaxValue);
+            Assert.AreEqual(7, Array.FindAll(UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None),
+                r => r.name == "Fallen silhouette").Length);
+            Assert.AreEqual(1, Array.FindAll(UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None),
+                t => t.name == "Credited gold").Length);
+            Assert.IsTrue(s.Pause());
+            var pos = label.transform.position;
+            game.SimulateFrame(1);
+            Assert.AreEqual(pos, label.transform.position);
+            Assert.AreEqual(1, echo.color.a);
+            Assert.IsTrue(s.Resume());
+            foreach (int speed in new[] { 1, 2, 3 })
+            {
+                s.SetSpeed(speed);
+                float before = echo.color.a;
+                game.SimulateFrame(SimulationClock.FixedStep);
+                Assert.AreEqual(speed * SimulationClock.FixedStep / .23f, before - echo.color.a, .001f);
+            }
+            Assert.Greater(label.transform.position.y, pos.y);
+            game.SimulateFrame(.1f);
+            game.SimulateFrame(.1f);
+            Assert.IsFalse(echo.gameObject.activeSelf);
+            Assert.IsFalse(label.gameObject.activeSelf);
+            enemies.Damage(reused, float.MaxValue);
+            Assert.IsTrue(label.gameObject.activeSelf);
+            Battle.Retry();
+            Assert.IsNull(GameObject.Find("Credited gold"));
+            Assert.IsNull(GameObject.Find("Fallen silhouette"));
+            Battle.ReturnToCampaign(); yield return null;
+            Assert.IsTrue(label == null && echo == null);
+        }
+
+        [UnityTest]
+        public IEnumerator EachFamilyRespondsToItsFirstShotOrLiveBeam()
+        {
+            var progress = CampaignRuntime.Progression;
+            for (int i = 0; i < 11; i++)
+                Assert.IsTrue(progress.TryRecordVictory(progress.OrderedLevels[i].LevelId,
+                    Guid.NewGuid().ToString("N"), 20, 20, out _));
+            Assert.IsTrue(Selection.Launch("ashlands_04")); yield return null;
+            var game = Gameplay;
+            var s = game.Session;
+            var waves = game.ActiveLevel.Waves;
+            var group = Array.Find(waves[waves.Length - 1].Groups, g => g.Enemy.IsBoss);
+            foreach (var id in TowerVisualCatalog.Families)
+            {
+                var boss = s.Enemies.Spawn(0, group.Enemy.ToStats());
+                TowerRuntime tower = null;
+                for (float x = -1; x <= 1 && tower == null; x += .15f)
+                    for (float y = -1; y <= 1 && tower == null; y += .15f)
+                        s.TryPurchase(id, boss.Enemy.Position + new Vector2(x, y), out tower, out _);
+                Assert.IsNotNull(tower, id);
+                game.SimulateFrame(.3f);
+                var art = Array.Find(UnityEngine.Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None),
+                    r => r.sprite == TowerVisualCatalog.Resolve(id, 1, ""));
+                Assert.IsNotNull(art, id);
+                Assert.AreEqual(tower.Position, (Vector2)art.transform.position);
+                Assert.AreEqual(Color.white, art.color);
+                Assert.IsTrue(s.StartWave());
+                for (int i = 0; i < 90 && tower.ShotsFired == 0 && !s.Combat.TryGetBeam(tower, out _, out _); i++)
+                    game.SimulateFrame(SimulationClock.FixedStep);
+                Assert.IsTrue(id == "inferno" ? s.Combat.TryGetBeam(tower, out _, out _) : tower.ShotsFired > 0, id);
+                Assert.IsTrue(art.color != Color.white || (Vector2)art.transform.position != tower.Position, id);
+                Battle.Retry();
+                Assert.IsFalse(art.gameObject.activeSelf);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator ArrivalsEmphasizeCastleAndOnlyWaveCreditEmphasizesGold()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
+            var game = Gameplay;
+            var s = game.Session;
+            var castle = GameObject.Find("Shared Castle Destination").GetComponent<SpriteRenderer>();
+            var normal = castle.color;
+            var status = GameObject.Find("Status").GetComponent<Text>();
+            int gold = s.Wallet.Current;
+            int bonus = s.UpcomingWave.CompletionReward;
+            Assert.Greater(bonus, 0);
+            Assert.IsTrue(s.StartWave());
+            for (int i = 0; i < 2000 && s.Enemies.ReachedCount == 0; i++)
+                game.SimulateFrame(SimulationClock.FixedStep);
+            Assert.Greater(s.Enemies.ReachedCount, 0);
+            Assert.AreNotEqual(normal, castle.color);
+            StringAssert.Contains(">CASTLE ", status.text);
+            Assert.AreEqual(gold, s.Wallet.Current);
+            Assert.IsNull(GameObject.Find("Fallen silhouette"));
+            Assert.IsNull(GameObject.Find("Credited gold"));
+            for (int i = 0; i < 2000 && s.State == LevelState.Combat; i++)
+                game.SimulateFrame(SimulationClock.FixedStep);
+            Assert.AreEqual(LevelState.Preparation, s.State);
+            Assert.AreEqual(gold + bonus, s.Wallet.Current);
+            StringAssert.Contains(">GOLD ", status.text);
+            Assert.AreEqual(normal, castle.color);
+            game.SimulateFrame(.6f);
+            StringAssert.DoesNotContain(">GOLD ", status.text);
         }
 
         [UnityTest]
@@ -964,6 +1154,7 @@ namespace MedievalDefense.Tests.PlayMode
                 var bar = GameObject.Find("Boss Health Bar");
                 Assert.IsNotNull(bar);
                 Assert.AreSame(BattleUiArtCatalog.Button, bar.GetComponent<Image>().sprite);
+                Assert.Less(bar.GetComponent<CanvasGroup>().alpha, 1);
                 var label = bar.transform.Find("Label").GetComponent<Text>();
                 var fill = bar.transform.Find("Fill").GetComponent<Image>();
                 StringAssert.Contains(item.Health+"/"+item.Health,label.text);
@@ -973,6 +1164,7 @@ namespace MedievalDefense.Tests.PlayMode
                 Gameplay.SimulateFrame(0);
                 StringAssert.Contains((item.Health/2)+"/"+item.Health,label.text);
                 StringAssert.Contains("ENRAGED",label.text);
+                Assert.Less(label.color.b, .5f);
                 Assert.AreEqual(.5f,fill.fillAmount,0.0001f);
                 Gameplay.Retry(); Gameplay.SimulateFrame(0);
                 Assert.IsNull(GameObject.Find("Boss Health Bar"));
@@ -1006,6 +1198,10 @@ namespace MedievalDefense.Tests.PlayMode
                 StringAssert.Contains("EARNED " + Battle.AttemptStars, result.text);
                 var panel = result.transform.parent;
                 Assert.AreEqual("VICTORY", panel.Find("Outcome Heading").GetComponent<Text>().text);
+                Assert.Less(panel.GetComponent<CanvasGroup>().alpha, 1);
+                Assert.IsTrue(panel.GetComponent<CanvasGroup>().interactable);
+                Assert.IsNull(GameObject.Find("Credited gold"));
+                Assert.IsNull(GameObject.Find("Fallen silhouette"));
                 Assert.AreEqual(new string('★', Battle.AttemptStars) + new string('☆', 3 - Battle.AttemptStars),
                     panel.Find("Earned Stars").GetComponent<Text>().text);
                 Assert.AreEqual(totalStars, CampaignRuntime.Progression.TotalStars);
@@ -1016,7 +1212,18 @@ namespace MedievalDefense.Tests.PlayMode
                     .Find("Safe Area/Result Panel/NEXT LEVEL").GetComponent<Button>();
                 Assert.AreEqual("NEXT LEVEL", next.GetComponentInChildren<Text>().text);
                 Assert.AreEqual(i < 11, next.gameObject.activeSelf);
-                if (i < 11) { Click(next); yield return null; }
+                if (i < 11)
+                {
+                    Click(next); yield return null;
+                    Assert.IsTrue(panel == null);
+                    Assert.IsNull(GameObject.Find("Ground contact"));
+                }
+                else
+                {
+                    yield return null;
+                    yield return null;
+                    Assert.Greater(panel.GetComponent<CanvasGroup>().alpha, .86f);
+                }
             }
             Assert.IsTrue(CampaignRuntime.Progression.IsComplete);
             Assert.AreEqual(164, completedWaves);

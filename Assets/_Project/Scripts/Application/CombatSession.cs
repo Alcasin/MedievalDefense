@@ -42,6 +42,7 @@ namespace MedievalDefense.Application
         public int ActiveProjectileCount => projectiles.Count;
         public int PendingClusterCount => clusters.Count;
         public event Action<TowerRuntime> TowerPlaced;
+        public event Action<TowerRuntime, Vector2> TowerFired;
         public event Action<TowerRuntime> TowerRemoved;
         public event Action<ProjectileLease> ProjectileLaunched;
         public event Action<ProjectileLease, ProjectileOutcome> ProjectileRemoved;
@@ -156,7 +157,9 @@ namespace MedievalDefense.Application
                 if (tower.Cooldown > 0) continue;
                 var target = FirstTargeting.Select(tower.Position, tower.Stats.Range, Enemies.Active);
                 if (!target.IsCurrent || !tower.TryFire()) continue;
+                Vector2 aim = target.Enemy.Position;
                 Fire(tower, target);
+                TowerFired?.Invoke(tower, aim);
             }
             iteratingProjectiles = true;
             try
