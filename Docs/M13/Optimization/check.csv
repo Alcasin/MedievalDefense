@@ -1,0 +1,145 @@
+run,state,height,plane,x,y,inside,accepts,hit
+repeat,menu,1920,1,306,1295,True,True,Level 03
+repeat,menu,1920,1,306,1295,True,True,Level 03
+repeat,menu,1920,1,306.01,1295,True,True,Level 03
+repeat,menu,1920,1,305.99,1295,True,True,Level 03
+repeat,menu,1920,10,306,1295,True,True,Level 03
+repeat,menu,1920,10,306,1295,True,True,Level 03
+repeat,menu,1920,10,306.01,1295,True,True,Level 03
+repeat,menu,1920,10,305.99,1295,True,True,Level 03
+repeat,menu,2340,1,281.671,1650.019,False,True,missing
+repeat,menu,2340,1,282,1650,True,True,Level 03
+repeat,menu,2340,1,281.681,1650.019,True,True,Level 03
+repeat,menu,2340,1,281.661,1650.019,True,True,Level 03
+repeat,menu,2340,10,281.671,1650.019,False,True,missing
+repeat,menu,2340,10,282,1650,True,True,Level 03
+repeat,menu,2340,10,281.681,1650.019,True,True,Level 03
+repeat,menu,2340,10,281.661,1650.019,True,True,Level 03
+repeat,menu,2400,1,278.38,1701.229,True,True,Level 03
+repeat,menu,2400,1,278,1701,True,True,Level 03
+repeat,menu,2400,1,278.39,1701.229,True,True,Level 03
+repeat,menu,2400,1,278.37,1701.229,True,True,Level 03
+repeat,menu,2400,10,278.38,1701.229,True,True,Level 03
+repeat,menu,2400,10,278,1701,True,True,Level 03
+repeat,menu,2400,10,278.39,1701.229,True,True,Level 03
+repeat,menu,2400,10,278.37,1701.229,True,True,Level 03
+repeat,menuAgain,1920,1,306,1295,True,True,Level 03
+repeat,menuAgain,1920,1,306,1295,True,True,Level 03
+repeat,menuAgain,1920,1,306.01,1295,True,True,Level 03
+repeat,menuAgain,1920,1,305.99,1295,True,True,Level 03
+repeat,menuAgain,1920,10,306,1295,True,True,Level 03
+repeat,menuAgain,1920,10,306,1295,True,True,Level 03
+repeat,menuAgain,1920,10,306.01,1295,True,True,Level 03
+repeat,menuAgain,1920,10,305.99,1295,True,True,Level 03
+repeat,menuAgain,2340,1,281.671,1650.019,False,True,missing
+repeat,menuAgain,2340,1,282,1650,True,True,Level 03
+repeat,menuAgain,2340,1,281.681,1650.019,True,True,Level 03
+repeat,menuAgain,2340,1,281.661,1650.019,True,True,Level 03
+repeat,menuAgain,2340,10,281.671,1650.019,False,True,missing
+repeat,menuAgain,2340,10,282,1650,True,True,Level 03
+repeat,menuAgain,2340,10,281.681,1650.019,True,True,Level 03
+repeat,menuAgain,2340,10,281.661,1650.019,True,True,Level 03
+repeat,menuAgain,2400,1,278.38,1701.229,True,True,Level 03
+repeat,menuAgain,2400,1,278,1701,True,True,Level 03
+repeat,menuAgain,2400,1,278.39,1701.229,True,True,Level 03
+repeat,menuAgain,2400,1,278.37,1701.229,True,True,Level 03
+repeat,menuAgain,2400,10,278.38,1701.229,True,True,Level 03
+repeat,menuAgain,2400,10,278,1701,True,True,Level 03
+repeat,menuAgain,2400,10,278.39,1701.229,True,True,Level 03
+repeat,menuAgain,2400,10,278.37,1701.229,True,True,Level 03
+final1,menu,1920,1,306,1295,True,True,Level 03
+final1,menu,1920,1,306,1295,True,True,Level 03
+final1,menu,1920,1,306.01,1295,True,True,Level 03
+final1,menu,1920,1,305.99,1295,True,True,Level 03
+final1,menu,1920,10,306,1295,True,True,Level 03
+final1,menu,1920,10,306,1295,True,True,Level 03
+final1,menu,1920,10,306.01,1295,True,True,Level 03
+final1,menu,1920,10,305.99,1295,True,True,Level 03
+final1,menu,2340,1,281.671,1650.019,False,True,missing
+final1,menu,2340,1,282,1650,True,True,Level 03
+final1,menu,2340,1,281.681,1650.019,True,True,Level 03
+final1,menu,2340,1,281.661,1650.019,True,True,Level 03
+final1,menu,2340,10,281.671,1650.019,False,True,missing
+final1,menu,2340,10,282,1650,True,True,Level 03
+final1,menu,2340,10,281.681,1650.019,True,True,Level 03
+final1,menu,2340,10,281.661,1650.019,True,True,Level 03
+final1,menu,2400,1,278.38,1701.229,True,True,Level 03
+final1,menu,2400,1,278,1701,True,True,Level 03
+final1,menu,2400,1,278.39,1701.229,True,True,Level 03
+final1,menu,2400,1,278.37,1701.229,True,True,Level 03
+final1,menu,2400,10,278.38,1701.229,True,True,Level 03
+final1,menu,2400,10,278,1701,True,True,Level 03
+final1,menu,2400,10,278.39,1701.229,True,True,Level 03
+final1,menu,2400,10,278.37,1701.229,True,True,Level 03
+final1,menuAgain,1920,1,306,1295,True,True,Level 03
+final1,menuAgain,1920,1,306,1295,True,True,Level 03
+final1,menuAgain,1920,1,306.01,1295,True,True,Level 03
+final1,menuAgain,1920,1,305.99,1295,True,True,Level 03
+final1,menuAgain,1920,10,306,1295,True,True,Level 03
+final1,menuAgain,1920,10,306,1295,True,True,Level 03
+final1,menuAgain,1920,10,306.01,1295,True,True,Level 03
+final1,menuAgain,1920,10,305.99,1295,True,True,Level 03
+final1,menuAgain,2340,1,281.671,1650.019,False,True,missing
+final1,menuAgain,2340,1,282,1650,True,True,Level 03
+final1,menuAgain,2340,1,281.681,1650.019,True,True,Level 03
+final1,menuAgain,2340,1,281.661,1650.019,True,True,Level 03
+final1,menuAgain,2340,10,281.671,1650.019,False,True,missing
+final1,menuAgain,2340,10,282,1650,True,True,Level 03
+final1,menuAgain,2340,10,281.681,1650.019,True,True,Level 03
+final1,menuAgain,2340,10,281.661,1650.019,True,True,Level 03
+final1,menuAgain,2400,1,278.38,1701.229,True,True,Level 03
+final1,menuAgain,2400,1,278,1701,True,True,Level 03
+final1,menuAgain,2400,1,278.39,1701.229,True,True,Level 03
+final1,menuAgain,2400,1,278.37,1701.229,True,True,Level 03
+final1,menuAgain,2400,10,278.38,1701.229,True,True,Level 03
+final1,menuAgain,2400,10,278,1701,True,True,Level 03
+final1,menuAgain,2400,10,278.39,1701.229,True,True,Level 03
+final1,menuAgain,2400,10,278.37,1701.229,True,True,Level 03
+final2,menu,1920,1,306,1295,True,True,Level 03
+final2,menu,1920,1,306,1295,True,True,Level 03
+final2,menu,1920,1,306.01,1295,True,True,Level 03
+final2,menu,1920,1,305.99,1295,True,True,Level 03
+final2,menu,1920,10,306,1295,True,True,Level 03
+final2,menu,1920,10,306,1295,True,True,Level 03
+final2,menu,1920,10,306.01,1295,True,True,Level 03
+final2,menu,1920,10,305.99,1295,True,True,Level 03
+final2,menu,2340,1,281.671,1650.019,False,True,missing
+final2,menu,2340,1,282,1650,True,True,Level 03
+final2,menu,2340,1,281.681,1650.019,True,True,Level 03
+final2,menu,2340,1,281.661,1650.019,True,True,Level 03
+final2,menu,2340,10,281.671,1650.019,False,True,missing
+final2,menu,2340,10,282,1650,True,True,Level 03
+final2,menu,2340,10,281.681,1650.019,True,True,Level 03
+final2,menu,2340,10,281.661,1650.019,True,True,Level 03
+final2,menu,2400,1,278.38,1701.229,True,True,Level 03
+final2,menu,2400,1,278,1701,True,True,Level 03
+final2,menu,2400,1,278.39,1701.229,True,True,Level 03
+final2,menu,2400,1,278.37,1701.229,True,True,Level 03
+final2,menu,2400,10,278.38,1701.229,True,True,Level 03
+final2,menu,2400,10,278,1701,True,True,Level 03
+final2,menu,2400,10,278.39,1701.229,True,True,Level 03
+final2,menu,2400,10,278.37,1701.229,True,True,Level 03
+final2,menuAgain,1920,1,306,1295,True,True,Level 03
+final2,menuAgain,1920,1,306,1295,True,True,Level 03
+final2,menuAgain,1920,1,306.01,1295,True,True,Level 03
+final2,menuAgain,1920,1,305.99,1295,True,True,Level 03
+final2,menuAgain,1920,10,306,1295,True,True,Level 03
+final2,menuAgain,1920,10,306,1295,True,True,Level 03
+final2,menuAgain,1920,10,306.01,1295,True,True,Level 03
+final2,menuAgain,1920,10,305.99,1295,True,True,Level 03
+final2,menuAgain,2340,1,281.671,1650.019,False,True,missing
+final2,menuAgain,2340,1,282,1650,True,True,Level 03
+final2,menuAgain,2340,1,281.681,1650.019,True,True,Level 03
+final2,menuAgain,2340,1,281.661,1650.019,True,True,Level 03
+final2,menuAgain,2340,10,281.671,1650.019,False,True,missing
+final2,menuAgain,2340,10,282,1650,True,True,Level 03
+final2,menuAgain,2340,10,281.681,1650.019,True,True,Level 03
+final2,menuAgain,2340,10,281.661,1650.019,True,True,Level 03
+final2,menuAgain,2400,1,278.38,1701.229,True,True,Level 03
+final2,menuAgain,2400,1,278,1701,True,True,Level 03
+final2,menuAgain,2400,1,278.39,1701.229,True,True,Level 03
+final2,menuAgain,2400,1,278.37,1701.229,True,True,Level 03
+final2,menuAgain,2400,10,278.38,1701.229,True,True,Level 03
+final2,menuAgain,2400,10,278,1701,True,True,Level 03
+final2,menuAgain,2400,10,278.39,1701.229,True,True,Level 03
+final2,menuAgain,2400,10,278.37,1701.229,True,True,Level 03

@@ -15,7 +15,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private static IEnumerator Load()
         {
-            SceneManager.LoadScene("M3_WavesEconomyVerticalSlice");
+            DevelopmentScenes.Load("M3_WavesEconomyVerticalSlice");
             yield return null;
         }
         private static M3GameController Controller() => Object.FindFirstObjectByType<M3GameController>();

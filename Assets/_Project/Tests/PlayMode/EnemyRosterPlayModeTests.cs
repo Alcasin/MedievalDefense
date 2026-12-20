@@ -15,7 +15,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private static IEnumerator Load()
         {
-            SceneManager.LoadScene("M5_EnemyRoster");
+            DevelopmentScenes.Load("M5_EnemyRoster");
             yield return null;
         }
 

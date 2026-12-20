@@ -10,8 +10,6 @@ namespace MedievalDefense.Editor
 {
     public static class M3SceneBuilder
     {
-        private const string M0 = "Assets/_Project/Scenes/M0_Foundation.unity";
-        private const string M1 = "Assets/_Project/Scenes/M1_RouteAndEnemy.unity";
         private const string M2 = "Assets/_Project/Scenes/M2_TowerPlacementAndCombat.unity";
         private const string M3 = "Assets/_Project/Scenes/M3_WavesEconomyVerticalSlice.unity";
         private const string LevelPath = "Assets/_Project/Data/M3_ProvisionalLevel.asset";
@@ -123,8 +121,6 @@ namespace MedievalDefense.Editor
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, M3)) throw new System.InvalidOperationException("Could not save M3 scene.");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(M0, true), new EditorBuildSettingsScene(M1, true),
-                new EditorBuildSettingsScene(M2, true), new EditorBuildSettingsScene(M3, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("M3 vertical slice scene generated: " + M3);
         }

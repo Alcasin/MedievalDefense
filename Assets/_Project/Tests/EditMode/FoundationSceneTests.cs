@@ -37,11 +37,28 @@ namespace MedievalDefense.Tests.EditMode
         }
 
         [Test]
-        public void FoundationSceneIsFirstEnabledBuildScene()
+        public void CampaignBuilderRegeneratesTheCheckedInSceneList()
         {
-            Assert.IsNotEmpty(EditorBuildSettings.scenes);
-            Assert.IsTrue(EditorBuildSettings.scenes[0].enabled);
-            Assert.AreEqual(ScenePath, EditorBuildSettings.scenes[0].path);
+            var generated = MedievalDefense.Editor.M7CampaignBuilder.ProductionScenes();
+            var actual = EditorBuildSettings.scenes;
+            Assert.AreEqual(9, generated.Length);
+            Assert.AreEqual(actual.Length, generated.Length);
+            for (int i = 0; i < generated.Length; i++)
+            {
+                Assert.AreEqual(actual[i].path, generated[i].path);
+                Assert.AreEqual(i < 2, generated[i].enabled);
+                Assert.AreEqual(actual[i].enabled, generated[i].enabled);
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(generated[i].path));
+            }
+        }
+
+        [Test]
+        public void CampaignIsTheOnlyProductionEntryPoint()
+        {
+            var enabled = System.Array.FindAll(EditorBuildSettings.scenes, scene => scene.enabled);
+            CollectionAssert.AreEqual(new[] { "Assets/_Project/Scenes/M7_CampaignSelection.unity",
+                "Assets/_Project/Scenes/M7_CampaignBattle.unity" }, System.Array.ConvertAll(enabled, s => s.path));
+            Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
             Assert.AreEqual(UIOrientation.Portrait, PlayerSettings.defaultInterfaceOrientation);
         }
     }

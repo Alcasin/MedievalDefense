@@ -1,0 +1,15 @@
+scenario,timed,death,gold,free_impacts,free_shots,free_enemies
+idle,0,0,0,0,0,0
+early,2,2,2,1,3,7
+wave17,6,2,2,7,4,33
+wave18,7,5,3,7,4,33
+wave19,7,5,2,7,4,33
+wave20,8,6,3,7,4,34
+dense,17,7,2,9,4,76
+init0,0,0,0,0,0,0
+init1,0,0,0,0,0,0
+init2,0,0,0,0,0,0
+init3,0,0,0,0,0,0
+init4,0,0,0,0,0,0
+init5,0,0,0,0,0,0
+stress,0,0,0,0,0,0

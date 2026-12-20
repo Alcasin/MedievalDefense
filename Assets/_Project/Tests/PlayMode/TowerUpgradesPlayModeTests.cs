@@ -16,7 +16,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private static IEnumerator Load()
         {
-            SceneManager.LoadScene("M6_TowerUpgrades");
+            DevelopmentScenes.Load("M6_TowerUpgrades");
             yield return null;
         }
         private static Vector2 Place(LevelSession session, string id, Vector2 near, out TowerRuntime tower)

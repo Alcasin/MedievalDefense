@@ -37,7 +37,7 @@ namespace MedievalDefense.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            SceneManager.LoadScene("M6_TowerUpgrades"); yield return null;
+            DevelopmentScenes.Load("M6_TowerUpgrades"); yield return null;
             CampaignRuntime.ResetForTests(null);
             TutorialPreferences.ConfigureForTests(null);
             if (Directory.Exists(directory) && Path.GetFileName(directory).StartsWith("MedievalDefense-M10B-", StringComparison.Ordinal))

@@ -1,0 +1,9 @@
+state,music,active_sfx,playing_clips,controllers,bridges
+combat,ashlands,10,ashlands|Castle|Archer|Upgrade|Explosion|Impact|Cannon|Ballista|Wave|Archer|Frost,1,1
+retry,ashlands,10,ashlands|Castle|Archer|Upgrade|Explosion|Impact|Cannon|Ballista|Wave|Archer|Frost,1,1
+retrySettled,ashlands,0,ashlands,1,1
+defeat,,1,ashlands|Defeat,1,1
+immediateRetry,ashlands,1,ashlands|Defeat,1,1
+after3s,ashlands,0,ashlands,1,1
+return,menu,1,menu|ashlands|Navigate,0,0
+next,greenlands,1,greenlands|Navigate,1,1

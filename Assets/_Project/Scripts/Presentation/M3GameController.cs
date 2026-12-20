@@ -50,8 +50,8 @@ namespace MedievalDefense.Presentation
         [SerializeField] private Rect staticObstacle = new Rect(1.25f, 1.05f, 0.5f, 0.55f);
         [SerializeField] private float roadHalfWidth = 0.25f;
 
-        private static Material circleMaterial;
-        private static Material clippedRangeMaterial;
+        private Material circleMaterial;
+        private Material clippedRangeMaterial;
         private static readonly int clipRectProperty = Shader.PropertyToID("_ClipRect");
         private readonly Dictionary<int, GameObject> enemyViews = new Dictionary<int, GameObject>();
         private readonly Dictionary<int, float> enemyHealth = new Dictionary<int, float>();
@@ -112,6 +112,7 @@ namespace MedievalDefense.Presentation
         public TowerPanelMode PanelMode => panelMode;
         public event Action<TowerDefinition> TowerChosen;
         public event Action<TowerRuntime> TowerManaged;
+        public event Action Retrying;
         public LevelDefinition ActiveLevel => level;
         public MapDefinition ActiveMap => campaignMap;
         public Sprite SquareSprite => squareSprite;
@@ -168,13 +169,58 @@ namespace MedievalDefense.Presentation
             session.Combat.AreaTriggered += OnAreaTriggered;
             session.Combat.ChainJumped += OnChainJumped;
             session.StateChanged += OnStateChanged;
-            if (campaignMap != null) InitializeFeedback();
+            if (campaignMap != null)
+            {
+                InitializeFeedback();
+                safeArea = (RectTransform)statusText.GetComponentInParent<SafeAreaFitter>().transform;
+                controlsArea = (RectTransform)shopPanel.parent;
+                referenceSize = worldCamera.orthographicSize;
+                FitBattlefield();
+            }
             autoLabel = autoButton.GetComponentInChildren<Text>();
             speedLabel = speedButton.GetComponentInChildren<Text>();
             pauseLabel = pauseButton.GetComponentInChildren<Text>();
             previewLabel = previewButton.GetComponentInChildren<Text>();
             resultPanel.SetActive(false);
             Refresh();
+        }
+
+        private RectTransform safeArea, controlsArea;
+        private float referenceSize;
+        private (float aspect, float scale, Vector2 min, Vector2 max) lastFrame;
+
+        // Reserve the existing HUD and control bands even while a result hides the controls.
+        // Use the same fitted camera for world rendering, rewards and pointer unprojection.
+        private void FitBattlefield()
+        {
+            if (campaignMap == null || worldCamera.pixelHeight <= 0) return;
+            float aspect = worldCamera.aspect;
+            float scale = statusText.canvas.scaleFactor / worldCamera.pixelHeight;
+            var min = safeArea.anchorMin;
+            var max = safeArea.anchorMax;
+            if (lastFrame == (aspect, scale, min, max)) return;
+            lastFrame = (aspect, scale, min, max);
+            // Landscape editor windows have no portrait control layout.
+            if (aspect >= 1f)
+            {
+                worldCamera.orthographicSize = referenceSize;
+                worldCamera.transform.position = new Vector3(0, 0, worldCamera.transform.position.z);
+                return;
+            }
+            min.y += controlsArea.sizeDelta.y * scale;
+            max.y -= (bossHudArea.sizeDelta.y - bossHudArea.anchoredPosition.y) * scale;
+            if (max.x <= min.x || max.y <= min.y) return;
+            var field = campaignMap.Battlefield;
+            float halfHeight = Mathf.Max(referenceSize, Mathf.Max(
+                (field.width * .5f + .12f) / ((max.x - min.x) * aspect),
+                (field.height * .5f + .04f) / (max.y - min.y)));
+            worldCamera.orthographicSize = halfHeight;
+            // Move only as far as required to fit the field inside the safe viewport.
+            float x = Mathf.Clamp(0, field.xMax + .12f - (2 * max.x - 1) * halfHeight * aspect,
+                field.xMin - .12f - (2 * min.x - 1) * halfHeight * aspect);
+            float y = Mathf.Clamp(0, field.yMax + .04f - (2 * max.y - 1) * halfHeight,
+                field.yMin - .04f - (2 * min.y - 1) * halfHeight);
+            worldCamera.transform.position = new Vector3(x, y, worldCamera.transform.position.z);
         }
 
         private void Update()
@@ -184,6 +230,7 @@ namespace MedievalDefense.Presentation
 
         public int SimulateFrame(float unscaledDeltaTime)
         {
+            FitBattlefield();
             int ticks = session.AdvanceFrame(unscaledDeltaTime);
             if (campaignMap != null) AnimateFeedback(unscaledDeltaTime);
             SyncViews(ticks); Refresh(); return ticks;
@@ -267,7 +314,7 @@ namespace MedievalDefense.Presentation
                 var visual = timedVisuals[i];
                 if (session.Clock.SimulationTime >= visual.Expiration)
                 {
-                    RetireTimedVisual(visual.View);
+                    RetireTimedVisual(visual);
                     timedVisuals.RemoveAt(i);
                     continue;
                 }
@@ -330,6 +377,7 @@ namespace MedievalDefense.Presentation
 
         public void ProposeAtScreen(Vector2 screenPosition)
         {
+            FitBattlefield();
             var world = worldCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y,
                 -worldCamera.transform.position.z));
             ProposeAtWorld(world);
@@ -387,6 +435,7 @@ namespace MedievalDefense.Presentation
 
         public void SelectAtScreen(Vector2 screenPosition)
         {
+            FitBattlefield();
             var world = worldCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y,
                 -worldCamera.transform.position.z));
             SelectTowerAt(world);
@@ -475,6 +524,7 @@ namespace MedievalDefense.Presentation
 
         public void Retry()
         {
+            Retrying?.Invoke();
             activePointer = int.MinValue;
             CancelPlacement(); ClearSelection();
             session.Retry();
@@ -560,13 +610,19 @@ namespace MedievalDefense.Presentation
             line.SetPropertyBlock(properties);
         }
 
-        private static LineRenderer Circle(string name, Transform parent, Vector2 position, float radius, Color color, bool local = false)
+        private LineRenderer Circle(string name, Transform parent, Vector2 position, float radius, Color color, bool local = false)
         {
             var obj = new GameObject(name, typeof(LineRenderer));
             obj.transform.SetParent(parent, false);
             obj.transform.position = local ? parent.position : new Vector3(position.x, position.y, 0);
             if (local) obj.transform.localScale = new Vector3(1f / parent.lossyScale.x, 1f / parent.lossyScale.y, 1);
             var line = obj.GetComponent<LineRenderer>();
+            DrawCircle(line, radius, color);
+            return line;
+        }
+
+        private void DrawCircle(LineRenderer line, float radius, Color color)
+        {
             line.useWorldSpace = false; line.loop = true; line.positionCount = 48;
             line.widthMultiplier = 0.035f; line.startColor = line.endColor = color;
             if (circleMaterial == null) circleMaterial = new Material(Shader.Find("Sprites/Default"));
@@ -576,7 +632,6 @@ namespace MedievalDefense.Presentation
                 float angle = i * Mathf.PI * 2 / line.positionCount;
                 line.SetPosition(i, new Vector3(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius, 0));
             }
-            return line;
         }
 
         private void OnEnemySpawned(EnemyLease lease)
@@ -687,8 +742,11 @@ namespace MedievalDefense.Presentation
                 if (lease.IsCurrent && lease.Enemy.IsBoss && lease.Enemy.State == EnemyLifecycle.Alive &&
                     (!boss.IsCurrent || lease.Enemy.RuntimeId < boss.Enemy.RuntimeId)) boss = lease;
             bool show = boss.IsCurrent && session.State != LevelState.Victory && session.State != LevelState.Defeat;
-            bossHealthRoot.SetActive(show);
-            if (!show) return;
+            if (bossHealthRoot.activeSelf != show) bossHealthRoot.SetActive(show);
+            if (!show) { bossKey = default; return; }
+            var key = (boss.Enemy.RuntimeId, boss.Enemy.Health, boss.Enemy.MaximumHealth, boss.Enemy.Phase);
+            if (bossKey == key) return;
+            bossKey = key;
             bossHealthFill.fillAmount = boss.Enemy.Health / boss.Enemy.MaximumHealth;
             bossHealthFill.type = Image.Type.Filled; bossHealthFill.fillMethod = Image.FillMethod.Horizontal;
             bossHealthLabel.text = $"OGRE WARLORD  {boss.Enemy.Health:0}/{boss.Enemy.MaximumHealth:0}  {boss.Enemy.Phase.ToString().ToUpperInvariant()}";
@@ -783,15 +841,44 @@ namespace MedievalDefense.Presentation
             return line;
         }
 
+        // M13-A measured 17 simultaneous timed effects (including sprite impacts).
+        // A shared scene-local budget leaves headroom for clustered bursts at 3x.
+        private const int CombatLineLimit = 48;
+        private readonly Stack<LineRenderer> freeCombatLines = new Stack<LineRenderer>();
+        private int createdCombatLines;
+
+        private LineRenderer RentCombatLine(string name)
+        {
+            LineRenderer line;
+            if (freeCombatLines.Count != 0) line = freeCombatLines.Pop();
+            else
+            {
+                if (createdCombatLines >= CombatLineLimit) return null;
+                line = MakeBeamLine(name, 18);
+                line.transform.SetParent(projectileContainer, false);
+                createdCombatLines++;
+            }
+            line.name = name;
+            return line;
+        }
+
+        private void ShowRing(string name, Vector2 center, float radius, Color color, float width, float duration)
+        {
+            var line = RentCombatLine(name);
+            if (line == null) return;
+            line.transform.position = center;
+            DrawCircle(line, radius, color);
+            line.widthMultiplier = width;
+            line.gameObject.SetActive(true);
+            AddTimedVisual(line.gameObject, duration);
+        }
+
         private void OnAreaTriggered(Vector2 center, float radius, AttackBehavior behavior)
         {
             bool frost = behavior == AttackBehavior.FrostBurst;
             var color = frost ? new Color(.45f, .85f, 1f, .43f) :
                 new Color(1f, .58f, .28f, .34f);
-            var ring = Circle(behavior == AttackBehavior.FrostBurst ? "Frost Burst" : "Bomb Explosion",
-                projectileContainer, center, radius, color);
-            ring.widthMultiplier = frost ? .025f : .022f;
-            AddTimedVisual(ring.gameObject, .2f);
+            ShowRing(frost ? "Frost Burst" : "Bomb Explosion", center, radius, color, frost ? .025f : .022f, .2f);
             SpawnImpact(behavior == AttackBehavior.FrostBurst ? "Frost Crystals" : "Bomb Fire",
                 behavior == AttackBehavior.FrostBurst ? "FrostBurst" : "FireImpact", center,
                 frost ? Mathf.Min(radius * .9f, 1.15f) : radius * 1.45f, .2f, frost ? .53f : .78f);
@@ -799,20 +886,24 @@ namespace MedievalDefense.Presentation
 
         private void OnChainJumped(Vector2 start, Vector2 end)
         {
-            var line = MakeBeamLine("Tesla Arc", 18);
-            line.transform.SetParent(projectileContainer, false);
-            line.widthMultiplier = 0.06f; line.startColor = line.endColor = new Color(0.4f, 0.9f, 1f);
-            var direction = end - start;
-            var normal = direction.sqrMagnitude > .000001f ?
-                new Vector2(-direction.y, direction.x).normalized : Vector2.zero;
-            line.positionCount = 5;
-            line.SetPosition(0, start);
-            line.SetPosition(1, Vector2.Lerp(start, end, .25f) + normal * .045f);
-            line.SetPosition(2, Vector2.Lerp(start, end, .5f) - normal * .035f);
-            line.SetPosition(3, Vector2.Lerp(start, end, .75f) + normal * .04f);
-            line.SetPosition(4, end);
-            line.gameObject.SetActive(true);
-            AddTimedVisual(line.gameObject, .15f);
+            var line = RentCombatLine("Tesla Arc");
+            if (line != null)
+            {
+                line.useWorldSpace = true;
+                line.sortingOrder = 18;
+                line.widthMultiplier = 0.06f; line.startColor = line.endColor = new Color(0.4f, 0.9f, 1f);
+                var direction = end - start;
+                var normal = direction.sqrMagnitude > .000001f ?
+                    new Vector2(-direction.y, direction.x).normalized : Vector2.zero;
+                line.positionCount = 5;
+                line.SetPosition(0, start);
+                line.SetPosition(1, Vector2.Lerp(start, end, .25f) + normal * .045f);
+                line.SetPosition(2, Vector2.Lerp(start, end, .5f) - normal * .035f);
+                line.SetPosition(3, Vector2.Lerp(start, end, .75f) + normal * .04f);
+                line.SetPosition(4, end);
+                line.gameObject.SetActive(true);
+                AddTimedVisual(line.gameObject, .15f);
+            }
             SpawnImpact("Tesla Spark", "TeslaSpark", end, .18f, .15f);
         }
 
@@ -835,8 +926,7 @@ namespace MedievalDefense.Presentation
 
         private void SpawnPhysicalHit(string name, Vector2 position, float radius)
         {
-            var ring = Circle(name, projectileContainer, position, radius, new Color(.95f, .82f, .55f, .85f));
-            AddTimedVisual(ring.gameObject, .08f);
+            ShowRing(name, position, radius, new Color(.95f, .82f, .55f, .85f), .035f, .08f);
         }
 
         private void AddTimedVisual(GameObject view, float duration)
@@ -855,25 +945,97 @@ namespace MedievalDefense.Presentation
         private void ClearTimedVisuals()
         {
             for (int i = timedVisuals.Count - 1; i >= 0; i--)
-                RetireTimedVisual(timedVisuals[i].View);
+                RetireTimedVisual(timedVisuals[i]);
             timedVisuals.Clear();
         }
 
-        private void RetireTimedVisual(GameObject view)
+        private void RetireTimedVisual(TimedVisual visual)
         {
-            if (view == null) return;
-            view.SetActive(false);
-            if (view.GetComponent<SpriteRenderer>() != null) freeImpactViews.Push(view);
-            else Destroy(view);
+            if (visual.View == null) return;
+            visual.View.SetActive(false);
+            if (visual.Sprite != null) { freeImpactViews.Push(visual.View); return; }
+            var line = visual.Line;
+            line.name = "Pooled combat line";
+            line.positionCount = 0;
+            line.loop = false;
+            line.useWorldSpace = false;
+            line.startColor = line.endColor = Color.clear;
+            line.widthMultiplier = 0;
+            line.sortingOrder = 0;
+            line.transform.localPosition = Vector3.zero;
+            freeCombatLines.Push(line);
         }
+
+        // Separate display keys keep changing counters from invalidating the shop and management panel.
+        private GoldWallet displayedWallet;
+        private (int health, int gold, int wave, int enemies, int shots, LevelState state, int speed) statusKey;
+        private (bool hurt, bool gold, bool wave) emphasisKey;
+        private (int wave, LevelState state, int spawned, bool expanded) previewKey;
+        private (TowerRuntime tower, int level, bool enabled, bool affordA, bool affordB) managementKey;
+        private (TowerDefinition pending, bool placed, Vector2 point, bool affordable, string message, int towers) detailKey;
+        private (LevelState state, int speed, bool auto, bool expanded) controlKey;
+        private (int gold, TowerDefinition pending, bool terminal) shopKey;
+        private (int id, float health, float maximum, BossPhase phase) bossKey;
+        private bool shopReady;
 
         private void Refresh()
         {
             if (session == null) return;
             if (selectedTower != null && !selectedTower.IsActive) ClearSelection();
-            SetPanelMode(selectedTower != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
-            statusText.text = HudValues() +
-                $"{session.State.ToString().ToUpperInvariant()}  •  {session.Clock.Speed}x  •  ENEMIES {session.Enemies.ActiveCount}  •  SHOTS {session.Combat.ActiveProjectileCount}";
+            // A new attempt always owns a new wallet, even when starting gold is identical.
+            bool reset = displayedWallet != session.Wallet;
+            displayedWallet = session.Wallet;
+            if (reset) shopReady = false;
+            var status = (session.Enemies.Castle.Current, session.Wallet.Current, session.CurrentWaveNumber,
+                session.Enemies.ActiveCount, session.Combat.ActiveProjectileCount, session.State, session.Clock.Speed);
+            var emphasis = (Remaining(castleHit, .32f) > 0, goldTime > 0, waveTime > 0);
+            if (reset || statusKey != status || emphasisKey != emphasis)
+            {
+                statusKey = status;
+                emphasisKey = emphasis;
+                statusText.text = HudValues() +
+                    $"{session.State.ToString().ToUpperInvariant()}  •  {session.Clock.Speed}x  •  ENEMIES {session.Enemies.ActiveCount}  •  SHOTS {session.Combat.ActiveProjectileCount}";
+            }
+
+            var previewState = (session.CurrentWaveIndex, session.State, session.Wave.SpawnedCount, previewExpanded);
+            if (reset || previewKey != previewState)
+            {
+                previewKey = previewState;
+                RefreshWavePreview();
+            }
+            var management = (selectedTower, selectedTower?.Level ?? 0, session.CanManageTowers,
+                shownUpgradeA != null && session.Wallet.CanSpend(shownUpgradeA.Cost),
+                shownUpgradeB != null && session.Wallet.CanSpend(shownUpgradeB.Cost));
+            bool changed = reset || managementKey.tower != selectedTower || managementKey.level != management.Item2 ||
+                managementKey.enabled != session.CanManageTowers;
+            var detail = (pendingTower, previewHasPosition, proposedPosition,
+                pendingTower != null && session.Wallet.CanSpend(pendingTower.ToStats().PurchasePrice),
+                message, session.Combat.ActiveTowerCount);
+            if (changed || detail != detailKey)
+            {
+                detailKey = detail;
+                SetPanelMode(selectedTower != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
+                RefreshDetails();
+            }
+            if (changed || managementKey != management)
+            {
+                RefreshManagement();
+                managementKey = (selectedTower, selectedTower?.Level ?? 0, session.CanManageTowers,
+                    shownUpgradeA != null && session.Wallet.CanSpend(shownUpgradeA.Cost),
+                    shownUpgradeB != null && session.Wallet.CanSpend(shownUpgradeB.Cost));
+            }
+            bool terminal = session.State == LevelState.Victory || session.State == LevelState.Defeat;
+            RefreshShopCards(terminal);
+            var controls = (session.State, session.Clock.Speed, session.AutoStart, previewExpanded);
+            if (reset || controls != controlKey)
+            {
+                controlKey = controls;
+                RefreshControls(terminal);
+            }
+        }
+
+        private void RefreshDetails()
+        {
             if (selectedTower != null)
             {
                 string specialization = session.Upgrades != null && session.Upgrades.TryGet(selectedTower.UpgradeId, out var currentUpgrade) && selectedTower.Level >= 4 ?
@@ -896,13 +1058,19 @@ namespace MedievalDefense.Presentation
                         FunctionalUiStyle.Placement(session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)) : "Insufficient gold") :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield. {message}";
             else detailsText.text = message ?? "Select a shop tower, release on the battlefield to place, or tap a placed tower to manage.";
+        }
+
+        private void RefreshWavePreview()
+        {
             var upcoming = session.UpcomingWave;
             if (upcoming == null) wavePreviewText.text = session.State == LevelState.Combat || session.State == LevelState.TacticalPause ?
                 $"Wave {session.CurrentWaveNumber}: {session.Wave.SpawnedCount}/{session.Wave.ScheduledCount} spawned  •  {session.Wave.PendingCount} pending" : "";
             else if (!previewExpanded) wavePreviewText.text = $"UPCOMING WAVE {session.CurrentWaveNumber}: {upcoming.TotalEnemies} enemies (tap PREVIEW)";
             else wavePreviewText.text = waveSummaries[session.CurrentWaveIndex];
-            bool terminal = session.State == LevelState.Victory || session.State == LevelState.Defeat;
-            RefreshShopCards(terminal);
+        }
+
+        private void RefreshManagement()
+        {
             sellButton.interactable = session.CanManageTowers && selectedTower != null;
             shownUpgradeA = shownUpgradeB = null;
             if (selectedTower != null && session.Upgrades != null && selectedTower.Level < 5)
@@ -937,6 +1105,10 @@ namespace MedievalDefense.Presentation
                 StyleUpgradeButton(upgradeButtonB, upgradeLabelB, shownUpgradeB);
             }
             if (closeManagementButton != null) closeManagementButton.interactable = session.CanManageTowers && selectedTower != null;
+        }
+
+        private void RefreshControls(bool terminal)
+        {
             startButton.interactable = session.CanStartWave;
             pauseButton.interactable = session.State == LevelState.Combat || session.State == LevelState.TacticalPause;
             speedButton.interactable = !terminal;
@@ -1026,40 +1198,71 @@ namespace MedievalDefense.Presentation
                         label.text = label.text.Substring(0, label.text.Length - 6);
         }
 
-        private void RefreshShopCards(bool terminal)
+        private sealed class ShopCard
         {
-            if (shopPanel == null) return;
+            public TowerShopDragSource Source;
+            public Text Label;
+            public Image Image;
+            public Outline Border;
+            public string Normal, Expensive;
+            public int Price;
+            public bool Available;
+            public (bool affordable, bool selected, bool enabled) Display;
+        }
+
+        private readonly List<ShopCard> cards = new List<ShopCard>();
+
+        private void CacheShopCards()
+        {
             foreach (var source in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
             {
-                var definition = source.Definition;
-                if (definition == null) continue;
-                var stats = definition.ToStats();
-                bool available = session.IsTowerAvailable(definition.TowerId);
-                bool affordable = session.Wallet.CanSpend(stats.PurchasePrice);
-                bool selected = pendingTower == definition;
-                source.enabled = available && !terminal;
+                if (source.Definition == null) continue;
+                var stats = source.Definition.ToStats();
+                bool available = session.IsTowerAvailable(stats.Id);
+                string name = stats.DisplayName.EndsWith(" Tower", StringComparison.OrdinalIgnoreCase) ?
+                    stats.DisplayName.Substring(0, stats.DisplayName.Length - 6) : stats.DisplayName;
+                string role = FunctionalUiStyle.Role(stats) + (available ? "" : "\nLOCKED");
                 var label = source.GetComponentInChildren<Text>(true);
                 if (label != null)
                 {
-                    string name = stats.DisplayName.EndsWith(" Tower", StringComparison.OrdinalIgnoreCase) ?
-                        stats.DisplayName.Substring(0, stats.DisplayName.Length - 6) : stats.DisplayName;
-                    string price = stats.PurchasePrice + "G";
-                    if (available && !affordable) price = "<color=#FF7777>" + price + "</color>";
                     label.supportRichText = true;
-                    label.fontSize = source.transform.Find("Tower Icon") != null ? 17 : available ? 21 : 19;
-                    label.text = name + "\n" + price + "\n" + FunctionalUiStyle.Role(stats) +
-                        (available ? "" : "\nLOCKED");
+                    label.fontSize = available ? 21 : 19;
                 }
-                var image = source.GetComponent<Image>();
-                if (image != null) image.color = !available ? FunctionalUiStyle.Locked : selected ? FunctionalUiStyle.Selected :
-                    affordable && !terminal ? FunctionalUiStyle.Ready : FunctionalUiStyle.Unaffordable;
-                var border = source.GetComponent<Outline>();
-                if (border == null) border = source.gameObject.AddComponent<Outline>();
+                if (!source.TryGetComponent<Outline>(out var border)) border = source.gameObject.AddComponent<Outline>();
                 border.effectColor = new Color(1f, .86f, .35f, 1f);
                 border.effectDistance = new Vector2(3f, -3f);
                 border.useGraphicAlpha = false;
-                border.enabled = available && selected && !terminal;
+                cards.Add(new ShopCard
+                {
+                    Source = source, Label = label, Image = source.GetComponent<Image>(), Border = border,
+                    Available = available, Price = stats.PurchasePrice,
+                    Normal = $"{name}\n{stats.PurchasePrice}G\n{role}",
+                    Expensive = $"{name}\n<color=#FF7777>{stats.PurchasePrice}G</color>\n{role}"
+                });
             }
+        }
+
+        private void RefreshShopCards(bool terminal)
+        {
+            if (shopPanel == null) return;
+            var key = (session.Wallet.Current, pendingTower, terminal);
+            if (shopReady && key == shopKey) return;
+            if (cards.Count == 0) CacheShopCards();
+            foreach (var card in cards)
+            {
+                bool enabled = card.Available && !terminal;
+                bool affordable = !card.Available || session.Wallet.CanSpend(card.Price);
+                bool selected = enabled && pendingTower == card.Source.Definition;
+                if (shopReady && card.Display == (affordable, selected, enabled)) continue;
+                card.Display = (affordable, selected, enabled);
+                card.Source.enabled = enabled;
+                if (card.Label != null) card.Label.text = affordable ? card.Normal : card.Expensive;
+                if (card.Image != null) card.Image.color = !card.Available ? FunctionalUiStyle.Locked :
+                    selected ? FunctionalUiStyle.Selected : affordable ? FunctionalUiStyle.Ready : FunctionalUiStyle.Unaffordable;
+                card.Border.enabled = selected;
+            }
+            shopKey = key;
+            shopReady = true;
         }
 
         private string[] BuildWaveSummaries()
@@ -1121,10 +1324,14 @@ namespace MedievalDefense.Presentation
         private void OnDestroy()
         {
             if (session == null) return;
+            if (circleMaterial != null) Destroy(circleMaterial);
+            if (clippedRangeMaterial != null) Destroy(clippedRangeMaterial);
             if (campaignMap != null) DisposeFeedback();
             ClearTimedVisuals();
             foreach (var view in freeImpactViews) if (view != null) Destroy(view);
             freeImpactViews.Clear();
+            foreach (var line in freeCombatLines) if (line != null) Destroy(line.gameObject);
+            freeCombatLines.Clear();
             if (bossHealthRoot != null) { bossHealthRoot.SetActive(false); Destroy(bossHealthRoot); }
             foreach (var view in enemyViews.Values)
                 if (view != null) { view.SetActive(false); Destroy(view); }

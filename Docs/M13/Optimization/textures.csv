@@ -1,0 +1,9 @@
+run,path,type,width,height,format,bytes
+before,Assets/_Project/Art/BattleUI/Resources/BattleUI/StonePanel.png,texture,1254,1254,RGBA32,12581024
+before,Assets/_Project/Art/BattleUI/Resources/BattleUI/StoneButton.png,texture,1261,1247,RGBA32,12580632
+trial,Assets/_Project/Art/BattleUI/Resources/BattleUI/StonePanel.png,texture,1024,1024,BC7,2098048
+trial,Assets/_Project/Art/BattleUI/Resources/BattleUI/StoneButton.png,texture,1024,1013,RGBA32,8299392
+final1,Assets/_Project/Art/BattleUI/Resources/BattleUI/StonePanel.png,texture,1254,1254,RGBA32,12581024
+final1,Assets/_Project/Art/BattleUI/Resources/BattleUI/StoneButton.png,texture,1261,1247,RGBA32,12580632
+final2,Assets/_Project/Art/BattleUI/Resources/BattleUI/StonePanel.png,texture,1254,1254,RGBA32,12581024
+final2,Assets/_Project/Art/BattleUI/Resources/BattleUI/StoneButton.png,texture,1261,1247,RGBA32,12580632

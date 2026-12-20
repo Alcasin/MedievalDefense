@@ -29,7 +29,7 @@ namespace MedievalDefense.Tests.PlayMode
         {
             usedHeadlessRaycastFallback = false;
             Screen.SetResolution(1080, 1920, false);
-            SceneManager.LoadScene("M6_TowerUpgrades");
+            DevelopmentScenes.Load("M6_TowerUpgrades");
             yield return null;
             Canvas.ForceUpdateCanvases();
         }

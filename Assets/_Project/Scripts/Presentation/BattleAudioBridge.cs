@@ -23,6 +23,7 @@ namespace MedievalDefense.Presentation
             session = gameplay.Session;
             gameplay.TowerChosen += OnTowerChosen;
             audioSystem = GameAudio.Ensure();
+            gameplay.Retrying += audioSystem.StopBattleEffects;
             audioSystem.SetMusic(GameAudio.RegionMusic(campaign.LevelId));
             session.StateChanged += OnState;
             session.TowerPurchased += OnPurchased;
@@ -122,7 +123,11 @@ namespace MedievalDefense.Presentation
             if (session == null) return;
             if (audioSystem != null) audioSystem.StopCue(AudioCue.Inferno);
             session.StateChanged -= OnState;
-            if (gameplay != null) gameplay.TowerChosen -= OnTowerChosen;
+            if (gameplay != null)
+            {
+                gameplay.TowerChosen -= OnTowerChosen;
+                if (audioSystem != null) gameplay.Retrying -= audioSystem.StopBattleEffects;
+            }
             session.TowerPurchased -= OnPurchased;
             session.TowerUpgraded -= OnUpgraded;
             session.Combat.ProjectileLaunched -= OnLaunch;

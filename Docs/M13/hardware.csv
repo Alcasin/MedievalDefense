@@ -1,0 +1,2 @@
+unity,os,cpu,threads,ram_mb,gpu,vram_mb,api,driver,screen_w,screen_h,timer_hz,output_hz
+6000.3.8f1,Windows 11  (10.0.26300),13th Gen Intel(R) Core(TM) i5-13500H,16,16176,NVIDIA GeForce RTX 4060 Laptop GPU,7956,Direct3D11,Direct3D 11.0 [level 11.1],640,480,10000000,48000

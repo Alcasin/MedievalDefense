@@ -69,13 +69,6 @@ namespace MedievalDefense.Editor
                 if (text.text.StartsWith("MEDIEVAL DEFENSE")) text.text = "MEDIEVAL DEFENSE  /  ADVANCED COMBAT";
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, M4)) throw new System.InvalidOperationException("Could not save M4 scene.");
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene("Assets/_Project/Scenes/M0_Foundation.unity", true),
-                new EditorBuildSettingsScene("Assets/_Project/Scenes/M1_RouteAndEnemy.unity", true),
-                new EditorBuildSettingsScene("Assets/_Project/Scenes/M2_TowerPlacementAndCombat.unity", true),
-                new EditorBuildSettingsScene(m3, true), new EditorBuildSettingsScene(M4, true)
-            };
             AssetDatabase.SaveAssets();
             Debug.Log("M4 advanced combat scene generated: " + M4);
         }

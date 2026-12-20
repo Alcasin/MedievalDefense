@@ -139,15 +139,6 @@ namespace MedievalDefense.Editor
             else if (!yaml.Contains(reference))
                 throw new InvalidOperationException("Copied M5 scene has an unexpected level reference.");
             AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
-            var existing = EditorBuildSettings.scenes;
-            bool registered = Array.Exists(existing, entry => entry.path == ScenePath);
-            if (!registered)
-            {
-                var buildScenes = new EditorBuildSettingsScene[existing.Length + 1];
-                Array.Copy(existing, buildScenes, existing.Length);
-                buildScenes[existing.Length] = new EditorBuildSettingsScene(ScenePath, true);
-                EditorBuildSettings.scenes = buildScenes;
-            }
             AssetDatabase.SaveAssets();
             Debug.Log("M5 enemy roster scene generated: " + ScenePath);
         }

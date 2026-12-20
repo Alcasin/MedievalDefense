@@ -14,7 +14,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private static IEnumerator Load()
         {
-            SceneManager.LoadScene("M2_TowerPlacementAndCombat");
+            DevelopmentScenes.Load("M2_TowerPlacementAndCombat");
             yield return null;
         }
 

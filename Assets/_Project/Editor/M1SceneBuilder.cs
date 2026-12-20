@@ -66,7 +66,6 @@ namespace MedievalDefense.Editor
             MakeButton(controls.transform, font, "RESET", 2, 1, controller.ResetSession);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, M1)) throw new System.InvalidOperationException("Could not save M1 scene.");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(M0, true), new EditorBuildSettingsScene(M1, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("M1 route and enemy scene generated: " + M1);
         }

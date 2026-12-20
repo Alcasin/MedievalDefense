@@ -37,7 +37,7 @@ namespace MedievalDefense.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            SceneManager.LoadScene("M6_TowerUpgrades"); yield return null;
+            DevelopmentScenes.Load("M6_TowerUpgrades"); yield return null;
             CampaignRuntime.ResetForTests(null);
             TutorialPreferences.ConfigureForTests(null);
             if (Directory.Exists(directory) && Path.GetFileName(directory).StartsWith("MedievalDefense-M7-Play-", StringComparison.Ordinal))
@@ -830,6 +830,208 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsNull(Gameplay.PendingTower);
             Battle.ReturnToCampaign(); yield return null;
             Assert.IsNotNull(Selection); Assert.AreEqual(0, CampaignRuntime.Progression.TotalStars);
+        }
+
+        [UnityTest]
+        public IEnumerator PortraitFieldsAndEdgeInputCoverEveryMapAndTower()
+        {
+            var levels = CampaignRuntime.Progression.OrderedLevels;
+            for (int i = 0; i < 11; i++)
+                Assert.IsTrue(CampaignRuntime.Progression.TryRecordVictory(levels[i].LevelId,
+                    Guid.NewGuid().ToString("N"), 20, 20, out _));
+            TowerStats[] families = null;
+            for (int i = 11; i >= 0; i--)
+            {
+                Assert.IsTrue(Selection.Launch(levels[i].LevelId));
+                yield return null;
+                var game = Gameplay;
+                if (families == null)
+                    families = Array.ConvertAll(game.ActiveLevel.AvailableTowers, tower => tower.ToStats());
+                Assert.AreEqual(7, families.Length);
+                var field = game.ActiveMap.Battlefield;
+                var camera = UnityEngine.Object.FindFirstObjectByType<Camera>();
+                var canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+                canvas.GetComponent<CanvasScaler>().enabled = false;
+                game.Session.Wallet.TryCredit(10000, "edge");
+                var edges = new Vector2[4];
+                foreach (var stats in families)
+                {
+                    int count = 0;
+                    for (int y = -67; y <= 73; y++)
+                    for (int x = -51; x <= 51; x++)
+                    {
+                        var pos = new Vector2(x * .05f, y * .05f);
+                        if (game.Session.Combat.CheckPlacement(stats, pos) != PlacementFailure.None) continue;
+                        float radius = stats.FootprintRadius;
+                        if (pos.x - radius < field.xMin - .0001f || pos.y - radius < field.yMin - .0001f ||
+                            pos.x + radius > field.xMax + .0001f || pos.y + radius > field.yMax + .0001f)
+                            Assert.Fail(stats.Id + " outside " + field);
+                        if (stats.Id == game.Archer.TowerId)
+                        {
+                            if (count == 0 || pos.x < edges[0].x) edges[0] = pos;
+                            if (count == 0 || pos.x > edges[1].x) edges[1] = pos;
+                            if (count == 0 || pos.y < edges[2].y) edges[2] = pos;
+                            if (count == 0 || pos.y > edges[3].y) edges[3] = pos;
+                        }
+                        count++;
+                    }
+                    Assert.Positive(count);
+                }
+                // The orthographic projection is affine. Containing the complete field
+                // contains every footprint above, including between sample points.
+                foreach (int height in new[] { 1920, 2340, 2400 })
+                {
+                    var target = RenderTexture.GetTemporary(1080, height, 24);
+                    try
+                    {
+                        camera.targetTexture = target;
+                        camera.aspect = 1080f / height;
+                        canvas.scaleFactor = Mathf.Sqrt(height / 1920f);
+                        game.SimulateFrame(0);
+                        var min = camera.WorldToViewportPoint(field.min);
+                        var max = camera.WorldToViewportPoint(field.max);
+                        Assert.Greater(min.x, 0);
+                        Assert.Less(max.x, 1);
+                        Assert.Greater(min.y * height, 410 * canvas.scaleFactor);
+                        Assert.Less(max.y * height, height - 326 * canvas.scaleFactor);
+                        for (int edge = 0; edge < 4; edge++)
+                        {
+                            Vector2 pixel = camera.WorldToScreenPoint(edges[edge]);
+                            game.ChooseTower(game.Archer);
+                            game.ProposeAtScreen(pixel);
+                            Assert.Less(Vector2.Distance(game.ProposedPosition, edges[edge]), .0001f);
+                            var shader = Resources.Load<Shader>("BattlefieldClippedRange");
+                            Assert.AreSame(shader, GameObject.Find("Attack Range").GetComponent<LineRenderer>().sharedMaterial.shader);
+                            Assert.IsTrue(game.TryBeginPointer(edge));
+                            game.ReleasePointer(edge, pixel, true);
+                            game.SelectAtScreen(pixel);
+                            Assert.IsNotNull(game.SelectedTower, levels[i].LevelId + " " + edges[edge]);
+                            Assert.AreSame(shader, GameObject.Find("Selected Range").GetComponent<LineRenderer>().sharedMaterial.shader);
+                            Assert.IsTrue(game.SellSelectedTower());
+                        }
+                        game.ChooseTower(game.Archer);
+                        game.ProposeAtScreen(camera.WorldToScreenPoint(field.min));
+                        Assert.IsFalse(game.ConfirmPlacement());
+                        game.CancelPlacement();
+                    }
+                    finally
+                    {
+                        camera.targetTexture = null;
+                        camera.ResetAspect();
+                        RenderTexture.ReleaseTemporary(target);
+                    }
+                }
+                Battle.ReturnToCampaign();
+                yield return null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StableHudReusesTextAndTracksLiveBattleValues()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01"));
+            yield return null;
+            var game = Gameplay;
+            var session = game.Session;
+            var hud = Array.Find(UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None),
+                t => t.text.Contains("ENEMIES "));
+            var card = Array.Find(UnityEngine.Object.FindObjectsByType<TowerShopDragSource>(FindObjectsSortMode.None),
+                t => t.Definition == game.Archer).GetComponentInChildren<Text>();
+            var original = hud.text;
+            int writes = 0;
+            hud.RegisterDirtyVerticesCallback(() => writes++);
+            card.RegisterDirtyVerticesCallback(() => writes++);
+            for (int i = 0; i < 20; i++) game.SimulateFrame(0);
+            Assert.AreSame(original, hud.text);
+            Assert.Zero(writes);
+            Assert.IsTrue(session.Wallet.TrySpend(session.Wallet.Current, "empty"));
+            game.SimulateFrame(0);
+            StringAssert.Contains("GOLD 0", hud.text);
+            StringAssert.Contains("#FF7777", card.text);
+            session.Wallet.TryCredit(500, "credit");
+            game.SimulateFrame(0);
+            StringAssert.DoesNotContain("#FF7777", card.text);
+            SpendGreenlandsGold(0);
+            Assert.IsTrue(session.StartWave());
+            bool fired = false;
+            for (int i = 0; i < 600 && session.State == LevelState.Combat; i++)
+            {
+                game.SimulateFrame(1f / 30);
+                StringAssert.Contains($"ENEMIES {session.Enemies.ActiveCount}  •  SHOTS {session.Combat.ActiveProjectileCount}", hud.text);
+                StringAssert.Contains($"WAVE {session.CurrentWaveNumber}/", hud.text);
+                if (session.Combat.ActiveProjectileCount > 0) fired = true;
+            }
+            Assert.IsTrue(fired);
+            Battle.Retry();
+            StringAssert.Contains("PREPARATION", hud.text);
+            StringAssert.Contains("GOLD " + session.Wallet.Current, hud.text);
+            StringAssert.DoesNotContain("#FF7777", card.text);
+        }
+
+        [UnityTest]
+        public IEnumerator CombatLinePoolResetsAndReleasesAcrossAttempts()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01"));
+            yield return null;
+            var game = Gameplay;
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var arc = (Action<Vector2, Vector2>)Delegate.CreateDelegate(typeof(Action<Vector2, Vector2>),
+                game, typeof(M3GameController).GetMethod("OnChainJumped", flags));
+            var ring = (Action<Vector2, float, AttackBehavior>)Delegate.CreateDelegate(typeof(Action<Vector2, float, AttackBehavior>),
+                game, typeof(M3GameController).GetMethod("OnAreaTriggered", flags));
+            Assert.IsTrue(game.Session.StartWave());
+            arc(Vector2.zero, Vector2.one);
+            var line = GameObject.Find("Tesla Arc").GetComponent<LineRenderer>();
+            var material = line.sharedMaterial;
+            Assert.IsTrue(game.Session.Pause());
+            game.SimulateFrame(1);
+            Assert.IsTrue(line.gameObject.activeSelf);
+            Assert.IsTrue(line.useWorldSpace);
+            game.Session.Resume();
+            for (int i = 0; i < 10; i++) game.SimulateFrame(.05f);
+            Assert.IsFalse(line.gameObject.activeSelf);
+            Assert.Zero(line.positionCount);
+            Assert.IsFalse(line.useWorldSpace);
+            ring(Vector2.one, 1, AttackBehavior.FrostBurst);
+            Assert.AreSame(line, GameObject.Find("Frost Burst").GetComponent<LineRenderer>());
+            Assert.IsTrue(line.loop);
+            Assert.AreEqual(48, line.positionCount);
+            Assert.AreSame(material, line.sharedMaterial);
+            for (int i = 0; i < 100; i++) arc(Vector2.one, Vector2.zero);
+            Assert.AreEqual(47, Array.FindAll(UnityEngine.Object.FindObjectsByType<LineRenderer>(FindObjectsSortMode.None),
+                l => l.name == "Tesla Arc").Length);
+            game.Session.Enemies.Castle.ApplyDamage(game.Session.Enemies.Castle.Maximum);
+            Assert.IsFalse(line.gameObject.activeSelf);
+            Assert.IsNull(GameObject.Find("Tesla Arc"));
+            Battle.Retry();
+            arc(Vector2.one, Vector2.zero);
+            Battle.Retry();
+            Assert.IsNull(GameObject.Find("Tesla Arc"));
+            Battle.ReturnToCampaign();
+            yield return null;
+            yield return null;
+            Assert.IsTrue(line == null && material == null);
+        }
+
+
+        [UnityTest]
+        public IEnumerator TerminalAudioStopsImmediatelyOnRetry()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01"));
+            yield return null;
+            var audio = GameAudio.Ensure();
+            foreach (bool win in new[] { false, true })
+            {
+                RunBattle(win);
+                string cue = win ? "Victory" : "Defeat";
+                var voice = Array.Find(audio.GetComponents<AudioSource>(), a => a.clip && a.clip.name == cue);
+                Assert.IsNotNull(voice);
+                Battle.Retry();
+                Assert.IsFalse(voice.isPlaying);
+                Assert.AreEqual("greenlands", audio.MusicId);
+                Assert.AreSame(audio, GameAudio.Ensure());
+                Assert.LessOrEqual(audio.ActiveVoiceCount, GameAudio.MaximumVoices);
+            }
         }
 
         [UnityTest]

@@ -1,0 +1,10 @@
+scenario,field,samples,total_ms,avg_ms,p50_ms,p95_ms,p99_ms,max_ms
+idleRender,editor_interval_ms,120,398.258,3.31882,2.784,6.1278,11.6955,11.8489
+idleRender,canvas_sync_ms,120,19.638,0.16365,0.1349,0.2292,0.4763,1.2401
+idleRender,camera_submit_ms,120,141.458,1.17881,0.99485,1.7932,3.5495,6.7793
+denseRender,editor_interval_ms,120,682.837,5.69031,5.20985,7.4759,24.081,28.2232
+denseRender,canvas_sync_ms,120,35.272,0.29393,0.2261,0.5688,0.9722,3.6449
+denseRender,camera_submit_ms,120,239.604,1.9967,1.7743,2.9703,5.3707,19.4914
+lateRender,editor_interval_ms,120,342.406,2.85338,2.3522,5.3059,8.2992,14.2134
+lateRender,canvas_sync_ms,120,16.08,0.134,0.10905,0.247,0.3704,0.9551
+lateRender,camera_submit_ms,120,131.092,1.09243,0.8301,2.603,4.0228,4.6918

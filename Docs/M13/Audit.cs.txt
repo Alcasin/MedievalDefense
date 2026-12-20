@@ -1,0 +1,360 @@
+        // Inserted inside the isolated CampaignPlayModeTests fixture by instrument.py.
+        static readonly string Output = Path.GetFullPath("../../M13A_Results/");
+        static long Stamp() => System.Diagnostics.Stopwatch.GetTimestamp();
+        static double Ms(long ticks) => ticks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+        static long Bytes() => GC.GetAllocatedBytesForCurrentThread();
+        static long Native(UnityEngine.Object o) => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o);
+        static T[] All<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>();
+        static T[] Live<T>() where T : UnityEngine.Object =>
+            UnityEngine.Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+        static void Row(string table, params object[] values)
+        {
+            File.AppendAllText(Output+table+".csv",string.Join(",", Array.ConvertAll(values,
+                v => Convert.ToString(v,System.Globalization.CultureInfo.InvariantCulture).Replace(',',' ')))+"\n");
+        }
+        static void Init(string table,string columns) => File.WriteAllText(Output+table+".csv",columns+"\n");
+        static void Snapshot(string state)
+        {
+            GC.Collect();
+            long managed = UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong();
+            long total = UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong();
+            var textures = All<Texture2D>();
+            var clips = All<AudioClip>();
+            long textureBytes=0, clipBytes=0;
+            foreach(var t in textures) textureBytes+=Native(t);
+            foreach(var c in clips) clipBytes+=Native(c);
+            var audio = GameAudio.Ensure();
+            int flames=0;
+            foreach(var s in audio.GetComponents<AudioSource>())
+                if (s.loop && s.clip && s.clip.name=="Inferno") flames++;
+            var g=Gameplay;
+            Row("memory",state,managed,total,textures.Length,textureBytes,clips.Length,clipBytes,
+                All<Sprite>().Length,All<Material>().Length,Live<GameAudio>().Length,
+                audio.GetComponents<AudioSource>().Length,audio.ActiveVoiceCount,flames,audio.MusicId,
+                Live<M3GameController>().Length,Live<BattleAudioBridge>().Length,Live<SpriteRenderer>().Length,
+                Live<LineRenderer>().Length,Live<GameObject>().Length,g?g.Session.Combat.ActiveProjectileCount:0,
+                g?g.Session.Enemies.ActiveCount:0,g?g.Session.Combat.ActiveTowerCount:0);
+        }
+        static void Scopes(string name,int frames)
+        {
+            AuditScope.Enabled=false;
+            for(int i=0;i<AuditScope.Names.Length;i++)
+                if(AuditScope.Calls[i]>0) Row("scopes",name,frames,AuditScope.Names[i],AuditScope.Calls[i],
+                    Ms(AuditScope.Time[i]),AuditScope.Bytes[i]);
+        }
+        static void Measure(string name,LevelSession s,M3GameController game,int warm,int samples,float dt,bool combat=true)
+        {
+            for(int i=0;i<warm;i++) if(game) game.SimulateFrame(dt); else s.AdvanceFrame(dt);
+            var data = new (long time,long bytes,int ticks,int enemies,int towers,int shots,int ep,int pp,int voices)[samples];
+            var audio=GameAudio.Ensure();
+            AuditScope.Reset();
+            AuditScope.Enabled=true;
+            int n=0;
+            int events=0,dead=0,gold=0,impacts=0,shots=0,enemies=0;
+            for(;n<samples && (!combat || s.State==LevelState.Combat);n++)
+            {
+                long b=Bytes(), start=Stamp();
+                int ticks=game ? game.SimulateFrame(dt) : s.AdvanceFrame(dt);
+                long elapsed=Stamp()-start,bytes=Bytes()-b;
+                if(game)
+                {
+                    var v=game.AuditViews();
+                    events=Math.Max(events,v.events); dead=Math.Max(dead,v.dead); gold=Math.Max(gold,v.gold);
+                    impacts=Math.Max(impacts,v.idleImpacts); shots=Math.Max(shots,v.idleShots); enemies=Math.Max(enemies,v.idleEnemies);
+                }
+                data[n]=(elapsed,bytes,ticks,s.Enemies.ActiveCount,s.Combat.ActiveTowerCount,
+                    s.Combat.ActiveProjectileCount,s.Enemies.Pool.Capacity,s.Combat.ProjectilePool.Capacity,audio.ActiveVoiceCount);
+            }
+            Scopes(name,n);
+            Row("view_peaks",name,events,dead,gold,impacts,shots,enemies);
+            for(int i=0;i<n;i++)
+            {
+                var d=data[i];
+                Row("frames",name,s.Clock.Speed,dt,warm,i,Ms(d.time),d.bytes,d.ticks,d.enemies,d.towers,d.shots,d.ep,d.pp,d.voices);
+            }
+        }
+        static void Layout(string name)
+        {
+            var cam=UnityEngine.Object.FindFirstObjectByType<Camera>();
+            var canvas=UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            var mode=canvas.renderMode;
+            var scaler=canvas.GetComponent<CanvasScaler>();
+            float scale=canvas.scaleFactor;
+            if(scaler) scaler.enabled=false;
+            var camera=canvas.worldCamera;
+            int order=canvas.sortingOrder;
+            float plane=canvas.planeDistance;
+            var old=RenderTexture.active;
+            foreach(int height in new[]{1920,2340,2400})
+            {
+                var target=RenderTexture.GetTemporary(1080,height,24);
+                cam.targetTexture=target;
+                cam.aspect=1080f/height;
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.scaleFactor=Mathf.Sqrt(height/1920f);
+                canvas.worldCamera=cam;
+                canvas.planeDistance=1;
+                canvas.sortingOrder=200;
+                Canvas.ForceUpdateCanvases();
+                if(Gameplay) Gameplay.SimulateFrame(0);
+                Canvas.ForceUpdateCanvases();
+                cam.Render();
+                var sprites=Live<SpriteRenderer>();
+                var lines=Live<LineRenderer>();
+                var textures=new HashSet<Texture>();
+                var materials=new HashSet<Material>();
+                foreach(var r in sprites) if(r.enabled && r.sprite) {textures.Add(r.sprite.texture); materials.Add(r.sharedMaterial);}
+                foreach(var r in lines) if(r.enabled) materials.Add(r.sharedMaterial);
+                int blocked=0,off=0,controls=0;
+                var eventData=new PointerEventData(EventSystem.current);
+                var hits=new List<RaycastResult>();
+                foreach(var button in canvas.GetComponentsInChildren<Button>())
+                {
+                    if(!button.IsInteractable()) continue;
+                    controls++;
+                    var rect=(RectTransform)button.transform;
+                    var p=RectTransformUtility.WorldToScreenPoint(cam,rect.TransformPoint(rect.rect.center));
+                    if(p.x<0 || p.x>1080 || p.y<0 || p.y>height) off++;
+                    eventData.position=p;
+                    hits.Clear();
+                    EventSystem.current.RaycastAll(eventData,hits);
+                    if(hits.Count==0 || hits[0].gameObject.GetComponentInParent<Button>()!=button)
+                    {
+                        blocked++;
+                        Row("pointers",name,height,button.name,hits.Count==0?"missing":hits[0].gameObject.name,p.x,p.y);
+                    }
+                }
+                Row("layout",name,height,sprites.Length,lines.Length,textures.Count,materials.Count,controls,off,blocked,
+                    UnityEditor.UnityStats.batches,UnityEditor.UnityStats.drawCalls,UnityEditor.UnityStats.setPassCalls);
+                RenderTexture.active=target;
+                var tex=new Texture2D(1080,height,TextureFormat.RGB24,false);
+                tex.ReadPixels(new Rect(0,0,1080,height),0,0); tex.Apply();
+                File.WriteAllBytes(Output+name+"-"+height+".png",tex.EncodeToPNG());
+                UnityEngine.Object.Destroy(tex);
+                RenderTexture.active=old;
+                cam.targetTexture=null;
+                cam.ResetAspect();
+                canvas.renderMode=mode;
+                canvas.worldCamera=camera;
+                canvas.planeDistance=plane;
+                canvas.sortingOrder=order;
+                RenderTexture.ReleaseTemporary(target);
+            }
+            canvas.scaleFactor=scale;
+            if(scaler) scaler.enabled=true;
+            Canvas.ForceUpdateCanvases();
+        }
+        static void Upgrade(LevelSession s,TowerRuntime tower,string path,int destination)
+        {
+            while(tower.Level<destination)
+            {
+                int level=tower.Level+1;
+                string id=tower.Stats.Id+"_l"+level+(level>=4?path.ToLowerInvariant():"");
+                Assert.IsTrue(s.TryUpgrade(tower,tower.Level,tower.Path,id,out _));
+            }
+        }
+        static void Stress()
+        {
+            STRESS_SETUP
+            Measure("stress",session,null,0,180,1f/30);
+            Debug.Log("M13 stress peak "+peakConcurrent);
+            session.Retry();
+        }
+        static IEnumerator Stream(string name, M3GameController game)
+        {
+            var cam=UnityEngine.Object.FindFirstObjectByType<Camera>();
+            var canvas=UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            var target=RenderTexture.GetTemporary(1080,1920,24);
+            cam.targetTexture=target;
+            cam.aspect=1080f/1920;
+            var plane=canvas.planeDistance;
+            var camera=canvas.worldCamera;
+            var order=canvas.sortingOrder;
+            canvas.renderMode=RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera=cam;
+            canvas.planeDistance=1;
+            canvas.sortingOrder=200;
+            using var main=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal,"Main Thread",1);
+            using var batches=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Batches Count",1);
+            using var draws=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count",1);
+            using var gc=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory,"GC Allocated In Frame",1);
+            var s=game.Session;
+            var rows=new List<object[]>(120);
+            long last=Stamp();
+            AuditScope.Reset();
+            for(int i=-20;i<120;i++)
+            {
+                if(i==0){AuditScope.Reset(); AuditScope.Enabled=true;}
+                long t=Stamp();
+                Canvas.ForceUpdateCanvases();
+                long t2=Stamp();
+                cam.Render();
+                long t3=Stamp();
+                if(i>=0) rows.Add(new object[]{name,i,s.Clock.Speed,s.Clock.TotalTicks,s.Enemies.ActiveCount,s.Combat.ActiveTowerCount,
+                    s.Combat.ActiveProjectileCount,GameAudio.Ensure().ActiveVoiceCount,Ms(t-last),Ms(t2-t),Ms(t3-t2),
+                    main.Valid?main.LastValue:-1,gc.Valid?gc.LastValue:-1,batches.Valid?batches.LastValue:-1,draws.Valid?draws.LastValue:-1,
+                    UnityEditor.UnityStats.batches,UnityEditor.UnityStats.drawCalls});
+                last=t;
+                yield return null;
+            }
+            Scopes(name,rows.Count);
+            foreach(var row in rows) Row("stream",row);
+            cam.targetTexture=null;
+            cam.ResetAspect();
+            canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+            canvas.worldCamera=camera; canvas.sortingOrder=order; canvas.planeDistance=plane;
+            RenderTexture.ReleaseTemporary(target);
+        }
+        static void Assets()
+        {
+            Init("loaded","asset,type,width_or_samples,height_or_channels,format,bytes");
+            foreach(var t in All<Texture2D>())
+            {
+                string path=UnityEditor.AssetDatabase.GetAssetPath(t);
+                if(path.StartsWith("Assets/_Project")) Row("loaded",path,"texture",t.width,t.height,t.format,Native(t));
+            }
+            foreach(var clip in All<AudioClip>())
+            {
+                string path=UnityEditor.AssetDatabase.GetAssetPath(clip);
+                if(path.StartsWith("Assets/_Project")) Row("loaded",path,"clip",clip.samples,clip.channels,clip.loadType,Native(clip));
+            }
+        }
+        static void Transition(string label,Action action)
+        {
+            long b=Bytes(), t=Stamp();
+            action();
+            long elapsed=Stamp()-t,bytes=Bytes()-b;
+            Row("switches",label,Ms(elapsed),bytes);
+        }
+
+        [UnityTest]
+        public IEnumerator M13Audit()
+        {
+            Init("frames","scenario,speed,step_s,warmup_frames,frame,ms,bytes,ticks,enemies,towers,projectiles,enemy_capacity,projectile_capacity,voices");
+            Init("scopes","scenario,frames,scope,calls,inclusive_ms,inclusive_bytes");
+            Init("view_peaks","scenario,timed,death,gold,free_impacts,free_shots,free_enemies");
+            Init("switches","transition,request_ms,request_bytes");
+            Init("memory","state,managed_bytes,unity_allocated_bytes,textures,texture_bytes,clips,clip_bytes,sprites,materials,managers,audio_sources,voices,inferno_loops,music,controllers,bridges,active_sprites,active_lines,active_objects,projectiles,enemies,towers");
+            Init("stream","scenario,frame,speed,total_ticks,enemies,towers,shots,voices,editor_interval_ms,canvas_sync_ms,camera_submit_ms,main_ns,gc_bytes,batches,draws,editor_batches,editor_draws");
+            Init("layout","state,height,sprites,lines,unique_sprite_textures,unique_world_materials,buttons,offscreen,misses,batches,draws,setpass");
+            Init("pointers","state,height,button,hit,x,y");
+            Init("hardware","unity,os,cpu,threads,ram_mb,gpu,vram_mb,api,driver,screen_w,screen_h,timer_hz,output_hz");
+            Row("hardware",UnityEngine.Application.unityVersion,SystemInfo.operatingSystem,SystemInfo.processorType,SystemInfo.processorCount,
+                SystemInfo.systemMemorySize,SystemInfo.graphicsDeviceName,SystemInfo.graphicsMemorySize,SystemInfo.graphicsDeviceType,
+                SystemInfo.graphicsDeviceVersion,Screen.width,Screen.height,System.Diagnostics.Stopwatch.Frequency,AudioSettings.outputSampleRate);
+            var progress=CampaignRuntime.Progression;
+            Init("loops","cycle,action,until_two_yields_ms,managed_delta_bytes");
+            Snapshot("firstMenu");
+            for(int i=0;i<11;i++)
+                Assert.IsTrue(progress.TryRecordVictory(progress.OrderedLevels[i].LevelId,Guid.NewGuid().ToString("N"),20,20,out _));
+            Assert.IsTrue(Selection.ReplayTutorial()); yield return null; yield return null;
+            Layout("tutorial");
+            Battle.ReturnToCampaign(); yield return null; yield return null;
+            TutorialPreferences.SkipAll();
+            Layout("menu");
+            Assert.IsTrue(Selection.Launch("greenlands_03")); yield return null; yield return null;
+            var game=Gameplay;
+            var s=game.Session;
+            Measure("idle",s,game,120,600,1f/60,false);
+            yield return Stream("idleRender",game);
+            SpendGreenlandsGold(0);
+            Assert.IsTrue(s.StartWave());
+            Measure("early",s,game,120,600,1f/60);
+            if(s.Pause())
+            {
+                double clock=s.Clock.SimulationTime;
+                Measure("pause",s,game,30,180,1f/60,false);
+                Assert.AreEqual(clock,s.Clock.SimulationTime);
+                s.Resume();
+            }
+            Battle.Retry();
+            RunBattle(false); Layout("defeat"); Snapshot("defeat");
+            Battle.ReturnToCampaign(); yield return null; yield return null;
+            Assert.IsTrue(Selection.Launch("ashlands_04")); yield return null; yield return null;
+            game=Gameplay; s=game.Session;
+            Layout("shop");
+            var audioButton=GameObject.Find("Audio Settings").GetComponent<Button>();
+            audioButton.onClick.Invoke(); Layout("audio"); audioButton.onClick.Invoke();
+            SpendAshlandsGold(0);
+            var first=s.Combat.Towers[0];
+            game.SelectTowerAt(first.Position); Layout("management");
+            s.Wallet.TryCredit(10000,"auditLayout");
+            Upgrade(s,first,"A",3); game.SimulateFrame(.2f); Layout("branch");
+            game.CloseTowerManagement();
+            game.ChooseTower(game.Archer); game.ProposeAtWorld(new Vector2(-2.25f,.5f)); Layout("preview");
+            Battle.Retry();
+            SpendAshlandsGold(0);
+            for(int i=0;i<s.TotalWaves;i++)
+            {
+                s.SetSpeed(i==16?1:i==17?2:3);
+                Assert.IsTrue(s.StartWave());
+                if(i>=16)
+                {
+                    Measure("wave"+(i+1),s,game,30,5000,1f/60);
+                }
+                else
+                    for(int j=0;s.State==LevelState.Combat && j<4000;j++) game.SimulateFrame(.1f);
+                if(s.State==LevelState.Preparation) SpendAshlandsGold(i+1);
+            }
+            Assert.AreEqual(LevelState.Victory,s.State);
+            Layout("complete"); Snapshot("complete");
+            Battle.Retry();
+            s.Wallet.TryCredit(50000,"dense");
+            SpendAshlandsGold(0);
+            foreach(var tower in s.Combat.Towers) Upgrade(s,tower,"A",5);
+            var types=new Dictionary<string,EnemyStats>();
+            foreach(var w in game.ActiveLevel.Waves)
+                foreach(var group in w.Groups) types[group.Enemy.EnemyId]=group.Enemy.ToStats();
+            int phaseCount=0;
+            s.Enemies.BossPhaseChanged+=(lease,phase)=>phaseCount++;
+            void Fill()
+            {
+                s.SetSpeed(3); s.StartWave();
+                foreach(var stats in types.Values)
+                    for(int j=0;j<(stats.IsBoss?1:12);j++) s.Enemies.Spawn(j%2,stats);
+            }
+            Fill();
+            Measure("dense",s,game,8,240,1f/60);
+            Debug.Log("M13 phases "+phaseCount+" families "+types.Count);
+            Snapshot("dense");
+            Battle.Retry();
+            s.Wallet.TryCredit(50000,"dense");
+            SpendAshlandsGold(0);
+            foreach(var tower in s.Combat.Towers) Upgrade(s,tower,"B",5);
+            Fill();
+            game.SimulateFrame(.2f); Layout("boss");
+            yield return Stream("denseRender",game);
+            Snapshot("denseRender");
+            Assets();
+            Battle.ReturnToCampaign(); yield return null; yield return null;
+            Snapshot("afterDense");
+            for(int i=0;i<6;i++)
+            {
+                long when=Stamp(), heap=Bytes();
+                Transition("launch"+i,()=>Selection.Launch("greenlands_01")); yield return null; yield return null;
+                Row("loops",i,"launch",Ms(Stamp()-when),Bytes()-heap);
+                game=Gameplay;
+                Measure("init"+i,game.Session,game,0,1,0,false);
+                SpendGreenlandsGold(0); game.Session.StartWave();
+                for(int j=0;j<45;j++)game.SimulateFrame(.1f);
+                Snapshot("battle"+i);
+                when=Stamp(); heap=Bytes();
+                Transition("retry"+i,Battle.Retry); yield return null; yield return null;
+                Row("loops",i,"retry",Ms(Stamp()-when),Bytes()-heap);
+                Snapshot("retry"+i);
+                RunBattle(true);
+                if(i==0) Layout("victory");
+                when=Stamp(); heap=Bytes();
+                Transition("next"+i,Battle.NextLevel); yield return null; yield return null;
+                Row("loops",i,"next",Ms(Stamp()-when),Bytes()-heap);
+                Assert.AreEqual("greenlands_02",Battle.LevelId);
+                Snapshot("next"+i);
+                when=Stamp(); heap=Bytes();
+                Transition("return"+i,Battle.ReturnToCampaign); yield return null; yield return null;
+                Row("loops",i,"return",Ms(Stamp()-when),Bytes()-heap);
+                Assert.IsTrue(game==null);
+                Snapshot("menu"+i);
+            }
+            SceneManager.LoadScene("M6_TowerUpgrades"); yield return null;
+            Stress();
+        }

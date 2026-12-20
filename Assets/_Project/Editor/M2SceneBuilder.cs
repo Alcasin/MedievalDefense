@@ -111,7 +111,6 @@ namespace MedievalDefense.Editor
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene, M2)) throw new System.InvalidOperationException("Could not save M2 scene.");
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(M0, true), new EditorBuildSettingsScene(M1, true), new EditorBuildSettingsScene(M2, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("M2 tower and combat scene generated: " + M2);
         }

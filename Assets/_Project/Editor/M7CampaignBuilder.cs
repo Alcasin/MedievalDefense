@@ -334,13 +334,20 @@ namespace MedievalDefense.Editor
             rect.anchoredPosition = new Vector2(x, 22);
         }
 
-        private static void RegisterScenes()
+        public static EditorBuildSettingsScene[] ProductionScenes() => new[]
         {
-            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            foreach (var path in new[] { SelectionScene, BattleScene })
-                if (!scenes.Exists(scene => scene.path == path)) scenes.Add(new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
+            new EditorBuildSettingsScene(SelectionScene, true),
+            new EditorBuildSettingsScene(BattleScene, true),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M0_Foundation.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M1_RouteAndEnemy.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M2_TowerPlacementAndCombat.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M3_WavesEconomyVerticalSlice.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M4_AdvancedCombat.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M5_EnemyRoster.unity", false),
+            new EditorBuildSettingsScene("Assets/_Project/Scenes/M6_TowerUpgrades.unity", false),
+        };
+
+        private static void RegisterScenes() => EditorBuildSettings.scenes = ProductionScenes();
 
         private static void EnsureCampaignReference(string scenePath)
         {

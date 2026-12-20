@@ -1,0 +1,8 @@
+suite,result,total,passed,failed,skipped,seconds
+BaselineEditMode,Passed,139,139,0,0,4.3867396
+BaselinePlayMode,Passed,103,103,0,0,74.9730631
+CalibratedPlayMode,Passed,1,1,0,0,2.7009734
+LatePlayMode,Passed,1,1,0,0,7.618405
+ProbePlayMode,Passed,1,1,0,0,31.2205919
+RatesPlayMode,Passed,1,1,0,0,2.0012503
+VerifyPlayMode,Passed,1,1,0,0,2.5801853

@@ -14,7 +14,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private static IEnumerator Load()
         {
-            SceneManager.LoadScene("M4_AdvancedCombat");
+            DevelopmentScenes.Load("M4_AdvancedCombat");
             yield return null;
         }
 

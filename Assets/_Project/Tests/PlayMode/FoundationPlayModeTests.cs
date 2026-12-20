@@ -13,7 +13,7 @@ namespace MedievalDefense.Tests.PlayMode
         [UnityTest]
         public IEnumerator FoundationLoadsWithWorkingUiAndInputModule()
         {
-            SceneManager.LoadScene("M0_Foundation");
+            DevelopmentScenes.Load("M0_Foundation");
             yield return null;
             var canvas = Object.FindFirstObjectByType<Canvas>();
             Assert.IsNotNull(canvas);

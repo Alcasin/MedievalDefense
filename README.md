@@ -1,5 +1,11 @@
 # MedievalDefense
 
+## Campaign startup and M13-B validation
+
+Open [Campaign Selection](Assets/_Project/Scenes/M7_CampaignSelection.unity) to play. The production scene list starts there and includes only the reusable Campaign Battle scene alongside it. M0 through M6 remain available as Editor fixtures. Run their PlayMode tests in the Unity Editor.
+
+See the [performance audit](Docs/M13_Performance_Audit.md) and [optimization report](Docs/M13_Optimization_Report.md) for the profiling method, portrait checks, audio and effect lifecycles, and [comparison data](Docs/M13/Optimization). Editor measurements do not predict device frame rates.
+
 An offline portrait medieval fantasy tower defense project for Android / Google Play. The campaign content is complete through M8-C; **M9-C applies the approved regional boss health values**. Visuals are geometric placeholders.
 
 ## Balance audit

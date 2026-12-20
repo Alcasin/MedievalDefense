@@ -1,0 +1,26 @@
+case,level,matched_full_baseline_line,summary
+M8B_LOSS,frostlands_01,True,"M8B_LOSS frostlands_01 waves=1 kills=0 escaped=20 health=0/20 seconds1x=32,09997"
+M8B_LOSS,frostlands_02,True,"M8B_LOSS frostlands_02 waves=0 kills=0 escaped=16 health=0/20 seconds1x=26,39998"
+M8B_LOSS,frostlands_03,True,"M8B_LOSS frostlands_03 waves=0 kills=0 escaped=20 health=0/20 seconds1x=11,4"
+M8B_LOSS,frostlands_04,True,M8B_LOSS frostlands_04 waves=0 kills=0 escaped=20 health=0/20 seconds1x=12
+M8B_WIN,frostlands_01,True,"M8B_WIN frostlands_01 waves=12 towers=14 upgrades=9 kills=274 escaped=0 health=20/20 stars=3 earned=3915 spent=4624 remaining=691 goldBeforeFinal=128 seconds1x=153,0008 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 phases= shamanHaste=False trollRegenerated=False"
+M8B_WIN,frostlands_02,True,"M8B_WIN frostlands_02 waves=14 towers=14 upgrades=17 kills=306 escaped=0 health=20/20 stars=3 earned=5647 spent=6525 remaining=822 goldBeforeFinal=131 seconds1x=273,6011 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 phases= shamanHaste=False trollRegenerated=False"
+M8B_WIN,frostlands_03,True,"M8B_WIN frostlands_03 waves=15 towers=16 upgrades=16 kills=376 escaped=0 health=20/20 stars=3 earned=7288 spent=8494 remaining=894 goldBeforeFinal=118 seconds1x=183,0011 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 phases= shamanHaste=True trollRegenerated=True"
+M8B_WIN,frostlands_04,True,"M8B_WIN frostlands_04 waves=16 towers=13 upgrades=23 kills=456 escaped=0 health=20/20 stars=3 earned=9023 spent=10575 remaining=1048 goldBeforeFinal=159 seconds1x=210,3014 bossSeconds=12,30013 bossSpawned=1 bossKilled=1 bossReached=0 phases=Enraged,Berserk shamanHaste=True trollRegenerated=True"
+M8C_FULL_CAMPAIGN,campaign,True,M8C_FULL_CAMPAIGN waves=164 bossesKilled=3 stars=34 complete=True
+M8C_LOSS,ashlands_01,True,"M8C_LOSS ashlands_01 waves=0 kills=0 escaped=16 health=0/20 seconds1x=12,60001"
+M8C_LOSS,ashlands_02,True,"M8C_LOSS ashlands_02 waves=0 kills=0 escaped=16 health=0/20 seconds1x=15,00001"
+M8C_LOSS,ashlands_03,True,"M8C_LOSS ashlands_03 waves=0 kills=0 escaped=16 health=0/20 seconds1x=11,1"
+M8C_LOSS,ashlands_04,True,"M8C_LOSS ashlands_04 waves=0 kills=0 escaped=16 health=0/20 seconds1x=12,90001"
+M8C_WIN,ashlands_01,True,"M8C_WIN ashlands_01 waves=16 towers=14 upgrades=29 kills=484 escaped=1 health=18/20 stars=2 earned=9512 spent=11285 remaining=1127 goldBeforeFinal=179 seconds1x=197,7012 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 bossHasted=False phases= shamanHaste=True"
+M8C_WIN,ashlands_02,True,"M8C_WIN ashlands_02 waves=18 towers=14 upgrades=35 kills=586 escaped=0 health=20/20 stars=3 earned=11937 spent=13935 remaining=1302 goldBeforeFinal=169 seconds1x=273,3011 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 bossHasted=False phases= shamanHaste=True"
+M8C_WIN,ashlands_03,True,"M8C_WIN ashlands_03 waves=18 towers=13 upgrades=34 kills=630 escaped=0 health=20/20 stars=3 earned=13166 spent=15589 remaining=1277 goldBeforeFinal=113 seconds1x=234,3016 bossSeconds=-1 bossSpawned=0 bossKilled=0 bossReached=0 bossHasted=False phases= shamanHaste=True"
+M8C_WIN,ashlands_04,True,"M8C_WIN ashlands_04 waves=20 towers=12 upgrades=42 kills=776 escaped=4 health=14/20 stars=2 earned=16373 spent=18895 remaining=1778 goldBeforeFinal=370 seconds1x=300,6 bossSeconds=13,49945 bossSpawned=1 bossKilled=1 bossReached=0 bossHasted=False phases=Enraged,Berserk shamanHaste=True"
+M8_LOSS,greenlands_01,True,M8_LOSS greenlands_01 waves=2 kills=0 escaped=20 health=0/20
+M8_LOSS,greenlands_02,True,M8_LOSS greenlands_02 waves=1 kills=0 escaped=20 health=0/20
+M8_LOSS,greenlands_03,True,M8_LOSS greenlands_03 waves=1 kills=0 escaped=19 health=0/20
+M8_LOSS,greenlands_04,True,M8_LOSS greenlands_04 waves=0 kills=0 escaped=20 health=0/20
+M8_WIN,greenlands_01,True,M8_WIN greenlands_01 waves=5 kills=52 escaped=0 health=20/20 stars=3 goldEarned=725 goldSpent=800 goldRemaining=250 bossKilled=0
+M8_WIN,greenlands_02,True,M8_WIN greenlands_02 waves=8 kills=131 escaped=0 health=20/20 stars=3 goldEarned=1403 goldSpent=1560 goldRemaining=343 bossKilled=0
+M8_WIN,greenlands_03,True,M8_WIN greenlands_03 waves=10 kills=191 escaped=0 health=20/20 stars=3 goldEarned=2613 goldSpent=2560 goldRemaining=753 bossKilled=0
+M8_WIN,greenlands_04,True,M8_WIN greenlands_04 waves=12 kills=295 escaped=0 health=20/20 stars=3 goldEarned=4292 goldSpent=2980 goldRemaining=2412 bossKilled=1

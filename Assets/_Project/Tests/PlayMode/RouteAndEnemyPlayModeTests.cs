@@ -12,7 +12,7 @@ namespace MedievalDefense.Tests.PlayMode
     {
         private IEnumerator LoadScene()
         {
-            SceneManager.LoadScene("M1_RouteAndEnemy");
+            DevelopmentScenes.Load("M1_RouteAndEnemy");
             yield return null;
         }
 

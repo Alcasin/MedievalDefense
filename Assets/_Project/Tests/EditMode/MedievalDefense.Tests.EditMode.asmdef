@@ -8,6 +8,7 @@
     "TestAssemblies"
   ],
   "references": [
+    "MedievalDefense.Editor",
     "MedievalDefense.Presentation",
     "Unity.InputSystem",
     "Unity.UGUI",

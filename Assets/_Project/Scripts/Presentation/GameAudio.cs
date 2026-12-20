@@ -133,6 +133,14 @@ namespace MedievalDefense.Presentation
             music.Stop(); music.clip = clip;
             if (clip != null) { music.volume = fade > 0 ? 0 : musicVolume * .38f; music.Play(); }
         }
+        // Explicit attempt reset only. Keep navigation, button feedback and the music crossfade.
+        public void StopBattleEffects()
+        {
+            foreach (var cue in clips.Keys)
+                if (cue != AudioCue.Ui && cue != AudioCue.Navigate) StopCue(cue);
+            nextDeath = 0;
+        }
+
         public void StopEffects()
         {
             for (int i = 0; i < MaximumVoices; i++) if (voices[i] != null) voices[i].Stop();

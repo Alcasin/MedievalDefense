@@ -318,13 +318,6 @@ namespace MedievalDefense.Editor
             if (yaml.Contains("level: {fileID: 0}")) File.WriteAllText(ScenePath, yaml.Replace("level: {fileID: 0}", reference));
             else if (!yaml.Contains(reference)) throw new InvalidOperationException("M6 scene level reference is invalid.");
             AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
-            var existing = EditorBuildSettings.scenes;
-            if (!Array.Exists(existing, entry => entry.path == ScenePath))
-            {
-                var updated = new EditorBuildSettingsScene[existing.Length + 1]; Array.Copy(existing, updated, existing.Length);
-                updated[existing.Length] = new EditorBuildSettingsScene(ScenePath, true);
-                EditorBuildSettings.scenes = updated;
-            }
         }
 
         private static RectTransform ContentPanel(Transform parent, string name)
