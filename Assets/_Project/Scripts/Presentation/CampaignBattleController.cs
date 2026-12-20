@@ -22,6 +22,17 @@ namespace MedievalDefense.Presentation
         private bool resultHandled;
         private CampaignMapView mapView;
         private TutorialBattleController tutorial;
+        private RewardedAds ads;
+        private Button bonusButton;
+        private Text bonusLabel;
+        private Image bonusFrame;
+        private string bonusOffer;
+        private RectTransform resultPanel;
+        private Vector2 resultSize;
+        private int authoredGold;
+        private string bonusDestination;
+        private bool requestedAd;
+        private bool navigating;
 
         public string LevelId => levelId;
         public int AttemptStars => attemptStars;
@@ -45,7 +56,10 @@ namespace MedievalDefense.Presentation
                 SceneManager.LoadScene("M7_CampaignSelection");
                 return;
             }
-            gameplay.ConfigureLevel(definition.Battle);
+            authoredGold = definition.Battle.StartingGold;
+            var bonus = CampaignRuntime.TakeBonus(levelId);
+            attemptId = bonus?.AttemptId ?? Guid.NewGuid().ToString("N");
+            gameplay.ConfigureLevel(definition.Battle, bonus?.Consume(levelId, attemptId, authoredGold) ?? 0);
             if (definition.Map != null)
             {
                 gameplay.ConfigureMap(definition.Map);
@@ -53,7 +67,8 @@ namespace MedievalDefense.Presentation
                 mapView.Show(definition.Map, gameplay.SquareSprite);
             }
             campaignTitle.text = definition.DisplayName + "  /  " + RegionName(levelId);
-            attemptId = Guid.NewGuid().ToString("N");
+            ads = RewardedAds.Ensure();
+            CreateBonusButton();
             nextButton.gameObject.SetActive(false);
             campaignResult.text = "";
             tutorial = gameObject.AddComponent<TutorialBattleController>();
@@ -71,6 +86,7 @@ namespace MedievalDefense.Presentation
         private void OnDestroy()
         {
             if (gameplay != null && gameplay.Session != null) gameplay.Session.StateChanged -= OnStateChanged;
+            CancelBonusRequest();
             if (mapView != null) mapView.Clear();
         }
 
@@ -98,28 +114,131 @@ namespace MedievalDefense.Presentation
                 nextButton.gameObject.SetActive(CampaignRuntime.Progression.NextLevelId(levelId) != null);
             }
             else { campaignResult.text = "No stars earned. Previous progress kept."; nextButton.gameObject.SetActive(false); }
+            bonusDestination = state == LevelState.Defeat ? levelId : CampaignRuntime.Progression.NextLevelId(levelId);
+            var bonusLevel = bonusDestination == null ? null : campaign.FindLevel(bonusDestination)?.Battle;
+            bonusButton.gameObject.SetActive(bonusLevel != null);
+            resultPanel.sizeDelta = bonusLevel == null ? resultSize : resultSize + new Vector2(0, 100);
+            if (bonusLevel != null)
+            {
+                int gold = BattleBonusAuthorization.CalculateGold(bonusLevel.StartingGold);
+                bonusOffer = (state == LevelState.Defeat ? "<b>▶ BONUS RETRY</b>" : "<b>▶ BONUS NEXT</b>") +
+                    $"\n<size=24>WATCH AD · +{gold} GOLD";
+                displayedReady = null;
+                UpdateBonusButton();
+            }
         }
 
-        public void Retry()
+        public void Retry() => Retry(null);
+
+        private void Retry(BattleBonusAuthorization bonus)
         {
-            attemptId = Guid.NewGuid().ToString("N"); resultHandled = false; attemptStars = 0;
+            if (navigating) return;
+            CancelBonusRequest();
+            attemptId = bonus?.AttemptId ?? Guid.NewGuid().ToString("N");
+            resultHandled = false;
+            attemptStars = 0;
+            bonusDestination = null;
+            bonusOffer = null;
+            bonusButton.gameObject.SetActive(false);
+            resultPanel.sizeDelta = resultSize;
             campaignResult.text = ""; nextButton.gameObject.SetActive(false);
-            gameplay.Retry();
+            gameplay.Retry(bonus?.Consume(levelId, attemptId, authoredGold) ?? 0);
             if (tutorial != null) tutorial.OnRetry();
         }
 
         public void ReturnToCampaign()
         {
+            if (navigating) return;
+            navigating = true;
+            CancelBonusRequest();
             CampaignRuntime.ClearSelection();
             SceneManager.LoadScene("M7_CampaignSelection");
         }
 
         public void NextLevel()
         {
-            if (!resultHandled || gameplay.Session.State != LevelState.Victory) return;
+            if (navigating || !resultHandled || gameplay.Session.State != LevelState.Victory) return;
             string nextId = CampaignRuntime.Progression.NextLevelId(levelId);
             if (nextId == null || !CampaignRuntime.TrySelect(nextId)) return;
+            navigating = true;
+            CancelBonusRequest();
             SceneManager.LoadScene("M7_CampaignBattle");
+        }
+
+        private void CreateBonusButton()
+        {
+            resultPanel = (RectTransform)nextButton.transform.parent;
+            resultSize = resultPanel.sizeDelta;
+            var root = new GameObject("Rewarded Bonus", typeof(RectTransform), typeof(Image), typeof(Button));
+            root.transform.SetParent(resultPanel, false);
+            var rect = (RectTransform)root.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+            rect.pivot = new Vector2(.5f, 0);
+            rect.anchoredPosition = new Vector2(0, 116);
+            rect.sizeDelta = new Vector2(660, 110);
+            bonusFrame = root.GetComponent<Image>();
+            bonusButton = root.GetComponent<Button>();
+            bonusButton.targetGraphic = bonusFrame;
+            bonusButton.onClick.AddListener(RequestBonus);
+            bonusLabel = new GameObject("Bonus Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            bonusLabel.transform.SetParent(rect, false);
+            bonusLabel.rectTransform.anchorMin = Vector2.zero;
+            bonusLabel.rectTransform.anchorMax = Vector2.one;
+            bonusLabel.rectTransform.offsetMin = new Vector2(8, 4);
+            bonusLabel.rectTransform.offsetMax = new Vector2(-8, -4);
+            bonusLabel.font = campaignResult.font;
+            bonusLabel.fontSize = 32;
+            bonusLabel.alignment = TextAnchor.MiddleCenter;
+            bonusLabel.color = FunctionalUiStyle.Text;
+            bonusLabel.raycastTarget = false;
+            root.SetActive(false);
+        }
+
+        private void Update()
+        {
+            if (bonusOffer != null) UpdateBonusButton();
+        }
+
+        private bool? displayedReady;
+        private void UpdateBonusButton()
+        {
+            bool ready = !navigating && ads.CanShow;
+            if (displayedReady == ready) return;
+            displayedReady = ready;
+            bonusButton.interactable = ready;
+            bonusFrame.color = ready ? new Color(1f, .86f, .57f) : new Color(.78f, .77f, .74f);
+            bonusLabel.color = ready ? new Color(1f, .9f, .65f) : new Color(.82f, .79f, .73f);
+            bonusLabel.text = bonusOffer + (ready ? "" : " · UNAVAILABLE") + "</size>";
+        }
+
+        private void RequestBonus()
+        {
+            if (navigating || bonusDestination == null || !resultHandled || requestedAd) return;
+            string source = attemptId;
+            string destination = bonusDestination;
+            var state = gameplay.Session.State;
+            requestedAd = ads.TryShow(earned =>
+            {
+                requestedAd = false;
+                if (!earned || this == null || navigating || source != attemptId ||
+                    gameplay.Session.State != state || bonusDestination != destination) return;
+                var authorization = new BattleBonusAuthorization(destination);
+                if (state == LevelState.Defeat) Retry(authorization);
+                else if (state == LevelState.Victory &&
+                    CampaignRuntime.Progression.NextLevelId(levelId) == destination &&
+                    CampaignRuntime.TrySelectBonus(authorization))
+                {
+                    navigating = true;
+                    SceneManager.LoadScene("M7_CampaignBattle");
+                }
+            });
+        }
+
+        private void CancelBonusRequest()
+        {
+            if (!requestedAd) return;
+            requestedAd = false;
+            ads.CancelReward();
         }
     }
 }

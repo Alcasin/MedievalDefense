@@ -11,6 +11,7 @@ namespace MedievalDefense.Presentation
         public static CampaignProgression Progression { get; private set; }
         public static CampaignSaveStore Store { get; private set; }
         public static CampaignLoadStatus LoadStatus { get; private set; }
+        private static BattleBonusAuthorization pendingBonus;
         public static string SelectedLevelId { get; private set; }
         public static string Warning { get; private set; }
         public static bool LastSaveSucceeded { get; private set; } = true;
@@ -24,17 +25,36 @@ namespace MedievalDefense.Presentation
             Progression = progression;
             Warning = Store.LastError;
             LastSaveSucceeded = true;
-            SelectedLevelId = null;
+            ClearSelection();
         }
 
         public static bool TrySelect(string levelId)
         {
             if (Progression == null || !Progression.IsUnlocked(levelId)) return false;
+            pendingBonus = null;
             SelectedLevelId = levelId;
             return true;
         }
 
-        public static void ClearSelection() => SelectedLevelId = null;
+        internal static bool TrySelectBonus(BattleBonusAuthorization bonus)
+        {
+            if (!TrySelect(bonus.LevelId)) return false;
+            pendingBonus = bonus;
+            return true;
+        }
+
+        internal static BattleBonusAuthorization TakeBonus(string levelId)
+        {
+            var bonus = pendingBonus;
+            pendingBonus = null;
+            return bonus?.LevelId == levelId ? bonus : null;
+        }
+
+        public static void ClearSelection()
+        {
+            SelectedLevelId = null;
+            pendingBonus = null;
+        }
 
         public static bool TryRecordVictory(string levelId, string attemptId, int remaining, int maximum, out int stars)
         {
@@ -57,7 +77,7 @@ namespace MedievalDefense.Presentation
         // Test-only isolation hook. PlayMode tests set an empty temporary directory before scene loading.
         public static void ResetForTests(string saveDirectory)
         {
-            currentDefinition = null; Progression = null; Store = null; SelectedLevelId = null;
+            currentDefinition = null; Progression = null; Store = null; ClearSelection();
             directoryOverride = saveDirectory; Warning = null; LastSaveSucceeded = true;
         }
     }

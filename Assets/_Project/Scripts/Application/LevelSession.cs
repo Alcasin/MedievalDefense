@@ -53,7 +53,7 @@ namespace MedievalDefense.Application
         public event Action<int> WaveRewardCredited;
 
         public LevelSession(LevelPlan plan, Route routeA, Route routeB, PlacementValidator placement,
-            int enemyPoolCapacity = 24, int projectilePoolCapacity = 32)
+            int enemyPoolCapacity = 24, int projectilePoolCapacity = 32, int startingBonusGold = 0)
         {
             this.plan = plan ?? throw new ArgumentNullException(nameof(plan));
             if (routeA == null || routeB == null) throw new ArgumentNullException(nameof(routeA));
@@ -62,7 +62,7 @@ namespace MedievalDefense.Application
             Combat = new CombatSession(Enemies, placement, projectilePoolCapacity);
             Enemies.Removed += OnEnemyRemoved;
             Enemies.Castle.Depleted += OnCastleDepleted;
-            Retry();
+            Retry(startingBonusGold);
         }
 
         public bool CanManageTowers => State == LevelState.Preparation || State == LevelState.Combat || State == LevelState.TacticalPause;
@@ -213,12 +213,14 @@ namespace MedievalDefense.Application
             return true;
         }
 
-        public void Retry()
+        public void Retry() => Retry(0);
+
+        public void Retry(int startingBonusGold)
         {
             if (wave != null) wave.Stop();
             Combat.Reset();
             wave = new WaveScheduler();
-            wallet = new GoldWallet(plan.StartingGold);
+            wallet = new GoldWallet(plan.StartingGold, startingBonusGold);
             Clock.Reset();
             nextWaveIndex = 0; purchaseSerial = 0; autoStartReady = false; AutoStart = false;
             CompletedWaves = 0; TowersPurchased = 0; TowersSold = 0; UpgradesPurchased = 0; soldTowers.Clear();

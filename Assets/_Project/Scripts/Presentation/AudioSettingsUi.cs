@@ -7,6 +7,22 @@ namespace MedievalDefense.Presentation
     [DefaultExecutionOrder(1200)]
     public sealed class AudioSettingsUi : MonoBehaviour
     {
+        private RewardedAds ads;
+        private Button privacy;
+        private RectTransform settings;
+
+        private void Update()
+        {
+            if (privacy == null) return;
+            bool required = ads.PrivacyRequired;
+            if (privacy.gameObject.activeSelf != required)
+            {
+                privacy.gameObject.SetActive(required);
+                settings.sizeDelta = new Vector2(340, required ? 224 : 170);
+            }
+            privacy.interactable = ads.CanShowPrivacyOptions;
+        }
+
         private void Start()
         {
             var canvas = FindFirstObjectByType<Canvas>();
@@ -41,6 +57,26 @@ namespace MedievalDefense.Presentation
             if (BattleUiArtCatalog.Panel != null) { background.sprite = BattleUiArtCatalog.Panel; background.type = Image.Type.Sliced; }
             CreateSlider(panel.transform, "MUSIC", font, -50, audioSystem.MusicVolume, value => audioSystem.MusicVolume = value);
             CreateSlider(panel.transform, "SFX", font, -110, audioSystem.SfxVolume, value => audioSystem.SfxVolume = value);
+            if (GetComponent<CampaignSelectionController>() != null)
+            {
+                ads = RewardedAds.Ensure();
+                settings = panelRect;
+                var privacyRoot = new GameObject("Privacy Options", typeof(RectTransform), typeof(Image), typeof(Button));
+                privacyRoot.transform.SetParent(panel.transform, false);
+                var privacyRect = (RectTransform)privacyRoot.transform;
+                privacyRect.anchorMin = privacyRect.anchorMax = new Vector2(.5f, 1);
+                privacyRect.pivot = new Vector2(.5f, 1);
+                privacyRect.anchoredPosition = new Vector2(0, -158);
+                privacyRect.sizeDelta = new Vector2(276, 50);
+                var privacyImage = privacyRoot.GetComponent<Image>();
+                privacyImage.sprite = BattleUiArtCatalog.Button;
+                privacyImage.type = Image.Type.Sliced;
+                privacyImage.pixelsPerUnitMultiplier = 4;
+                privacy = privacyRoot.GetComponent<Button>();
+                privacy.onClick.AddListener(ads.ShowPrivacyOptions);
+                Label(privacyRoot.transform, "PRIVACY OPTIONS", font, 20, Vector2.zero, Vector2.one);
+                privacyRoot.SetActive(false);
+            }
             panel.SetActive(false);
             button.GetComponent<Button>().onClick.AddListener(() => { panel.SetActive(!panel.activeSelf); audioSystem.Play(AudioCue.Ui); });
             foreach (var control in parent.GetComponentsInChildren<Button>(true))
@@ -48,7 +84,7 @@ namespace MedievalDefense.Presentation
                 if (control == button.GetComponent<Button>() || control.name == "SELL" ||
                     control.name.StartsWith("Upgrade") || control.name.StartsWith("Level ") ||
                     control.name == "Replay Tutorial" || control.name == "Return to Campaign" ||
-                    control.name == "NEXT LEVEL" || control.name == "RETURN" || control.name == "START WAVE") continue;
+                    control.name == "Rewarded Bonus" || control.name == "NEXT LEVEL" || control.name == "RETURN" || control.name == "START WAVE") continue;
                 control.onClick.AddListener(() => audioSystem.Play(AudioCue.Ui));
             }
         }

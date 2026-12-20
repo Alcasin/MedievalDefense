@@ -44,11 +44,327 @@ namespace MedievalDefense.Tests.PlayMode
                 Directory.Delete(directory, true);
         }
 
-        private static void Click(Button button)
+#if UNITY_EDITOR
+        private static IEnumerator WaitForAd(RewardedAdState state)
+        {
+            float end = Time.realtimeSinceStartup + 8;
+            while (RewardedAds.Ensure().State != state && Time.realtimeSinceStartup < end) yield return null;
+            Assert.AreEqual(state, RewardedAds.Ensure().State);
+        }
+
+        private static Button BonusButton() =>
+            UnityEngine.Object.FindFirstObjectByType<Canvas>().transform
+                .Find("Safe Area/Result Panel/Rewarded Bonus").GetComponent<Button>();
+
+        [UnityTest]
+        public IEnumerator RewardedResultActionsFitAndReceiveInputAtPortraitSizes()
+        {
+            var ads = RewardedAds.Ensure();
+            ads.SetEditorScenario(EditorRewardedScenario.Earn);
+            yield return WaitForAd(RewardedAdState.Ready);
+            try
+            {
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                foreach (bool win in new[] { false, true })
+                {
+                    RunBattle(win);
+                    Assert.IsTrue(BonusButton().interactable);
+                    VerifyResultPortraitLayout(true);
+                    ads.SetEditorScenario(EditorRewardedScenario.Unavailable);
+                    yield return null;
+                    Assert.IsFalse(BonusButton().interactable);
+                    StringAssert.Contains("UNAVAILABLE", BonusButton().GetComponentInChildren<Text>().text);
+                    VerifyResultPortraitLayout(true);
+                    Battle.Retry();
+                    ads.SetEditorScenario(EditorRewardedScenario.Earn);
+                    yield return WaitForAd(RewardedAdState.Ready);
+                }
+            }
+            finally { ads.SetEditorScenario(EditorRewardedScenario.Unavailable); }
+        }
+
+        private static void VerifyResultPortraitLayout(bool hasBonus)
+        {
+            var canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            var cam = UnityEngine.Object.FindFirstObjectByType<Camera>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            float scale = canvas.scaleFactor;
+            var bonus = BonusButton();
+            var panel = (RectTransform)bonus.transform.parent;
+            var safeArea = (RectTransform)panel.parent;
+            Assert.AreEqual(hasBonus, bonus.gameObject.activeSelf);
+            var actions = panel.GetComponentsInChildren<Button>();
+            var stats = panel.GetComponentsInChildren<Text>();
+            var corners = new Vector3[4];
+            Rect ScreenBounds(RectTransform rect)
+            {
+                rect.GetWorldCorners(corners);
+                Vector2 min = cam.WorldToScreenPoint(corners[0]);
+                Vector2 max = cam.WorldToScreenPoint(corners[2]);
+                return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+            }
+
+            scaler.enabled = false;
+            try
+            {
+                foreach (int height in new[] { 1920, 2340, 2400 })
+                {
+                    var target = RenderTexture.GetTemporary(1080, height, 24);
+                    try
+                    {
+                        cam.targetTexture = target;
+                        cam.aspect = 1080f / height;
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.scaleFactor = Mathf.Sqrt(height / 1920f);
+                        canvas.worldCamera = cam;
+                        canvas.planeDistance = 1;
+                        canvas.sortingOrder = 200;
+                        Canvas.ForceUpdateCanvases();
+                        Gameplay.SimulateFrame(0);
+                        Canvas.ForceUpdateCanvases();
+                        if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                            cam.Render();
+                        var safe = ScreenBounds(safeArea);
+                        var bounds = ScreenBounds(panel);
+                        Assert.GreaterOrEqual(bounds.xMin, safe.xMin);
+                        Assert.GreaterOrEqual(bounds.yMin, safe.yMin);
+                        Assert.LessOrEqual(bounds.xMax, safe.xMax);
+                        Assert.LessOrEqual(bounds.yMax, safe.yMax);
+                        var bonusBounds = ScreenBounds((RectTransform)bonus.transform);
+                        foreach (var action in actions)
+                        {
+                            var rect = (RectTransform)action.transform;
+                            if (hasBonus && action != bonus) Assert.IsFalse(bonusBounds.Overlaps(ScreenBounds(rect)), action.name);
+                            Vector2 point = ScreenBounds(rect).center;
+                            var pointer = new PointerEventData(EventSystem.current)
+                            {
+                                position = new Vector2(Mathf.Round(point.x), Mathf.Round(point.y))
+                            };
+                            var hits = new List<RaycastResult>();
+                            EventSystem.current.RaycastAll(pointer, hits);
+                            Assert.IsNotEmpty(hits, action.name);
+                            Assert.AreSame(action, hits[0].gameObject.GetComponentInParent<Button>());
+                        }
+                        if (hasBonus)
+                        {
+                            var label = bonus.GetComponentInChildren<Text>();
+                            foreach (var text in stats)
+                                if (text != label && text.enabled)
+                                    Assert.IsFalse(bonusBounds.Overlaps(ScreenBounds(text.rectTransform)), text.name);
+                            Assert.IsFalse(label.raycastTarget);
+                            var bonusRect = (RectTransform)bonus.transform;
+                            Assert.GreaterOrEqual(bonusRect.rect.width, 650);
+                            Assert.GreaterOrEqual(bonusRect.rect.height, 100);
+                            Assert.LessOrEqual(label.preferredHeight, label.rectTransform.rect.height);
+                            Assert.LessOrEqual(label.preferredWidth, label.rectTransform.rect.width);
+                        }
+                    }
+                    finally
+                    {
+                        cam.targetTexture = null;
+                        cam.ResetAspect();
+                        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                        RenderTexture.ReleaseTemporary(target);
+                    }
+                }
+            }
+            finally
+            {
+                canvas.scaleFactor = scale;
+                scaler.enabled = true;
+            }
+        }
+
+        private static void AssertBonusOffer(int gold)
+        {
+            StringAssert.Contains($"WATCH AD · +{gold} GOLD", BonusButton().GetComponentInChildren<Text>().text);
+        }
+
+        private static void AssertBonusWallet(int authored)
+        {
+            var wallet = Gameplay.Session.Wallet;
+            Assert.AreEqual(authored, wallet.StartingGold);
+            Assert.AreEqual(authored / 10, wallet.StartingBonusGold);
+            Assert.AreEqual(authored + authored / 10, wallet.Current);
+            Assert.Zero(wallet.TotalEarned);
+        }
+
+        [UnityTest]
+        public IEnumerator BonusRetryUsesOneFreshWalletAndRestoresAudio()
+        {
+            var ads = RewardedAds.Ensure();
+            ads.SetEditorScenario(EditorRewardedScenario.DuplicateCallbacks);
+            try
+            {
+                yield return WaitForAd(RewardedAdState.Ready);
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                RunBattle(false);
+                var oldWallet = Gameplay.Session.Wallet;
+                var bonus = BonusButton();
+                Assert.IsTrue(bonus.interactable);
+                AssertBonusOffer(32);
+                Click(bonus);
+                bonus.onClick.Invoke();
+                Assert.AreEqual(RewardedAdState.Showing, ads.State);
+                Assert.IsTrue(AudioListener.pause);
+                Assert.AreSame(oldWallet, Gameplay.Session.Wallet);
+                ads.SendMessage("OnApplicationPause", true);
+                yield return null;
+                yield return null;
+                Assert.AreEqual(LevelState.Defeat, Gameplay.Session.State);
+                ads.SendMessage("OnApplicationPause", false);
+                yield return WaitForAd(RewardedAdState.Ready);
+                Assert.AreEqual(LevelState.Preparation, Gameplay.Session.State);
+                Assert.IsFalse(AudioListener.pause);
+                AssertBonusWallet(325);
+                var awardedWallet = Gameplay.Session.Wallet;
+                yield return null;
+                Assert.AreSame(awardedWallet, Gameplay.Session.Wallet);
+                Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<RewardedAds>(FindObjectsSortMode.None).Length);
+                Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<GameAudio>(FindObjectsSortMode.None).Length);
+                Battle.Retry();
+                Assert.AreEqual(325, Gameplay.Session.Wallet.Current);
+                Assert.Zero(Gameplay.Session.Wallet.StartingBonusGold);
+                Assert.Zero(CampaignRuntime.Progression.TotalStars);
+
+                Assert.IsTrue(CampaignRuntime.Progression.TryRecordVictory("greenlands_01", "unlock-retry", 20, 20, out _));
+                Battle.ReturnToCampaign();
+                yield return null;
+                Assert.IsTrue(Selection.Launch("greenlands_02"));
+                yield return null;
+                RunBattle(false);
+                AssertBonusOffer(50);
+                Click(BonusButton());
+                yield return WaitForAd(RewardedAdState.Ready);
+                Assert.AreEqual("greenlands_02", Battle.LevelId);
+                AssertBonusWallet(500);
+            }
+            finally
+            {
+                ads.SendMessage("OnApplicationPause", false);
+                if (ads.State != RewardedAdState.Showing) ads.SetEditorScenario(EditorRewardedScenario.Unavailable);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator BonusNextUsesDestinationGoldAndPreservesStars()
+        {
+            var ads = RewardedAds.Ensure();
+            ads.SetEditorScenario(EditorRewardedScenario.Earn);
+            try
+            {
+                yield return WaitForAd(RewardedAdState.Ready);
+                int nextGold = Selection.Campaign.FindLevel("greenlands_02").Battle.StartingGold;
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                RunBattle(true);
+                Assert.Greater(Battle.AttemptStars, 0);
+                int stars = CampaignRuntime.Progression.TotalStars;
+                AssertBonusOffer(nextGold / 10);
+                Click(BonusButton());
+                yield return WaitForAd(RewardedAdState.Ready);
+                yield return null;
+                Assert.AreEqual("greenlands_02", Battle.LevelId);
+                AssertBonusWallet(nextGold);
+                Assert.AreEqual(stars, CampaignRuntime.Progression.TotalStars);
+                Battle.Retry();
+                Assert.AreEqual(nextGold, Gameplay.Session.Wallet.Current);
+                Assert.Zero(Gameplay.Session.Wallet.StartingBonusGold);
+
+                RunBattle(true);
+                yield return null;
+                AssertBonusOffer(70);
+                Click(BonusButton(), roundToPixel: true);
+                yield return WaitForAd(RewardedAdState.Ready);
+                yield return null;
+                Assert.AreEqual("greenlands_03", Battle.LevelId);
+                AssertBonusWallet(700);
+            }
+            finally
+            {
+                if (ads.State != RewardedAdState.Showing) ads.SetEditorScenario(EditorRewardedScenario.Unavailable);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator CancelledFailedAndInterruptedAdsKeepDefeatUsable()
+        {
+            Assert.IsTrue(Selection.Launch("greenlands_01"));
+            yield return null;
+            RunBattle(false);
+            var wallet = Gameplay.Session.Wallet;
+            var ads = RewardedAds.Ensure();
+            try
+            {
+                foreach (var scenario in new[] { EditorRewardedScenario.CloseWithoutReward,
+                             EditorRewardedScenario.ShowFailure, EditorRewardedScenario.ApplicationInterruption })
+                {
+                    ads.SetEditorScenario(scenario);
+                    yield return WaitForAd(RewardedAdState.Ready);
+                    yield return null;
+                    Click(BonusButton());
+                    yield return WaitForAd(RewardedAdState.Loading);
+                    Assert.IsFalse(AudioListener.pause);
+                    Assert.AreSame(wallet, Gameplay.Session.Wallet);
+                    Assert.AreEqual(LevelState.Defeat, Gameplay.Session.State);
+                }
+                ads.SetEditorScenario(EditorRewardedScenario.ConsentDenied);
+                Assert.AreEqual(RewardedAdState.Unavailable, ads.State);
+                yield return null;
+                Assert.IsFalse(BonusButton().interactable);
+                ads.SetEditorScenario(EditorRewardedScenario.LoadFailure);
+                yield return WaitForAd(RewardedAdState.Failed);
+                Assert.AreSame(wallet, Gameplay.Session.Wallet);
+                ads.SetEditorScenario(EditorRewardedScenario.LoadingDelay);
+                Battle.ReturnToCampaign();
+                yield return null;
+                Assert.IsNotNull(Selection);
+                Assert.AreEqual(0, CampaignRuntime.Progression.TotalStars);
+            }
+            finally
+            {
+                if (ads.State != RewardedAdState.Showing) ads.SetEditorScenario(EditorRewardedScenario.Unavailable);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator LateAdAfterNavigationCannotRewardAnotherBattle()
+        {
+            var ads = RewardedAds.Ensure();
+            ads.SetEditorScenario(EditorRewardedScenario.LateCallback);
+            try
+            {
+                yield return WaitForAd(RewardedAdState.Ready);
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                RunBattle(false);
+                Click(BonusButton());
+                Battle.ReturnToCampaign();
+                yield return null;
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                var wallet = Gameplay.Session.Wallet;
+                yield return WaitForAd(RewardedAdState.Ready);
+                Assert.AreSame(wallet, Gameplay.Session.Wallet);
+                Assert.AreEqual(325, wallet.Current);
+                Assert.Zero(wallet.StartingBonusGold);
+                Assert.IsFalse(AudioListener.pause);
+            }
+            finally
+            {
+                if (ads.State != RewardedAdState.Showing) ads.SetEditorScenario(EditorRewardedScenario.Unavailable);
+            }
+        }
+#endif
+
+        private static void Click(Button button, bool roundToPixel = false)
         {
             Canvas.ForceUpdateCanvases();
             var rect = button.GetComponent<RectTransform>();
             var screen = RectTransformUtility.WorldToScreenPoint(null, rect.TransformPoint(rect.rect.center));
+            if (roundToPixel) screen = new Vector2(Mathf.Round(screen.x), Mathf.Round(screen.y));
             var data = new PointerEventData(EventSystem.current) { position = screen,
                 button = PointerEventData.InputButton.Left, pointerId = 11 };
             var hits = new List<RaycastResult>(); EventSystem.current.RaycastAll(data, hits);
@@ -67,7 +383,7 @@ namespace MedievalDefense.Tests.PlayMode
                 }
             }
             Assert.IsNotNull(top, "No pointer target for " + button.name);
-            Assert.AreSame(button, top.GetComponentInParent<Button>(), "Another UI element intercepts " + button.name);
+            Assert.AreSame(button, top.GetComponentInParent<Button>(), $"Another UI element intercepts {button.name} at {screen}: {top.name}");
             data.pointerCurrentRaycast = new RaycastResult { gameObject = top, screenPosition = screen };
             ExecuteEvents.ExecuteHierarchy(top, data, ExecuteEvents.pointerDownHandler);
             ExecuteEvents.ExecuteHierarchy(top, data, ExecuteEvents.pointerUpHandler);
@@ -506,6 +822,9 @@ namespace MedievalDefense.Tests.PlayMode
                     Assert.AreEqual(0, bossReached);
                     Assert.GreaterOrEqual(phases.Count, 2);
                     Assert.IsTrue(CampaignRuntime.Progression.IsComplete);
+#if UNITY_EDITOR
+                    Assert.IsFalse(BonusButton().gameObject.activeSelf);
+#endif
                 }
                 Debug.Log("M8C_WIN " + id + " waves=" + session.CompletedWaves +
                     " towers=" + session.TowersPurchased + " upgrades=" + session.UpgradesPurchased +
@@ -1425,6 +1744,9 @@ namespace MedievalDefense.Tests.PlayMode
                     yield return null;
                     yield return null;
                     Assert.Greater(panel.GetComponent<CanvasGroup>().alpha, .86f);
+#if UNITY_EDITOR
+                    VerifyResultPortraitLayout(false);
+#endif
                 }
             }
             Assert.IsTrue(CampaignRuntime.Progression.IsComplete);

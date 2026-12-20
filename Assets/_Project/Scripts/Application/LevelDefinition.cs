@@ -102,6 +102,7 @@ namespace MedievalDefense.Application
         [SerializeField] private string levelId;
         [SerializeField] private string displayName;
         [SerializeField] private int startingGold;
+        public int StartingGold => startingGold;
         [SerializeField] private int startingCastleHealth;
         [SerializeField] private string routeAId;
         [SerializeField] private string routeBId;

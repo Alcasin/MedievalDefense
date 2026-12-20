@@ -8,14 +8,19 @@ namespace MedievalDefense.Application
         private readonly HashSet<string> transactions = new HashSet<string>();
         public int StartingGold { get; }
         public int Current { get; private set; }
+        public int StartingBonusGold { get; }
         public long TotalEarned { get; private set; }
         public long TotalSpent { get; private set; }
         public event Action<int> Changed;
 
-        public GoldWallet(int startingGold)
+        public GoldWallet(int startingGold, int startingBonusGold = 0)
         {
             if (startingGold < 0) throw new ArgumentOutOfRangeException(nameof(startingGold));
-            StartingGold = startingGold; Current = startingGold;
+            if (startingBonusGold < 0 || startingBonusGold > int.MaxValue - startingGold)
+                throw new ArgumentOutOfRangeException(nameof(startingBonusGold));
+            StartingGold = startingGold;
+            StartingBonusGold = startingBonusGold;
+            Current = startingGold + startingBonusGold;
         }
 
         public bool HasTransaction(string key) => key != null && transactions.Contains(key);

@@ -19,6 +19,7 @@ namespace MedievalDefense.Presentation
         private void Awake()
         {
             GameAudio.Ensure().SetMusic("menu");
+            RewardedAds.Ensure();
             CampaignRuntime.Ensure(campaign);
             var levels = CampaignRuntime.Progression.OrderedLevels;
             if (levelButtons == null || levelButtons.Length != levels.Length || levelLabels == null || levelLabels.Length != levels.Length)

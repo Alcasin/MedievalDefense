@@ -1,5 +1,9 @@
 # MedievalDefense
 
+## Optional rewarded ads
+
+Campaign results offer **Bonus Retry** or **Bonus Next** when a rewarded ad is ready. A completed ad adds 10% of the destination level’s authored starting gold for one attempt. The ordinary campaign remains playable offline. See the [M14 rewarded ads guide](Docs/M14_Rewarded_Ads.md) for setup, consent, test IDs and device QA.
+
 ## Campaign startup and M13-B validation
 
 Open [Campaign Selection](Assets/_Project/Scenes/M7_CampaignSelection.unity) to play. The production scene list starts there and includes only the reusable Campaign Battle scene alongside it. M0 through M6 remain available as Editor fixtures. Run their PlayMode tests in the Unity Editor.

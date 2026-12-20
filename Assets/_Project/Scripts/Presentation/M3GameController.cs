@@ -117,10 +117,15 @@ namespace MedievalDefense.Presentation
         public MapDefinition ActiveMap => campaignMap;
         public Sprite SquareSprite => squareSprite;
 
-        public void ConfigureLevel(LevelDefinition definition)
+        private int initialBonusGold;
+
+        public void ConfigureLevel(LevelDefinition definition) => ConfigureLevel(definition, 0);
+
+        internal void ConfigureLevel(LevelDefinition definition, int startingBonusGold)
         {
             if (session != null) throw new InvalidOperationException("Battle has already started.");
             level = definition ?? throw new ArgumentNullException(nameof(definition));
+            initialBonusGold = startingBonusGold;
         }
 
         public void ConfigureMap(MapDefinition definition)
@@ -152,7 +157,8 @@ namespace MedievalDefense.Presentation
                     new[] { new PlacementCircle(a.Start, 0.4f), new PlacementCircle(b.Start, 0.4f) },
                     new PlacementCircle(a.End, 0.55f), new[] { staticObstacle })
                 : campaignMap.CreatePlacement();
-            session = new LevelSession(plan, a, b, placement);
+            session = new LevelSession(plan, a, b, placement, startingBonusGold: initialBonusGold);
+            initialBonusGold = 0;
             if (shopPanel != null)
                 foreach (var tile in shopPanel.GetComponentsInChildren<TowerShopDragSource>(true))
                 {
@@ -522,12 +528,14 @@ namespace MedievalDefense.Presentation
         }
         public void ToggleWavePreview() { previewExpanded = !previewExpanded; Refresh(); }
 
-        public void Retry()
+        public void Retry() => Retry(0);
+
+        internal void Retry(int startingBonusGold)
         {
             Retrying?.Invoke();
             activePointer = int.MinValue;
             CancelPlacement(); ClearSelection();
-            session.Retry();
+            session.Retry(startingBonusGold);
             if (campaignMap != null) ResetFeedback();
             lastUpgradeTime = -100f;
             ClearTimedVisuals();

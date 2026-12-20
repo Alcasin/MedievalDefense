@@ -77,6 +77,7 @@ namespace MedievalDefense.Presentation
         }
         private void Update()
         {
+            if (AudioListener.pause) return;
             MixEffects();
             if (fade <= 0) return;
             fade = Mathf.Max(0, fade - Time.unscaledDeltaTime / .55f);
