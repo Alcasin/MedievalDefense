@@ -193,6 +193,19 @@ namespace MedievalDefense.Presentation
 
         private RectTransform safeArea, controlsArea;
         private float referenceSize;
+        private float tutorialTopInset;
+
+        internal void SetTutorialTopInset(float pixels) => tutorialTopInset = pixels;
+
+        internal bool TryGetTowerTopOnScreen(TowerRuntime tower, out Vector2 point)
+        {
+            point = default;
+            if (!towerViews.TryGetValue(tower.RuntimeId, out var view)) return false;
+            var bounds = view.GetComponent<SpriteRenderer>().bounds;
+            point = worldCamera.WorldToScreenPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
+            return true;
+        }
+
         private (float aspect, float scale, Vector2 min, Vector2 max) lastFrame;
 
         // Reserve the existing HUD and control bands even while a result hides the controls.
@@ -204,6 +217,9 @@ namespace MedievalDefense.Presentation
             float scale = statusText.canvas.scaleFactor / worldCamera.pixelHeight;
             var min = safeArea.anchorMin;
             var max = safeArea.anchorMax;
+            min.y += controlsArea.sizeDelta.y * scale;
+            float bossInset = bossHudArea.sizeDelta.y - bossHudArea.anchoredPosition.y;
+            max.y -= Mathf.Max(bossInset, tutorialTopInset) * scale;
             if (lastFrame == (aspect, scale, min, max)) return;
             lastFrame = (aspect, scale, min, max);
             // Landscape editor windows have no portrait control layout.
@@ -213,8 +229,6 @@ namespace MedievalDefense.Presentation
                 worldCamera.transform.position = new Vector3(0, 0, worldCamera.transform.position.z);
                 return;
             }
-            min.y += controlsArea.sizeDelta.y * scale;
-            max.y -= (bossHudArea.sizeDelta.y - bossHudArea.anchoredPosition.y) * scale;
             if (max.x <= min.x || max.y <= min.y) return;
             var field = campaignMap.Battlefield;
             float halfHeight = Mathf.Max(referenceSize, Mathf.Max(
@@ -458,7 +472,8 @@ namespace MedievalDefense.Presentation
                 float radius = tower.Stats.FootprintRadius + 0.12f;
                 if (distance <= radius * radius && distance < best) { found = tower; best = distance; }
             }
-            if (selectedTower != found)
+            bool changed = selectedTower != found;
+            if (changed)
             {
                 if (selectedRange != null) { selectedRange.gameObject.SetActive(false); Destroy(selectedRange.gameObject); }
                 selectedRange = null;
@@ -472,7 +487,7 @@ namespace MedievalDefense.Presentation
             }
             SetPanelMode(found != null ? TowerPanelMode.Management : TowerPanelMode.Shop);
             Refresh();
-            if (found != null) TowerManaged?.Invoke(found);
+            if (found != null || changed) TowerManaged?.Invoke(found);
         }
 
         public void CloseTowerManagement()
@@ -1065,7 +1080,7 @@ namespace MedievalDefense.Presentation
                     (session.Wallet.CanSpend(pendingTower.ToStats().PurchasePrice) ?
                         FunctionalUiStyle.Placement(session.Combat.CheckPlacement(pendingTower.ToStats(), proposedPosition)) : "Insufficient gold") :
                     $"{pendingTower.DisplayName}: tap or drag onto the battlefield. {message}";
-            else detailsText.text = message ?? "Select a shop tower, release on the battlefield to place, or tap a placed tower to manage.";
+            else detailsText.text = message ?? "Tap a tower to upgrade or sell.";
         }
 
         private void RefreshWavePreview()

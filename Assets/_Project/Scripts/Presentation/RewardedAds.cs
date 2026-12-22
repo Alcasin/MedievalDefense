@@ -166,11 +166,21 @@ namespace MedievalDefense.Presentation
             showing = null;
             AudioListener.pause = previousListenerPause;
             ScheduleLoad(closed ? 0 : 10);
+            RewardedAdDiagnostics.Trace($"Presentation finalized. closed={closed}, earned={request.Earned}, destinationActive={request.Completed != null}");
             request.Completed?.Invoke(closed && request.Earned);
         }
 
-        private void OnApplicationPause(bool value) => paused = value;
-        private void OnApplicationFocus(bool value) => focused = value;
+        private void OnApplicationPause(bool value)
+        {
+            paused = value;
+            RewardedAdDiagnostics.Trace($"Application pause={value}, state={State}");
+        }
+
+        private void OnApplicationFocus(bool value)
+        {
+            focused = value;
+            RewardedAdDiagnostics.Trace($"Application focus={value}, state={State}");
+        }
 
         private void OnDestroy()
         {

@@ -44,6 +44,8 @@ namespace MedievalDefense.Presentation
             ConsentInformation.Update(new ConsentRequestParameters(), error => post(() =>
             {
                 if (disposed) return;
+                RewardedAdDiagnostics.Trace($"UMP update. failed={error != null}, status={ConsentInformation.ConsentStatus}," +
+                    $" canRequest={ConsentInformation.CanRequestAds()}, privacy={PrivacyRequired}");
                 if (error != null) InitializeIfEligible(completed);
                 else ConsentForm.LoadAndShowConsentFormIfRequired(_ => post(() => InitializeIfEligible(completed)));
             }));
@@ -52,11 +54,14 @@ namespace MedievalDefense.Presentation
         private void InitializeIfEligible(Action completed)
         {
             if (disposed) return;
-            if (!ConsentInformation.CanRequestAds() || initialized) { completed(); return; }
+            bool eligible = ConsentInformation.CanRequestAds();
+            RewardedAdDiagnostics.Trace($"UMP completed. canRequest={eligible}, privacy={PrivacyRequired}");
+            if (!eligible || initialized) { completed(); return; }
             MobileAds.Initialize(status => post(() =>
             {
                 if (disposed) return;
                 initialized = status != null;
+                RewardedAdDiagnostics.Trace($"SDK initialized={initialized}");
                 completed();
             }));
         }
@@ -69,16 +74,20 @@ namespace MedievalDefense.Presentation
             presenting?.Destroy();
             presenting = null;
             if (!CanRequest) { completed(false); return; }
+            RewardedAdDiagnostics.Trace($"Load requested. generation={generation}");
             RewardedAd.Load(unitId, new AdRequest(), (ad, error) => post(() =>
             {
                 if (disposed || generation != loadGeneration || !CanRequest || error != null || ad == null)
                 {
+                    RewardedAdDiagnostics.Trace($"Load discarded. code={error?.GetCode()}, generation={generation}");
                     ad?.Destroy();
                     completed(false);
                     return;
                 }
                 loaded = ad;
-                completed(ad.CanShowAd());
+                bool ready = ad.CanShowAd();
+                RewardedAdDiagnostics.Trace($"Load complete. ready={ready}");
+                completed(ready);
             }));
         }
 
@@ -88,6 +97,7 @@ namespace MedievalDefense.Presentation
             loaded = null;
             if (!CanRequest || ad == null || !ad.CanShowAd())
             {
+                RewardedAdDiagnostics.Trace($"Show rejected by SDK state. adLoaded={ad != null}, eligible={CanRequest}");
                 ad?.Destroy();
                 finished(false);
                 return;
@@ -96,6 +106,7 @@ namespace MedievalDefense.Presentation
             presenting = ad;
             void End(bool closed)
             {
+                RewardedAdDiagnostics.Trace($"SDK presentation ended. closed={closed}, active={presenting == ad}");
                 if (presenting != ad) return;
                 presenting = null;
                 ad.Destroy();
@@ -103,8 +114,17 @@ namespace MedievalDefense.Presentation
             }
 
             ad.OnAdFullScreenContentClosed += () => post(() => End(true));
-            ad.OnAdFullScreenContentFailed += _ => post(() => End(false));
-            ad.Show(_ => post(() => { if (presenting == ad) earned(); }));
+            ad.OnAdFullScreenContentFailed += error => post(() =>
+            {
+                RewardedAdDiagnostics.Trace($"Show failed. code={error.GetCode()}");
+                End(false);
+            });
+            RewardedAdDiagnostics.Trace("Calling SDK Show");
+            ad.Show(_ => post(() =>
+            {
+                RewardedAdDiagnostics.Trace($"SDK reward. active={presenting == ad}");
+                if (presenting == ad) earned();
+            }));
         }
 
         public void ShowPrivacyOptions(Action completed)

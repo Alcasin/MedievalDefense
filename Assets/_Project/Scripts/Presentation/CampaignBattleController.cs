@@ -59,7 +59,9 @@ namespace MedievalDefense.Presentation
             authoredGold = definition.Battle.StartingGold;
             var bonus = CampaignRuntime.TakeBonus(levelId);
             attemptId = bonus?.AttemptId ?? Guid.NewGuid().ToString("N");
-            gameplay.ConfigureLevel(definition.Battle, bonus?.Consume(levelId, attemptId, authoredGold) ?? 0);
+            int startingBonus = bonus?.Consume(levelId, attemptId, authoredGold) ?? 0;
+            if (bonus != null) RewardedAdDiagnostics.Trace($"Destination initialized. level={levelId}, bonus={startingBonus}");
+            gameplay.ConfigureLevel(definition.Battle, startingBonus);
             if (definition.Map != null)
             {
                 gameplay.ConfigureMap(definition.Map);
@@ -115,6 +117,7 @@ namespace MedievalDefense.Presentation
             }
             else { campaignResult.text = "No stars earned. Previous progress kept."; nextButton.gameObject.SetActive(false); }
             bonusDestination = state == LevelState.Defeat ? levelId : CampaignRuntime.Progression.NextLevelId(levelId);
+            RewardedAdDiagnostics.Trace($"Result {state}, current={levelId}, bonus destination={bonusDestination ?? "(none)"}");
             var bonusLevel = bonusDestination == null ? null : campaign.FindLevel(bonusDestination)?.Battle;
             bonusButton.gameObject.SetActive(bonusLevel != null);
             resultPanel.sizeDelta = bonusLevel == null ? resultSize : resultSize + new Vector2(0, 100);
@@ -180,6 +183,9 @@ namespace MedievalDefense.Presentation
             bonusButton = root.GetComponent<Button>();
             bonusButton.targetGraphic = bonusFrame;
             bonusButton.onClick.AddListener(RequestBonus);
+#if UNITY_ANDROID && !UNITY_EDITOR && !MEDIEVAL_DEFENSE_LIVE_ADS
+            root.AddComponent<RewardedAdDiagnostics>();
+#endif
             bonusLabel = new GameObject("Bonus Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             bonusLabel.transform.SetParent(rect, false);
             bonusLabel.rectTransform.anchorMin = Vector2.zero;
@@ -213,6 +219,8 @@ namespace MedievalDefense.Presentation
 
         private void RequestBonus()
         {
+            RewardedAdDiagnostics.Trace($"Bonus click. current={levelId}, destination={bonusDestination}, state={ads.State}," +
+                $" ready={ads.CanShow}, navigating={navigating}, resultHandled={resultHandled}, pending={requestedAd}");
             if (navigating || bonusDestination == null || !resultHandled || requestedAd) return;
             string source = attemptId;
             string destination = bonusDestination;
@@ -220,6 +228,7 @@ namespace MedievalDefense.Presentation
             requestedAd = ads.TryShow(earned =>
             {
                 requestedAd = false;
+                RewardedAdDiagnostics.Trace($"Bonus delivery earned={earned}, destination={destination}");
                 if (!earned || this == null || navigating || source != attemptId ||
                     gameplay.Session.State != state || bonusDestination != destination) return;
                 var authorization = new BattleBonusAuthorization(destination);
@@ -229,6 +238,7 @@ namespace MedievalDefense.Presentation
                     CampaignRuntime.TrySelectBonus(authorization))
                 {
                     navigating = true;
+                    RewardedAdDiagnostics.Trace($"Bonus Next accepted. Loading {destination}");
                     SceneManager.LoadScene("M7_CampaignBattle");
                 }
             });

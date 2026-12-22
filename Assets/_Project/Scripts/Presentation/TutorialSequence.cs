@@ -1,7 +1,6 @@
 namespace MedievalDefense.Presentation
 {
     public enum TutorialSignal { ArcherChosen, TowerPurchased, FirstWaveStarted, EnemyDefeated, TowerManaged, TowerUpgraded }
-    public enum TutorialActivation { AfterPrevious, WhenUpgradeAffordable }
     public enum TutorialDismissal { Action, Dismiss }
 
     public sealed class TutorialStepDefinition
@@ -10,30 +9,32 @@ namespace MedievalDefense.Presentation
         public string Message { get; }
         public string Highlight { get; }
         public TutorialSignal? Completion { get; }
-        public TutorialActivation Activation { get; }
         public TutorialDismissal Dismissal { get; }
         public TutorialStepDefinition(string id, string message, string highlight, TutorialSignal? completion,
-            TutorialActivation activation = TutorialActivation.AfterPrevious,
             TutorialDismissal dismissal = TutorialDismissal.Action)
         {
             Id = id; Message = message; Highlight = highlight; Completion = completion;
-            Activation = activation; Dismissal = dismissal;
+            Dismissal = dismissal;
         }
     }
 
     public sealed class TutorialSequence
     {
+        internal static readonly TutorialStepDefinition SelectPlaced =
+            new TutorialStepDefinition("select_placed", "Tap your tower to upgrade it.", null, TutorialSignal.TowerManaged);
+        internal static readonly TutorialStepDefinition UpgradeTower =
+            new TutorialStepDefinition("upgrade_tower", "Upgrade your tower.", "upgrade", TutorialSignal.TowerUpgraded);
+
         public static readonly TutorialStepDefinition[] Steps =
         {
             new TutorialStepDefinition("select_archer", "Select an Archer.", "shop:archer", TutorialSignal.ArcherChosen),
             new TutorialStepDefinition("place_tower", "Release near the road to build. Tap or drag from the shop.", null, TutorialSignal.TowerPurchased),
             new TutorialStepDefinition("start_wave", "Start the wave.", "start", TutorialSignal.FirstWaveStarted),
             new TutorialStepDefinition("earn_gold", "Defeat enemies to earn gold.", null, TutorialSignal.EnemyDefeated),
-            new TutorialStepDefinition("select_placed", "Tap a placed tower to manage it.", null, TutorialSignal.TowerManaged),
-            new TutorialStepDefinition("upgrade_tower", "Upgrade your tower when you have enough gold.", "upgrade",
-                TutorialSignal.TowerUpgraded, TutorialActivation.WhenUpgradeAffordable),
+            SelectPlaced,
+            UpgradeTower,
             new TutorialStepDefinition("final_guidance", "Protect your castle and defeat every wave.", null, null,
-                TutorialActivation.AfterPrevious, TutorialDismissal.Dismiss)
+                TutorialDismissal.Dismiss)
         };
 
         private readonly bool[] observed = new bool[6];
@@ -41,6 +42,8 @@ namespace MedievalDefense.Presentation
         public TutorialStepDefinition Current => index < Steps.Length ? Steps[index] : null;
         public int Index => index;
         public bool IsFinished => index >= Steps.Length;
+        internal bool HasPaidUpgrade => observed[(int)TutorialSignal.TowerUpgraded];
+        internal bool CanPromptUpgrade => observed[(int)TutorialSignal.TowerPurchased] && !HasPaidUpgrade;
         public void Observe(TutorialSignal signal)
         {
             observed[(int)signal] = true;

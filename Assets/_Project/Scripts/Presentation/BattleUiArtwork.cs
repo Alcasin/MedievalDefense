@@ -174,7 +174,27 @@ namespace MedievalDefense.Presentation
             if (hud != null && hud.childCount > 0)
             {
                 var title = hud.GetChild(0) as RectTransform;
-                if (title != null) title.anchoredPosition += new Vector2(0, -12);
+                if (title != null)
+                {
+                    title.anchoredPosition += new Vector2(0, -12);
+                    title.anchorMin = new Vector2(.23f, 1);
+                    title.anchorMax = new Vector2(.79f, 1);
+                }
+                var campaignButton = hud.Find("Return to Campaign") as RectTransform;
+                if (campaignButton != null)
+                {
+                    campaignButton.anchorMin = campaignButton.anchorMax = new Vector2(0, 1);
+                    campaignButton.pivot = new Vector2(0, 1);
+                    campaignButton.anchoredPosition = new Vector2(12, -10);
+                    campaignButton.sizeDelta = new Vector2(220, 72);
+                    campaignButton.GetComponentInChildren<Text>().fontSize = 26;
+                    var status = (RectTransform)hud.Find("Status");
+                    status.anchoredPosition = new Vector2(0, -83);
+                    status.sizeDelta = new Vector2(status.sizeDelta.x, 62);
+                    var details = (RectTransform)hud.Find("Tower Details");
+                    details.anchoredPosition = new Vector2(0, -148);
+                    details.sizeDelta = new Vector2(details.sizeDelta.x, 52);
+                }
             }
             var header = safe.Find("M4 Gameplay Controls/M6 Tower Management/Management Details") as RectTransform;
             if (header != null) header.anchoredPosition = new Vector2(header.anchoredPosition.x, -20);

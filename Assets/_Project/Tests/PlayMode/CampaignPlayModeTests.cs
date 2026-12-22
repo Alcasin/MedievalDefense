@@ -991,9 +991,14 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
             Assert.IsTrue(Battle.Tutorial.IsMainActive);
             RunBattle(true);
-            Assert.IsTrue(TutorialPreferences.MainCompleted);
+            Assert.AreEqual(LevelState.Victory, Gameplay.Session.State);
+            Assert.IsFalse(Battle.Tutorial.IsVisible);
+            Assert.IsFalse(Battle.Tutorial.HasHighlight);
+            Assert.IsNull(GameObject.Find("Tutorial Upgrade Arrow"));
+            Assert.IsFalse(TutorialPreferences.MainCompleted, "A victory without a paid upgrade must not complete the lesson.");
             int stars = CampaignRuntime.Progression.TotalStars;
             Battle.ReturnToCampaign(); yield return null;
+            TutorialPreferences.CompleteMain();
             Assert.IsTrue(Selection.Launch("greenlands_01")); yield return null;
             Assert.IsFalse(Battle.Tutorial.IsMainActive);
             RunBattle(true);

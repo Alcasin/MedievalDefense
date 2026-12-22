@@ -21,9 +21,15 @@ namespace MedievalDefense.Presentation
         private string optionalId;
         private GameObject panel;
         private Text messageLabel;
-        private Button dismissButton;
+        private const float PanelTop = 345;
+        private const float PanelHeight = 120;
+        private const float UpgradeArrowClearance = 64;
         private GameObject highlight;
         private Transform highlightTarget;
+        private TowerRuntime upgradeTower;
+        private Canvas canvas;
+        private RectTransform upgradeArrow;
+        private CanvasGroup arrowOpacity;
 
         public string ActiveStepId { get; private set; }
         public string ActiveMessage => messageLabel != null && panel.activeSelf ? messageLabel.text : "";
@@ -119,8 +125,9 @@ namespace MedievalDefense.Presentation
             BindWallet();
             if (state == LevelState.Victory || state == LevelState.Defeat)
             {
-                if (state == LevelState.Victory && mainEnabled && !suppressedForBattle)
+                if (state == LevelState.Victory && mainEnabled && !suppressedForBattle && sequence.HasPaidUpgrade)
                 { TutorialPreferences.CompleteMain(); mainEnabled = false; }
+                upgradeTower = null;
                 Hide();
                 return;
             }
@@ -142,6 +149,7 @@ namespace MedievalDefense.Presentation
         public void OnRetry()
         {
             BindWallet();
+            upgradeTower = null;
             optionalId = null;
             optionalShownThisPreparation = optionalShownThisWave = false;
             if (mainEnabled && !suppressedForBattle) sequence.Reset();
@@ -150,6 +158,12 @@ namespace MedievalDefense.Presentation
 
         public void Skip()
         {
+            if (!IsVisible) return;
+            if (!mainEnabled || sequence.Current?.Dismissal == TutorialDismissal.Dismiss)
+            {
+                Dismiss();
+                return;
+            }
             TutorialPreferences.SkipAll();
             suppressedForBattle = true;
             mainEnabled = false;
@@ -157,7 +171,7 @@ namespace MedievalDefense.Presentation
             Hide();
         }
 
-        public void Dismiss()
+        private void Dismiss()
         {
             if (mainEnabled && sequence.Current != null && sequence.Current.Dismissal == TutorialDismissal.Dismiss)
             {
@@ -180,15 +194,16 @@ namespace MedievalDefense.Presentation
             {
                 var step = sequence.Current;
                 if (step == null) { Hide(); return; }
-                string message = step.Message;
-                string target = step.Highlight;
-                if (step.Activation == TutorialActivation.WhenUpgradeAffordable)
+                // An affordable upgrade can be taught before the first wave. The sequence
+                // still observes wave and reward events if the player acts ahead of their prompts.
+                if (sequence.CanPromptUpgrade && TryShowUpgradeGuidance()) return;
+                upgradeTower = null;
+                if (step == TutorialSequence.SelectPlaced || step == TutorialSequence.UpgradeTower)
                 {
-                    var tower = gameplay.SelectedTower;
-                    if (tower == null) { message = "Tap a placed tower to upgrade it."; target = null; }
-                    else if (!CanAffordNextUpgrade(tower)) { Hide(); return; }
+                    Show("earn_gold", "Defeat enemies to earn gold.", null);
+                    return;
                 }
-                Show(step.Id, message, target, step.Dismissal == TutorialDismissal.Dismiss);
+                Show(step.Id, step.Message, step.Highlight);
                 return;
             }
             if (optionalId == "specialization" && (gameplay.SelectedTower == null || gameplay.SelectedTower.Level != 3))
@@ -201,13 +216,42 @@ namespace MedievalDefense.Presentation
                 if (session.State == LevelState.Preparation) optionalShownThisPreparation = true;
                 else optionalShownThisWave = true;
                 TutorialPreferences.MarkTipSeen(optionalId);
-                Show(optionalId, "Choose a specialization. Each path gives a different ability.", "upgrade", true);
+                Show(optionalId, "Choose a specialization. Each path gives a different ability.", "upgrade");
                 return;
             }
             if (session.State == LevelState.Preparation && !optionalShownThisPreparation)
                 ShowPreparationTip();
             else if (session.State == LevelState.Combat && !optionalShownThisWave)
                 ShowCombatTip();
+        }
+
+        private bool TryShowUpgradeGuidance()
+        {
+            var selected = gameplay.SelectedTower;
+            if (selected != null && selected.IsActive && CanAffordNextUpgrade(selected))
+                upgradeTower = selected;
+
+            if (upgradeTower == null || !upgradeTower.IsActive)
+            {
+                upgradeTower = null;
+                foreach (var tower in session.Combat.Towers)
+                {
+                    if (!CanAffordNextUpgrade(tower)) continue;
+                    upgradeTower = tower;
+                    break;
+                }
+            }
+            if (upgradeTower == null) return false;
+
+            bool managing = selected == upgradeTower;
+            var step = managing ? TutorialSequence.UpgradeTower : TutorialSequence.SelectPlaced;
+            Show(step.Id, step.Message, step.Highlight, true);
+            if (!managing)
+            {
+                if (upgradeArrow == null) CreateUpgradeArrow();
+                PositionUpgradeArrow();
+            }
+            return true;
         }
 
         private bool CanAffordNextUpgrade(TowerRuntime tower)
@@ -253,7 +297,7 @@ namespace MedievalDefense.Presentation
             optionalShownThisPreparation = true;
             optionalId = id;
             TutorialPreferences.MarkTipSeen(id);
-            Show(id, message, target, true);
+            Show(id, message, target);
         }
 
         private void ShowCombatTip()
@@ -265,19 +309,75 @@ namespace MedievalDefense.Presentation
                 optionalShownThisWave = true;
                 optionalId = id;
                 TutorialPreferences.MarkTipSeen(id);
-                Show(id, TutorialContent.Control(control), "control:" + control, true);
+                Show(id, TutorialContent.Control(control), "control:" + control);
                 return;
             }
             Hide();
         }
 
-        private void Show(string id, string message, string targetId, bool dismissible)
+        private void Show(string id, string message, string targetId, bool reserveArrowSpace = false)
         {
             panel.SetActive(true);
             ActiveStepId = id;
             messageLabel.text = message;
-            dismissButton.gameObject.SetActive(dismissible);
+            gameplay.SetTutorialTopInset(PanelTop + PanelHeight + (reserveArrowSpace ? UpgradeArrowClearance : 0));
+            if (upgradeArrow != null) upgradeArrow.gameObject.SetActive(false);
             SetHighlight(FindTarget(targetId));
+        }
+
+        private void LateUpdate()
+        {
+            if (upgradeArrow != null && ActiveStepId == TutorialSequence.SelectPlaced.Id)
+                PositionUpgradeArrow();
+        }
+
+        private void PositionUpgradeArrow()
+        {
+            if (upgradeTower == null || !gameplay.TryGetTowerTopOnScreen(upgradeTower, out var screen))
+            {
+                upgradeArrow.gameObject.SetActive(false);
+                return;
+            }
+
+            var parent = (RectTransform)panel.transform;
+            var eventCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, eventCamera, out var point);
+            float pulse = .5f + .5f * Mathf.Sin(Time.unscaledTime * 4f);
+            // The panel has a top-centre pivot and the arrow is anchored there.
+            upgradeArrow.anchoredPosition = point + Vector2.up * (23f + 3f * pulse);
+            arrowOpacity.alpha = .77f + .23f * pulse;
+            upgradeArrow.gameObject.SetActive(true);
+        }
+
+        private void CreateUpgradeArrow()
+        {
+            var root = new GameObject("Tutorial Upgrade Arrow", typeof(RectTransform), typeof(CanvasGroup));
+            upgradeArrow = root.GetComponent<RectTransform>();
+            upgradeArrow.SetParent(panel.transform, false);
+            upgradeArrow.anchorMin = upgradeArrow.anchorMax = new Vector2(.5f, 1f);
+            upgradeArrow.sizeDelta = new Vector2(36, 36);
+            arrowOpacity = root.GetComponent<CanvasGroup>();
+            arrowOpacity.blocksRaycasts = false;
+            arrowOpacity.interactable = false;
+            MakeArrowStroke("Stem", new Vector2(0, 3), new Vector2(7, 29), 0);
+            MakeArrowStroke("Left", new Vector2(-6, -6), new Vector2(7, 20), 45);
+            MakeArrowStroke("Right", new Vector2(6, -6), new Vector2(7, 20), -45);
+        }
+
+        private void MakeArrowStroke(string name, Vector2 position, Vector2 size, float angle)
+        {
+            var stroke = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Outline));
+            var rect = stroke.GetComponent<RectTransform>();
+            rect.SetParent(upgradeArrow, false);
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            rect.localRotation = Quaternion.Euler(0, 0, angle);
+            var image = stroke.GetComponent<Image>();
+            image.color = new Color(1f, .83f, .28f);
+            image.raycastTarget = false;
+            var outline = stroke.GetComponent<Outline>();
+            outline.effectColor = new Color(.20f, .10f, .04f, .95f);
+            outline.effectDistance = new Vector2(1.5f, 1.5f);
         }
 
         private Transform FindTarget(string id)
@@ -346,55 +446,54 @@ namespace MedievalDefense.Presentation
         private void Hide()
         {
             ActiveStepId = null;
+            if (gameplay != null) gameplay.SetTutorialTopInset(0);
             if (panel != null) panel.SetActive(false);
+            if (upgradeArrow != null) upgradeArrow.gameObject.SetActive(false);
             ClearHighlight();
         }
 
         private void CreatePanel()
         {
-            var canvas = FindFirstObjectByType<Canvas>();
+            canvas = FindFirstObjectByType<Canvas>();
             var safe = canvas.transform.Find("Safe Area");
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             panel = new GameObject("Tutorial Guidance", typeof(RectTransform), typeof(Image));
             panel.transform.SetParent(safe, false);
             var rect = panel.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(.07f, 1); rect.anchorMax = new Vector2(.93f, 1);
-            rect.pivot = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(0, 120);
-            rect.anchoredPosition = new Vector2(0, -345);
+            rect.pivot = new Vector2(.5f, 1); rect.sizeDelta = new Vector2(0, PanelHeight);
+            rect.anchoredPosition = new Vector2(0, -PanelTop);
             var background = panel.GetComponent<Image>();
             background.color = new Color(.09f, .12f, .14f, .95f); background.raycastTarget = false;
             var message = new GameObject("Instruction", typeof(RectTransform), typeof(Text));
             message.transform.SetParent(panel.transform, false);
             var messageRect = message.GetComponent<RectTransform>();
-            messageRect.anchorMin = new Vector2(.025f, .08f); messageRect.anchorMax = new Vector2(.82f, .92f);
+            messageRect.anchorMin = new Vector2(.025f, .08f); messageRect.anchorMax = new Vector2(.76f, .92f);
             messageRect.offsetMin = messageRect.offsetMax = Vector2.zero;
             messageLabel = message.GetComponent<Text>(); messageLabel.font = font; messageLabel.fontSize = 23;
             messageLabel.alignment = TextAnchor.MiddleLeft; messageLabel.color = FunctionalUiStyle.Text;
             messageLabel.horizontalOverflow = HorizontalWrapMode.Wrap; messageLabel.verticalOverflow = VerticalWrapMode.Truncate;
             messageLabel.raycastTarget = false;
-            MakeButton("SKIP", .83f, .98f, .54f, .96f, Skip);
-            dismissButton = MakeButton("GOT IT", .83f, .98f, .04f, .46f, Dismiss);
+            MakeSkipButton();
             panel.SetActive(false);
         }
 
-        private Button MakeButton(string caption, float left, float right, float bottom, float top,
-            UnityEngine.Events.UnityAction action)
+        private void MakeSkipButton()
         {
-            var root = new GameObject(caption, typeof(RectTransform), typeof(Image), typeof(Button));
+            var root = new GameObject("SKIP", typeof(RectTransform), typeof(Image), typeof(Button));
             root.transform.SetParent(panel.transform, false);
             var rect = root.GetComponent<RectTransform>();
-            rect.anchorMin = new Vector2(left, bottom); rect.anchorMax = new Vector2(right, top);
+            rect.anchorMin = new Vector2(.78f, .10f); rect.anchorMax = new Vector2(.98f, .90f);
             rect.offsetMin = rect.offsetMax = Vector2.zero;
             root.GetComponent<Image>().color = FunctionalUiStyle.Ready;
-            var button = root.GetComponent<Button>(); button.onClick.AddListener(action);
+            var button = root.GetComponent<Button>(); button.onClick.AddListener(Skip);
             var label = new GameObject("Label", typeof(RectTransform), typeof(Text));
             label.transform.SetParent(root.transform, false);
             var labelRect = label.GetComponent<RectTransform>(); labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one; labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
-            var text = label.GetComponent<Text>(); text.font = messageLabel.font; text.fontSize = 19;
+            var text = label.GetComponent<Text>(); text.font = messageLabel.font; text.fontSize = 28;
             text.alignment = TextAnchor.MiddleCenter; text.color = FunctionalUiStyle.Text;
-            text.text = caption; text.raycastTarget = false;
-            return button;
+            text.text = "SKIP"; text.raycastTarget = false;
         }
     }
 }
