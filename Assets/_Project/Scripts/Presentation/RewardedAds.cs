@@ -63,27 +63,30 @@ namespace MedievalDefense.Presentation
         }
 
         public RewardedAdState State { get; private set; }
-        public bool PrivacyRequired => provider != null && provider.PrivacyRequired;
+        public bool PrivacyRequired => RewardedAdConfiguration.RewardedOffersEnabled && provider != null && provider.PrivacyRequired;
         public bool CanShowPrivacyOptions => PrivacyRequired && pending == Operation.None && showing == null && Foreground;
         private bool Foreground => !paused && focused;
         internal bool Offline => network.Offline;
         internal bool Loading => State == RewardedAdState.Loading &&
             (pending == Operation.None || clock() - operationStarted < 90);
-        public bool CanShow => State == RewardedAdState.Ready && Foreground && !Offline &&
+        public bool CanShow => RewardedAdConfiguration.RewardedOffersEnabled && State == RewardedAdState.Ready && Foreground && !Offline &&
             clock() < readyUntil && initialized && provider.CanRequest && provider.CanShow;
 
         public static RewardedAds Ensure()
         {
-            if (instance != null) return instance;
-            instance = new GameObject("Rewarded Ads").AddComponent<RewardedAds>();
-            DontDestroyOnLoad(instance.gameObject);
+            if (instance == null)
+            {
+                instance = new GameObject("Rewarded Ads").AddComponent<RewardedAds>();
+                DontDestroyOnLoad(instance.gameObject);
+                instance.State = RewardedAdState.Unavailable;
+            }
+            if (!RewardedAdConfiguration.RewardedOffersEnabled || instance.provider != null) return instance;
 #if UNITY_EDITOR
             instance.SetEditorScenario(EditorRewardedScenario.Unavailable);
 #elif UNITY_ANDROID
             var unitId = RewardedAdConfiguration.AndroidUnitId();
             if (!string.IsNullOrWhiteSpace(unitId)) instance.Install(new AdMobRewardedAds(unitId, instance.Post));
 #endif
-            if (instance.provider == null) instance.State = RewardedAdState.Unavailable;
             return instance;
         }
 
@@ -96,7 +99,7 @@ namespace MedievalDefense.Presentation
             consentResolved = initialized = invalidConfiguration = false;
             failures = 0;
             retryAt = 0;
-            State = RewardedAdState.Loading;
+            State = provider == null ? RewardedAdState.Unavailable : RewardedAdState.Loading;
             RequestRecovery();
         }
 
@@ -106,13 +109,13 @@ namespace MedievalDefense.Presentation
         internal void RequestRecovery()
         {
             nextNetworkCheck = 0;
-            if (Foreground && provider != null && showing == null) Reconcile(clock());
+            if (RewardedAdConfiguration.RewardedOffersEnabled && Foreground && provider != null && showing == null) Reconcile(clock());
         }
 
         private void Update()
         {
             // Consent UI and all SDK continuations run on Unity's foreground thread.
-            if (!Foreground) return;
+            if (!RewardedAdConfiguration.RewardedOffersEnabled || !Foreground) return;
             while (callbacks.TryDequeue(out var callback)) callback();
             if (provider == null) return;
             double now = clock();
@@ -265,7 +268,7 @@ namespace MedievalDefense.Presentation
             if (!closed) lastFailure = "Presentation";
 #endif
             RewardedAdDiagnostics.Trace($"Presentation finalized. closed={closed}, earned={request.Earned}, destinationActive={request.Completed != null}");
-            request.Completed?.Invoke(closed && request.Earned);
+            request.Completed?.Invoke(RewardedAdConfiguration.RewardedOffersEnabled && closed && request.Earned);
         }
 
         private void OnApplicationPause(bool value)

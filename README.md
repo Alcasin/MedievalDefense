@@ -1,4 +1,6 @@
-# MedievalDefense
+# Bastionbound: Tower Defense
+
+A portrait tower defense game for Android with a twelve-map medieval fantasy campaign. The Unity project and repository retain the internal name MedievalDefense.
 
 ## Optional rewarded ads
 

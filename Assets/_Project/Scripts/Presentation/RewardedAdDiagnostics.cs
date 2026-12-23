@@ -115,6 +115,11 @@ namespace MedievalDefense.Presentation
         internal static void AppendTo(StringBuilder text)
         {
             text.AppendLine("\nCONSENT");
+            if (!RewardedAdConfiguration.RewardedOffersEnabled)
+            {
+                text.AppendLine("Advertising consent and SDK requests are disabled.");
+                return;
+            }
             text.AppendLine($"Update attempted: {updateAttempted}   Completed: {updateCompleted}");
 #if UNITY_ANDROID && !UNITY_EDITOR
             text.AppendLine($"Consent status: {ConsentInformation.ConsentStatus}");
@@ -161,6 +166,7 @@ namespace MedievalDefense.Presentation
         {
             get
             {
+                if (!RewardedAdConfiguration.RewardedOffersEnabled) return "Rewarded ads are disabled in this build";
                 if (provider == null) return "Missing ad configuration";
                 if (invalidConfiguration) return "Invalid request or configuration • check error below";
                 if (!Foreground) return "Waiting for foreground";
@@ -190,7 +196,7 @@ namespace MedievalDefense.Presentation
                 Offline ? "Waiting for network" : retryAt > clock() ? Countdown : "None scheduled";
             text.AppendLine($"Next retry: {next}");
             text.AppendLine("\nBUILD");
-            text.AppendLine($"Version: {UnityEngine.Application.version}   M14-C.1");
+            text.AppendLine($"Version: {UnityEngine.Application.version}   M14-C.3.1");
 #if UNITY_ANDROID && !UNITY_EDITOR
             text.AppendLine("Mode: QA • Google sample ads");
             using var version = new AndroidJavaClass("android.os.Build$VERSION");
@@ -199,7 +205,8 @@ namespace MedievalDefense.Presentation
 #else
             text.AppendLine("Mode: Editor simulation");
 #endif
-            text.AppendLine($"Google Mobile Ads Unity: {MobileAds.GetVersion()}");
+            if (RewardedAdConfiguration.RewardedOffersEnabled)
+                text.AppendLine($"Google Mobile Ads Unity: {MobileAds.GetVersion()}");
             text.AppendLine("\nNETWORK");
             text.AppendLine("Unity: " + UnityEngine.Application.internetReachability);
             text.AppendLine("Android: " + network.Description);

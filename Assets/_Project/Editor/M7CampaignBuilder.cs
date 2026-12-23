@@ -168,7 +168,7 @@ namespace MedievalDefense.Editor
             var controller = new GameObject("Campaign Selection Controller").AddComponent<CampaignSelectionController>();
             var data = new SerializedObject(controller); data.FindProperty("campaign").objectReferenceValue = campaign;
             var heading = Label(safe.transform, "Campaign Title", font, 51, 0, -24, 1000, 72);
-            heading.text = "MEDIEVAL DEFENSE"; heading.fontStyle = FontStyle.Bold;
+            heading.text = "BASTIONBOUND"; heading.fontStyle = FontStyle.Bold;
             heading.color = new Color(.95f, .79f, .46f);
             heading.gameObject.AddComponent<Shadow>().effectColor = new Color(.05f, .04f, .03f, .9f);
             var stars = Label(safe.transform, "Total Stars", font, 32, 0, -99, 1000, 54);

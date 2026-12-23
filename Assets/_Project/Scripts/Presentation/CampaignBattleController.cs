@@ -118,7 +118,8 @@ namespace MedievalDefense.Presentation
             else { campaignResult.text = "No stars earned. Previous progress kept."; nextButton.gameObject.SetActive(false); }
             bonusDestination = state == LevelState.Defeat ? levelId : CampaignRuntime.Progression.NextLevelId(levelId);
             RewardedAdDiagnostics.Trace($"Result {state}, current={levelId}, bonus destination={bonusDestination ?? "(none)"}");
-            var bonusLevel = bonusDestination == null ? null : campaign.FindLevel(bonusDestination)?.Battle;
+            var bonusLevel = !RewardedAdConfiguration.RewardedOffersEnabled || bonusDestination == null
+                ? null : campaign.FindLevel(bonusDestination)?.Battle;
             bonusButton.gameObject.SetActive(bonusLevel != null);
             resultPanel.sizeDelta = bonusLevel == null ? resultSize : resultSize + new Vector2(0, 100);
             if (bonusLevel != null)

@@ -9,8 +9,11 @@ namespace MedievalDefense.Presentation
     {
         private const int PanelWidth = 440;
         private const int PanelHeight = 190;
+        // Set after verifying the final public HTTPS page without signing in.
+        private static readonly string PrivacyPolicyUrl = "";
         private RewardedAds ads;
         private Button privacy;
+        private Button privacyPolicy;
         private RectTransform settings;
 #if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
         private Button debugButton;
@@ -31,6 +34,11 @@ namespace MedievalDefense.Presentation
         private void SizeSettings(bool includePrivacy)
         {
             int height = includePrivacy ? 274 : PanelHeight;
+            if (privacyPolicy != null)
+            {
+                ((RectTransform)privacyPolicy.transform).anchoredPosition = new Vector2(0, 2 - height);
+                height += 84;
+            }
 #if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
             ((RectTransform)debugButton.transform).anchoredPosition = new Vector2(0, 2 - height);
             height += 84;
@@ -79,6 +87,12 @@ namespace MedievalDefense.Presentation
                 privacy = AddOption("Privacy Options", font);
                 privacy.onClick.AddListener(ads.ShowPrivacyOptions);
                 privacy.gameObject.SetActive(false);
+            }
+            if (System.Uri.TryCreate(PrivacyPolicyUrl, System.UriKind.Absolute, out var policyUri) &&
+                policyUri.Scheme == System.Uri.UriSchemeHttps && !string.IsNullOrEmpty(policyUri.Host))
+            {
+                privacyPolicy = AddOption("Privacy Policy", font);
+                privacyPolicy.onClick.AddListener(() => UnityEngine.Application.OpenURL(policyUri.AbsoluteUri));
             }
 #if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
             debugButton = AddOption("AD DEBUG", font);

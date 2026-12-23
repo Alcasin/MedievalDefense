@@ -7,6 +7,15 @@ namespace MedievalDefense.Presentation
 {
     internal static class RewardedAdConfiguration
     {
+        // Sample inventory can validate a consent-gated, non-personalized flow.
+        // Live eligibility requires a verified regional and unknown-age policy.
+        internal static bool RewardedOffersEnabled =>
+#if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
+            true;
+#else
+            false;
+#endif
+
 #if !MEDIEVAL_DEFENSE_LIVE_ADS
         internal const string AndroidTestUnit = "ca-app-pub-3940256099942544/5224354917";
 #endif
@@ -95,6 +104,13 @@ namespace MedievalDefense.Presentation
         public void Initialize(Action<AdAttempt> completed)
         {
             if (!CanRequest) { completed(AdAttempt.Ineligible); return; }
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
+            {
+                MaxAdContentRating = MaxAdContentRating.T,
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Unspecified,
+                PublisherPrivacyPersonalizationState = PublisherPrivacyPersonalizationState.Disabled
+            });
+            RewardedAdDiagnostics.Trace("Configured maximum ad content rating T, age unspecified, personalization disabled");
             MobileAds.Initialize(status => post(() =>
             {
                 if (disposed) return;

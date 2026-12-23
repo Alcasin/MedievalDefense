@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Mono.Cecil;
 using UnityEditor;
 using UnityEditor.Build;
@@ -13,6 +14,9 @@ namespace MedievalDefense.Editor
     // Check the actual player DLL before stripping and IL2CPP. Editor symbols alone
     // cannot detect extra defines supplied by a build script or profile.
     public sealed class RewardedAdBuildValidation : IPostBuildPlayerScriptDLLs
+#if UNITY_ANDROID
+        , UnityEditor.Android.IPostGenerateGradleAndroidProject
+#endif
     {
         private const string LiveDefine = "MEDIEVAL_DEFENSE_LIVE_ADS";
         private const string SamplePublisher = "ca-app-pub-3940256099942544";
@@ -23,6 +27,32 @@ namespace MedievalDefense.Editor
 
         public int callbackOrder => 0;
 
+#if UNITY_ANDROID
+        public void OnPostGenerateGradleAndroidProject(string projectPath)
+        {
+            var manifestPath = Path.Combine(projectPath, "src", "main", "AndroidManifest.xml");
+            if (!File.Exists(manifestPath))
+                manifestPath = Path.Combine(projectPath, "unityLibrary", "src", "main", "AndroidManifest.xml");
+            var manifest = XDocument.Load(manifestPath);
+            var application = manifest.Root?.Element("application")
+                ?? throw new BuildFailedException("Expected an Android manifest application for ad startup configuration.");
+            XNamespace android = "http://schemas.android.com/apk/res/android";
+            XNamespace tools = "http://schemas.android.com/tools";
+            const string provider = "com.google.android.gms.ads.MobileAdsInitProvider";
+            const string measurement = "com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT";
+            // Remove the SDK's eager provider while retaining app ID metadata and ad activities.
+            application.Elements("provider").Where(element => (string)element.Attribute(android + "name") == provider).Remove();
+            application.Elements("meta-data").Where(element => (string)element.Attribute(android + "name") == measurement).Remove();
+            application.Add(new XElement("provider",
+                new XAttribute(android + "name", provider),
+                new XAttribute(tools + "node", "remove")));
+            application.Add(new XElement("meta-data",
+                new XAttribute(android + "name", measurement),
+                new XAttribute(android + "value", "true")));
+            manifest.Save(manifestPath);
+        }
+#endif
+
         public void OnPostBuildPlayerScriptDLLs(BuildReport report)
         {
             if (report.summary.platform != BuildTarget.Android) return;
@@ -31,6 +61,7 @@ namespace MedievalDefense.Editor
             var path = report.GetFiles().Select(file => file.path)
                 .FirstOrDefault(file => Path.GetFileName(file) == Presentation + ".dll");
             if (path == null) throw new BuildFailedException("Missing Android presentation assembly.");
+            if (live) throw new BuildFailedException("Live rewarded ads are disabled pending regional and unknown-age eligibility review.");
             ValidatePlayer(path, live);
             ValidateSettings(live, report.summary.options.HasFlag(BuildOptions.Development));
             Debug.Log(live ? "Validated production rewarded ads. QA panel excluded." :

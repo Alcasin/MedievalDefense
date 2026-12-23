@@ -8703,7 +8703,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: MEDIEVAL DEFENSE
+  m_Text: BASTIONBOUND
 --- !u!222 &2010842226
 CanvasRenderer:
   m_ObjectHideFlags: 0

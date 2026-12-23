@@ -44,6 +44,63 @@ namespace MedievalDefense.Tests.PlayMode
                 Directory.Delete(directory, true);
         }
 
+        [UnityTest]
+        public IEnumerator CampaignBrandFitsPortraitHeaderAndUnpublishedPolicyIsHidden()
+        {
+            var canvas = Selection.GetComponentInChildren<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
+            var safe = canvas.transform.Find("Safe Area");
+            var title = safe.Find("Campaign Title").GetComponent<Text>();
+            var audio = safe.Find("Audio Settings").GetComponent<Button>();
+            var camera = UnityEngine.Object.FindFirstObjectByType<Camera>();
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            float originalScale = canvas.scaleFactor;
+            Assert.AreEqual("BASTIONBOUND", title.text);
+            Assert.IsNull(safe.Find("Age Screening"));
+            audio.onClick.Invoke();
+            Assert.IsNull(safe.Find("Audio Settings Panel/Privacy Policy"));
+            audio.onClick.Invoke();
+
+            scaler.enabled = false;
+            try
+            {
+                foreach (int height in new[] { 1920, 2340, 2400 })
+                {
+                    var target = RenderTexture.GetTemporary(1080, height, 24);
+                    try
+                    {
+                        camera.targetTexture = target;
+                        canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                        canvas.worldCamera = camera;
+                        canvas.scaleFactor = Mathf.Sqrt(height / 1920f);
+                        canvas.planeDistance = 1;
+                        yield return null;
+                        Canvas.ForceUpdateCanvases();
+                        if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                            camera.Render();
+                        Assert.LessOrEqual(title.preferredWidth, title.rectTransform.rect.width);
+                        Assert.LessOrEqual(title.preferredHeight, title.rectTransform.rect.height);
+                        float textRight = safe.InverseTransformPoint(title.rectTransform.TransformPoint(title.rectTransform.rect.center)).x
+                            + title.preferredWidth / 2;
+                        var audioRect = (RectTransform)audio.transform;
+                        float audioLeft = safe.InverseTransformPoint(audioRect.TransformPoint(audioRect.rect.min)).x;
+                        Assert.Less(textRight, audioLeft);
+                    }
+                    finally
+                    {
+                        camera.targetTexture = null;
+                        RenderTexture.ReleaseTemporary(target);
+                    }
+                }
+            }
+            finally
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                canvas.scaleFactor = originalScale;
+                scaler.enabled = true;
+            }
+        }
+
 #if UNITY_EDITOR
         private static IEnumerator WaitForAd(RewardedAdState state)
         {

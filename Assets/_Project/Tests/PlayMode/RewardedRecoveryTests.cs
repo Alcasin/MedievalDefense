@@ -90,6 +90,30 @@ namespace MedievalDefense.Tests.PlayMode
             ads.SendMessage("Update");
         }
 
+        [Test]
+        public void LegacyAgeCleanupDeletesOnlyItsObsoleteFile()
+        {
+            string folder = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(folder);
+            try
+            {
+                string age = System.IO.Path.Combine(folder, "ad-age-category");
+                string unrelated = System.IO.Path.Combine(folder, "other-preference");
+                System.IO.File.WriteAllText(age, "2");
+                System.IO.File.WriteAllText(unrelated, "keep");
+                Assert.IsTrue(LegacyAdAgeCleanup.DeleteAndroidCategory(folder));
+                Assert.IsFalse(System.IO.File.Exists(age));
+                Assert.IsFalse(LegacyAdAgeCleanup.DeleteAndroidCategory(folder));
+                Assert.AreEqual("keep", System.IO.File.ReadAllText(unrelated));
+            }
+            finally
+            {
+                System.IO.File.Delete(System.IO.Path.Combine(folder, "ad-age-category"));
+                System.IO.File.Delete(System.IO.Path.Combine(folder, "other-preference"));
+                System.IO.Directory.Delete(folder);
+            }
+        }
+
         [TestCase(3)]
         [TestCase(8)]
         public void FailedLoadsBackOffRecoverAndResetAfterSuccess(int attempts)
