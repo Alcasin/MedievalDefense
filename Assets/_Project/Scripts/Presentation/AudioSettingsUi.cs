@@ -12,6 +12,9 @@ namespace MedievalDefense.Presentation
         private RewardedAds ads;
         private Button privacy;
         private RectTransform settings;
+#if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
+        private Button debugButton;
+#endif
 
         private void Update()
         {
@@ -20,9 +23,19 @@ namespace MedievalDefense.Presentation
             if (privacy.gameObject.activeSelf != required)
             {
                 privacy.gameObject.SetActive(required);
-                settings.sizeDelta = new Vector2(PanelWidth, required ? 274 : PanelHeight);
+                SizeSettings(required);
             }
             privacy.interactable = ads.CanShowPrivacyOptions;
+        }
+
+        private void SizeSettings(bool includePrivacy)
+        {
+            int height = includePrivacy ? 274 : PanelHeight;
+#if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
+            ((RectTransform)debugButton.transform).anchoredPosition = new Vector2(0, 2 - height);
+            height += 84;
+#endif
+            settings.sizeDelta = new Vector2(PanelWidth, height);
         }
 
         private void Start()
@@ -53,7 +66,7 @@ namespace MedievalDefense.Presentation
             var panelRect = panel.GetComponent<RectTransform>();
             panelRect.anchorMin = panelRect.anchorMax = new Vector2(1, 1);
             panelRect.pivot = new Vector2(1, 1);
-            panelRect.sizeDelta = new Vector2(PanelWidth, PanelHeight);
+            settings = panelRect;
             panelRect.anchoredPosition = new Vector2(-14, battle ? -478 : -72);
             var background = panel.GetComponent<Image>();
             background.color = new Color(.2f, .22f, .23f, .98f);
@@ -63,23 +76,19 @@ namespace MedievalDefense.Presentation
             if (GetComponent<CampaignSelectionController>() != null)
             {
                 ads = RewardedAds.Ensure();
-                settings = panelRect;
-                var privacyRoot = new GameObject("Privacy Options", typeof(RectTransform), typeof(Image), typeof(Button));
-                privacyRoot.transform.SetParent(panel.transform, false);
-                var privacyRect = (RectTransform)privacyRoot.transform;
-                privacyRect.anchorMin = privacyRect.anchorMax = new Vector2(.5f, 1);
-                privacyRect.pivot = new Vector2(.5f, 1);
-                privacyRect.anchoredPosition = new Vector2(0, -188);
-                privacyRect.sizeDelta = new Vector2(380, 66);
-                var privacyImage = privacyRoot.GetComponent<Image>();
-                privacyImage.sprite = BattleUiArtCatalog.Button;
-                privacyImage.type = Image.Type.Sliced;
-                privacyImage.pixelsPerUnitMultiplier = 4;
-                privacy = privacyRoot.GetComponent<Button>();
+                privacy = AddOption("Privacy Options", font);
                 privacy.onClick.AddListener(ads.ShowPrivacyOptions);
-                Label(privacyRoot.transform, "PRIVACY OPTIONS", font, 20, Vector2.zero, Vector2.one);
-                privacyRoot.SetActive(false);
+                privacy.gameObject.SetActive(false);
             }
+#if (UNITY_EDITOR || UNITY_ANDROID) && !MEDIEVAL_DEFENSE_LIVE_ADS
+            debugButton = AddOption("AD DEBUG", font);
+            debugButton.onClick.AddListener(() =>
+            {
+                panel.SetActive(false);
+                RewardedAdDebugPanel.Open(parent, font);
+            });
+#endif
+            SizeSettings(false);
             panel.SetActive(false);
             button.GetComponent<Button>().onClick.AddListener(() => { panel.SetActive(!panel.activeSelf); audioSystem.Play(AudioCue.Ui); });
             foreach (var control in parent.GetComponentsInChildren<Button>(true))
@@ -91,6 +100,24 @@ namespace MedievalDefense.Presentation
                 control.onClick.AddListener(() => audioSystem.Play(AudioCue.Ui));
             }
         }
+
+        private Button AddOption(string title, Font font)
+        {
+            var root = new GameObject(title, typeof(RectTransform), typeof(Image), typeof(Button));
+            var rect = (RectTransform)root.transform;
+            rect.SetParent(settings, false);
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+            rect.pivot = new Vector2(.5f, 1);
+            rect.anchoredPosition = new Vector2(0, -188);
+            rect.sizeDelta = new Vector2(380, 66);
+            var image = root.GetComponent<Image>();
+            image.sprite = BattleUiArtCatalog.Button;
+            image.type = Image.Type.Sliced;
+            image.pixelsPerUnitMultiplier = 4;
+            Label(root.transform, title.ToUpperInvariant(), font, 20, Vector2.zero, Vector2.one);
+            return root.GetComponent<Button>();
+        }
+
         private static void Label(Transform parent, string value, Font font, int size, Vector2 min, Vector2 max)
         {
             var root = new GameObject(value, typeof(RectTransform), typeof(Text));

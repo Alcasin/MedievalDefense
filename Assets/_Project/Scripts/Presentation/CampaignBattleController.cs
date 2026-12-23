@@ -126,7 +126,8 @@ namespace MedievalDefense.Presentation
                 int gold = BattleBonusAuthorization.CalculateGold(bonusLevel.StartingGold);
                 bonusOffer = (state == LevelState.Defeat ? "<b>▶ BONUS RETRY</b>" : "<b>▶ BONUS NEXT</b>") +
                     $"\n<size=24>WATCH AD · +{gold} GOLD";
-                displayedReady = null;
+                ads.RequestRecovery();
+                displayedStatus = null;
                 UpdateBonusButton();
             }
         }
@@ -205,16 +206,18 @@ namespace MedievalDefense.Presentation
             if (bonusOffer != null) UpdateBonusButton();
         }
 
-        private bool? displayedReady;
+        private string displayedStatus;
         private void UpdateBonusButton()
         {
             bool ready = !navigating && ads.CanShow;
-            if (displayedReady == ready) return;
-            displayedReady = ready;
+            string status = ready ? "" : ads.Offline ? " · OFFLINE" :
+                ads.Loading ? " · LOADING AD..." : " · AD UNAVAILABLE";
+            if (displayedStatus == status) return;
+            displayedStatus = status;
             bonusButton.interactable = ready;
             bonusFrame.color = ready ? new Color(1f, .86f, .57f) : new Color(.78f, .77f, .74f);
             bonusLabel.color = ready ? new Color(1f, .9f, .65f) : new Color(.82f, .79f, .73f);
-            bonusLabel.text = bonusOffer + (ready ? "" : " · UNAVAILABLE") + "</size>";
+            bonusLabel.text = bonusOffer + status + "</size>";
         }
 
         private void RequestBonus()

@@ -26,11 +26,17 @@ namespace MedievalDefense.Presentation
         public bool CanRequest => !disposed && scenario != EditorRewardedScenario.Unavailable &&
             scenario != EditorRewardedScenario.ConsentDenied;
         public bool PrivacyRequired => false;
-        public void Initialize(Action completed) => completed();
+        public bool CanShow { get; private set; }
+        public void UpdateConsent(Action<AdAttempt> completed) =>
+            completed(CanRequest ? AdAttempt.Success : AdAttempt.Ineligible);
+        public void Initialize(Action<AdAttempt> completed) => completed(AdAttempt.Success);
 
-        public void Load(Action<bool> completed) =>
-            host.StartCoroutine(After(scenario == EditorRewardedScenario.LoadingDelay ? 3 : 0,
-                () => completed(CanRequest && scenario != EditorRewardedScenario.LoadFailure)));
+        public void Load(Action<AdAttempt> completed) =>
+            host.StartCoroutine(After(scenario == EditorRewardedScenario.LoadingDelay ? 3 : 0, () =>
+            {
+                CanShow = CanRequest && scenario != EditorRewardedScenario.LoadFailure;
+                completed(CanShow ? AdAttempt.Success : AdAttempt.TemporaryFailure);
+            }));
 
         public void Show(Action earned, Action<bool> finished) =>
             host.StartCoroutine(After(scenario == EditorRewardedScenario.LateCallback ? 2 : 0, () =>
@@ -50,7 +56,8 @@ namespace MedievalDefense.Presentation
             if (!disposed) action();
         }
 
-        public void ShowPrivacyOptions(Action completed) => completed();
+        public void ShowPrivacyOptions(Action<AdAttempt> completed) => UpdateConsent(completed);
+        public void Discard() => CanShow = false;
         public void Dispose() => disposed = true;
 
         [UnityEditor.MenuItem("Medieval Defense/Rewarded Ads/Simulate Earned Reward")]

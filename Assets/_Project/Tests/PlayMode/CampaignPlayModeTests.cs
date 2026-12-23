@@ -57,6 +57,58 @@ namespace MedievalDefense.Tests.PlayMode
                 .Find("Safe Area/Result Panel/Rewarded Bonus").GetComponent<Button>();
 
         [UnityTest]
+        public IEnumerator RecoveryRunsDuringCombatAndTacticalPauseAndRefreshesOpenResults()
+        {
+            var ads = RewardedAds.Ensure();
+            var fake = new ControlledRewardedProvider();
+            double now = 0;
+            bool offline = false;
+            try
+            {
+                Assert.IsTrue(Selection.Launch("greenlands_01"));
+                yield return null;
+                ads.InstallForTests(fake, () => now, () => new AdConnectivity(offline, "Test network"));
+                Assert.IsTrue(Gameplay.Session.StartWave());
+                yield return null;
+                yield return null;
+                foreach (int speed in new[] { 1, 2, 3 })
+                {
+                    Gameplay.Session.SetSpeed(speed);
+                    fake.Resolve(AdAttempt.TemporaryFailure);
+                    now += speed == 1 ? 5 : speed == 2 ? 15 : 30;
+                    yield return null;
+                    Assert.AreEqual(speed + 1, fake.Loads.Count);
+                }
+                Gameplay.TogglePause();
+                Assert.AreEqual(LevelState.TacticalPause, Gameplay.Session.State);
+                fake.Resolve(AdAttempt.TemporaryFailure);
+                now += 60;
+                yield return null;
+                Assert.AreEqual(5, fake.Loads.Count);
+                Gameplay.TogglePause();
+                offline = true;
+                Assert.IsTrue(Gameplay.Session.Enemies.Castle.ApplyDamage(1000));
+                var bonus = BonusButton();
+                var label = bonus.GetComponentInChildren<Text>();
+                StringAssert.Contains("OFFLINE", label.text);
+                Assert.IsFalse(bonus.interactable);
+                offline = false;
+                now += 2;
+                yield return null;
+                yield return null;
+                StringAssert.Contains("LOADING AD", label.text);
+                Assert.AreEqual(5, fake.Loads.Count);
+                fake.Resolve(AdAttempt.Success);
+                yield return null;
+                Assert.IsTrue(bonus.interactable);
+                AssertBonusOffer(32);
+                Assert.AreEqual(LevelState.Defeat, Gameplay.Session.State);
+                Assert.Zero(Gameplay.Session.Wallet.StartingBonusGold);
+            }
+            finally { ads.SetEditorScenario(EditorRewardedScenario.Unavailable); }
+        }
+
+        [UnityTest]
         public IEnumerator RewardedResultActionsFitAndReceiveInputAtPortraitSizes()
         {
             var ads = RewardedAds.Ensure();

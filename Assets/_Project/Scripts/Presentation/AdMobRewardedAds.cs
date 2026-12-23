@@ -7,14 +7,17 @@ namespace MedievalDefense.Presentation
 {
     internal static class RewardedAdConfiguration
     {
+#if !MEDIEVAL_DEFENSE_LIVE_ADS
         internal const string AndroidTestUnit = "ca-app-pub-3940256099942544/5224354917";
-
+#endif
         internal static string AndroidUnitId()
         {
-#if MEDIEVAL_DEFENSE_LIVE_ADS && !DEVELOPMENT_BUILD && !UNITY_EDITOR
+#if !MEDIEVAL_DEFENSE_LIVE_ADS
+            return AndroidTestUnit;
+#elif !DEVELOPMENT_BUILD && !UNITY_EDITOR
             return Resources.Load<TextAsset>("AdMobProductionRewardedUnit")?.text.Trim();
 #else
-            return AndroidTestUnit;
+            return null;
 #endif
         }
     }
@@ -25,9 +28,9 @@ namespace MedievalDefense.Presentation
         private readonly Action<Action> post;
         private RewardedAd loaded;
         private RewardedAd presenting;
-        private bool initialized;
         private bool disposed;
         private int loadGeneration;
+        private int consentGeneration;
 
         internal AdMobRewardedAds(string unitId, Action<Action> post)
         {
@@ -35,88 +38,125 @@ namespace MedievalDefense.Presentation
             this.post = post;
         }
 
-        public bool CanRequest => !disposed && initialized && ConsentInformation.CanRequestAds();
+        public bool CanRequest => !disposed && ConsentInformation.CanRequestAds();
+        public bool CanShow => !disposed && loaded != null && loaded.CanShowAd();
         public bool PrivacyRequired => !disposed &&
             ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
-        public void Initialize(Action completed)
+        public void UpdateConsent(Action<AdAttempt> completed)
         {
+            int generation = ++consentGeneration;
+            RewardedAdDiagnostics.ConsentStarted();
             ConsentInformation.Update(new ConsentRequestParameters(), error => post(() =>
             {
-                if (disposed) return;
-                RewardedAdDiagnostics.Trace($"UMP update. failed={error != null}, status={ConsentInformation.ConsentStatus}," +
-                    $" canRequest={ConsentInformation.CanRequestAds()}, privacy={PrivacyRequired}");
-                if (error != null) InitializeIfEligible(completed);
-                else ConsentForm.LoadAndShowConsentFormIfRequired(_ => post(() => InitializeIfEligible(completed)));
+                if (disposed || generation != consentGeneration) return;
+                int form = ++consentGeneration;
+                RewardedAdDiagnostics.ConsentUpdated(error);
+                if (error != null)
+                {
+                    FinishConsent(error, completed);
+                    return;
+                }
+                try
+                {
+                    ConsentForm.LoadAndShowConsentFormIfRequired(formError => post(() =>
+                    {
+                        if (disposed || form != consentGeneration) return;
+                        consentGeneration++;
+                        RewardedAdDiagnostics.FormEnded(formError, false);
+                        FinishConsent(formError, completed);
+                    }));
+                }
+                catch (Exception exception)
+                {
+                    consentGeneration++;
+                    RewardedAdDiagnostics.Trace($"Consent form threw {exception.GetType().Name}");
+                    completed(AdAttempt.TemporaryFailure);
+                }
             }));
         }
 
-        private void InitializeIfEligible(Action completed)
+        private void FinishConsent(FormError error, Action<AdAttempt> completed)
         {
-            if (disposed) return;
-            bool eligible = ConsentInformation.CanRequestAds();
+            // UMP can authorise requests using a prior valid choice even after an update error.
+            bool eligible = CanRequest;
             RewardedAdDiagnostics.Trace($"UMP completed. canRequest={eligible}, privacy={PrivacyRequired}");
-            if (!eligible || initialized) { completed(); return; }
+            completed(ConsentOutcome(eligible, error?.ErrorCode));
+        }
+
+        internal static AdAttempt ConsentOutcome(bool eligible, int? formErrorCode)
+        {
+            if (eligible) return AdAttempt.Success;
+            if (formErrorCode == null) return AdAttempt.Ineligible;
+            // UMP INVALID_OPERATION signals incorrect SDK usage or configuration.
+            return formErrorCode == 3 ? AdAttempt.InvalidConfiguration : AdAttempt.TemporaryFailure;
+        }
+
+        public void Initialize(Action<AdAttempt> completed)
+        {
+            if (!CanRequest) { completed(AdAttempt.Ineligible); return; }
             MobileAds.Initialize(status => post(() =>
             {
                 if (disposed) return;
-                initialized = status != null;
-                RewardedAdDiagnostics.Trace($"SDK initialized={initialized}");
-                completed();
+                RewardedAdDiagnostics.Initialized(status);
+                completed(status != null ? AdAttempt.Success : AdAttempt.TemporaryFailure);
             }));
         }
 
-        public void Load(Action<bool> completed)
+        public void Load(Action<AdAttempt> completed)
         {
-            int generation = ++loadGeneration;
-            loaded?.Destroy();
-            loaded = null;
-            presenting?.Destroy();
-            presenting = null;
-            if (!CanRequest) { completed(false); return; }
-            RewardedAdDiagnostics.Trace($"Load requested. generation={generation}");
+            Discard();
+            if (!CanRequest) { completed(AdAttempt.Ineligible); return; }
+            int generation = loadGeneration;
+            RewardedAdDiagnostics.LoadStarted(generation);
             RewardedAd.Load(unitId, new AdRequest(), (ad, error) => post(() =>
             {
-                if (disposed || generation != loadGeneration || !CanRequest || error != null || ad == null)
+                if (disposed || generation != loadGeneration)
                 {
-                    RewardedAdDiagnostics.Trace($"Load discarded. code={error?.GetCode()}, generation={generation}");
-                    ad?.Destroy();
-                    completed(false);
+                    if (ad != loaded && ad != presenting) ad?.Destroy();
                     return;
                 }
-                loaded = ad;
-                bool ready = ad.CanShowAd();
-                RewardedAdDiagnostics.Trace($"Load complete. ready={ready}");
-                completed(ready);
+                loadGeneration++;
+                bool eligible = CanRequest;
+                bool ready = eligible && error == null && ad != null && ad.CanShowAd();
+                RewardedAdDiagnostics.LoadEnded(ready, ad, error);
+                if (ready)
+                {
+                    loaded = ad;
+                    completed(AdAttempt.Success);
+                    return;
+                }
+                ad?.Destroy();
+                if (!eligible) completed(AdAttempt.Ineligible);
+                else if (error != null && error.GetCode() == 1 && error.GetDomain() == "com.google.android.gms.ads")
+                    completed(AdAttempt.InvalidConfiguration);
+                else completed(AdAttempt.TemporaryFailure);
             }));
         }
 
         public void Show(Action earned, Action<bool> finished)
         {
-            var ad = loaded;
-            loaded = null;
-            if (!CanRequest || ad == null || !ad.CanShowAd())
+            if (!CanRequest || !CanShow)
             {
-                RewardedAdDiagnostics.Trace($"Show rejected by SDK state. adLoaded={ad != null}, eligible={CanRequest}");
-                ad?.Destroy();
+                RewardedAdDiagnostics.Trace($"Show rejected by SDK state. adLoaded={loaded != null}, eligible={CanRequest}");
+                Discard();
                 finished(false);
                 return;
             }
-
-            presenting = ad;
+            var ad = presenting = loaded;
+            loaded = null;
             void End(bool closed)
             {
-                RewardedAdDiagnostics.Trace($"SDK presentation ended. closed={closed}, active={presenting == ad}");
                 if (presenting != ad) return;
-                presenting = null;
-                ad.Destroy();
+                RewardedAdDiagnostics.Trace($"SDK presentation ended. closed={closed}");
+                // The host releases this object after the reward/close callbacks settle.
                 finished(closed);
             }
 
             ad.OnAdFullScreenContentClosed += () => post(() => End(true));
             ad.OnAdFullScreenContentFailed += error => post(() =>
             {
-                RewardedAdDiagnostics.Trace($"Show failed. code={error.GetCode()}");
+                RewardedAdDiagnostics.Trace($"Show failed. code={error?.GetCode()}");
                 End(false);
             });
             RewardedAdDiagnostics.Trace("Calling SDK Show");
@@ -127,21 +167,31 @@ namespace MedievalDefense.Presentation
             }));
         }
 
-        public void ShowPrivacyOptions(Action completed)
+        public void ShowPrivacyOptions(Action<AdAttempt> completed)
+        {
+            int generation = ++consentGeneration;
+            ConsentForm.ShowPrivacyOptionsForm(error => post(() =>
+            {
+                if (disposed || generation != consentGeneration) return;
+                consentGeneration++;
+                RewardedAdDiagnostics.FormEnded(error, true);
+                FinishConsent(error, completed);
+            }));
+        }
+
+        public void Discard()
         {
             loadGeneration++;
             loaded?.Destroy();
+            presenting?.Destroy();
             loaded = null;
-            ConsentForm.ShowPrivacyOptionsForm(_ => post(() => InitializeIfEligible(completed)));
+            presenting = null;
         }
 
         public void Dispose()
         {
             disposed = true;
-            loaded?.Destroy();
-            presenting?.Destroy();
-            loaded = null;
-            presenting = null;
+            Discard();
         }
     }
 }
