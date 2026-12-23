@@ -256,6 +256,34 @@ namespace MedievalDefense.Presentation
             Begin(Operation.Privacy);
         }
 
+#if UNITY_ANDROID && !UNITY_EDITOR && !MEDIEVAL_DEFENSE_LIVE_ADS
+        internal bool CanResetConsentForQa => Foreground && pending == Operation.None && showing == null &&
+            provider is AdMobRewardedAds;
+
+        internal void ResetConsentForQa(bool forceEea)
+        {
+            if (!CanResetConsentForQa || !(provider is AdMobRewardedAds native)) return;
+            provider.Discard();
+            State = RewardedAdState.Loading;
+            consentResolved = false;
+            try
+            {
+                native.ResetConsentForQa(forceEea);
+                invalidConfiguration = false;
+                failures = 0;
+                retryAt = 0;
+                RewardedAdDiagnostics.Trace(forceEea ? "QA consent reset; EEA debug requested" : "QA consent reset; device geography");
+                RequestRecovery();
+            }
+            catch (Exception error)
+            {
+                invalidConfiguration = true;
+                State = RewardedAdState.Failed;
+                RewardedAdDiagnostics.Trace($"QA consent reset failed ({error.GetType().Name})");
+            }
+        }
+#endif
+
         private void Complete(bool closed)
         {
             var request = showing;

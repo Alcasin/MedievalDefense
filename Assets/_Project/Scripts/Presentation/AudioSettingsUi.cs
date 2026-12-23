@@ -9,8 +9,7 @@ namespace MedievalDefense.Presentation
     {
         private const int PanelWidth = 440;
         private const int PanelHeight = 190;
-        // Set after verifying the final public HTTPS page without signing in.
-        private static readonly string PrivacyPolicyUrl = "";
+        private const string PrivacyPolicyUrl = "https://alcasin.github.io/BastionboundPrivacy/";
         private RewardedAds ads;
         private Button privacy;
         private Button privacyPolicy;

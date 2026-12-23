@@ -13,6 +13,10 @@ namespace MedievalDefense.Presentation
         private Text copyLabel;
         private float refreshAt;
         private float copiedUntil;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private Button resetEea;
+        private Button resetDevice;
+#endif
 
         internal static void Open(Transform safeArea, Font font)
         {
@@ -42,7 +46,12 @@ namespace MedievalDefense.Presentation
             status.rectTransform.offsetMax = new Vector2(-16, 0);
 
             var viewport = Region(transform, "Report View", Vector2.zero, Vector2.one);
-            viewport.offsetMin = new Vector2(36, 240);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            const int reportBottom = 348;
+#else
+            const int reportBottom = 240;
+#endif
+            viewport.offsetMin = new Vector2(36, reportBottom);
             viewport.offsetMax = new Vector2(-68, -206);
             viewport.gameObject.AddComponent<Image>().color = Color.clear;
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -62,7 +71,7 @@ namespace MedievalDefense.Presentation
             scroll.content = content;
 
             var track = Region(transform, "Scroll Track", Vector2.right, Vector2.one);
-            track.offsetMin = new Vector2(-50, 240);
+            track.offsetMin = new Vector2(-50, reportBottom);
             track.offsetMax = new Vector2(-24, -206);
             track.gameObject.AddComponent<Image>().color = new Color(.14f, .19f, .22f);
             var thumb = Region(track, "Thumb", Vector2.zero, Vector2.one);
@@ -73,6 +82,12 @@ namespace MedievalDefense.Presentation
             scrollbar.handleRect = thumb;
             scroll.verticalScrollbar = scrollbar;
 
+#if UNITY_ANDROID && !UNITY_EDITOR
+            resetEea = ActionButton("RESET UMP · EEA TEST", false, 236, () => ads.ResetConsentForQa(true))
+                .GetComponentInParent<Button>();
+            resetDevice = ActionButton("RESET UMP · DEVICE REGION", true, 236, () => ads.ResetConsentForQa(false))
+                .GetComponentInParent<Button>();
+#endif
             ActionButton("REFRESH", false, 128, Refresh);
             ActionButton("RETRY LOAD", true, 128, () =>
             {
@@ -98,6 +113,9 @@ namespace MedievalDefense.Presentation
             status.text = ready ? "Ready to show" : ads.ReadinessBlocker;
             status.color = ready ? new Color(.58f, .95f, .75f) : new Color(1f, .81f, .46f);
             report.text = ads.DebugReport();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            resetEea.interactable = resetDevice.interactable = ads.CanResetConsentForQa;
+#endif
             copyLabel.text = Time.realtimeSinceStartup < copiedUntil ? "COPIED" : "COPY DIAGNOSTICS";
             refreshAt = Time.realtimeSinceStartup + 1f;
         }

@@ -7,6 +7,8 @@ namespace MedievalDefense.Tests.EditMode
 {
     public sealed class RewardedAdBuildValidationTests
     {
+        private const string BastionboundApp = "ca-app-pub-9252333231127265~1460185500";
+        private const string StagedUnit = "ca-app-pub-9252333231127265/5862978299";
         private const string SampleApp = "ca-app-pub-3940256099942544~3347511713";
         private const string SampleUnit = "ca-app-pub-3940256099942544/5224354917";
         // Synthetic format fixtures, never loaded by the SDK.
@@ -14,14 +16,16 @@ namespace MedievalDefense.Tests.EditMode
         private const string FixtureUnit = "ca-app-pub-0000000000000000/0000000000";
 
         [Test]
-        public void QaChecksBothSampleIdentifiersEvenForNonDevelopmentApks()
+        public void QaUsesBastionboundAppAndOnlyGoogleRewardedTestInventory()
         {
-            RewardedAdBuildValidation.ValidateIds(false, false, SampleApp, SampleUnit, false);
-            RewardedAdBuildValidation.ValidateIds(false, true, SampleApp, SampleUnit, false);
+            RewardedAdBuildValidation.ValidateIds(false, false, BastionboundApp, SampleUnit, false);
+            RewardedAdBuildValidation.ValidateIds(false, true, BastionboundApp, SampleUnit, false);
             Assert.Throws<BuildFailedException>(() =>
-                RewardedAdBuildValidation.ValidateIds(false, false, FixtureApp, SampleUnit, false));
+                RewardedAdBuildValidation.ValidateIds(false, false, SampleApp, SampleUnit, false));
             Assert.Throws<BuildFailedException>(() =>
-                RewardedAdBuildValidation.ValidateIds(false, false, SampleApp, FixtureUnit, false));
+                RewardedAdBuildValidation.ValidateIds(false, false, BastionboundApp, StagedUnit, false));
+            Assert.Throws<BuildFailedException>(() =>
+                RewardedAdBuildValidation.ValidateIds(false, false, BastionboundApp, SampleUnit, true));
         }
 
         [Test]

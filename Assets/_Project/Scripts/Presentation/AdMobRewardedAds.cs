@@ -40,6 +40,15 @@ namespace MedievalDefense.Presentation
         private bool disposed;
         private int loadGeneration;
         private int consentGeneration;
+#if UNITY_ANDROID && !UNITY_EDITOR && !MEDIEVAL_DEFENSE_LIVE_ADS
+        internal bool ForceEeaForQa { get; private set; }
+
+        internal void ResetConsentForQa(bool forceEea)
+        {
+            ConsentInformation.Reset();
+            ForceEeaForQa = forceEea;
+        }
+#endif
 
         internal AdMobRewardedAds(string unitId, Action<Action> post)
         {
@@ -56,7 +65,12 @@ namespace MedievalDefense.Presentation
         {
             int generation = ++consentGeneration;
             RewardedAdDiagnostics.ConsentStarted();
-            ConsentInformation.Update(new ConsentRequestParameters(), error => post(() =>
+            var request = new ConsentRequestParameters();
+#if UNITY_ANDROID && !UNITY_EDITOR && !MEDIEVAL_DEFENSE_LIVE_ADS
+            if (ForceEeaForQa)
+                request.ConsentDebugSettings = new ConsentDebugSettings { DebugGeography = DebugGeography.EEA };
+#endif
+            ConsentInformation.Update(request, error => post(() =>
             {
                 if (disposed || generation != consentGeneration) return;
                 int form = ++consentGeneration;

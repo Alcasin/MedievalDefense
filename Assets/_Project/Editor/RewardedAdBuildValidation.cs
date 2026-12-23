@@ -20,7 +20,7 @@ namespace MedievalDefense.Editor
     {
         private const string LiveDefine = "MEDIEVAL_DEFENSE_LIVE_ADS";
         private const string SamplePublisher = "ca-app-pub-3940256099942544";
-        private const string SampleApp = SamplePublisher + "~3347511713";
+        private const string BastionboundApp = "ca-app-pub-9252333231127265~1460185500";
         private const string SampleUnit = SamplePublisher + "/5224354917";
         private const string UnitResource = "AdMobProductionRewardedUnit";
         private const string Presentation = "MedievalDefense.Presentation";
@@ -105,8 +105,8 @@ namespace MedievalDefense.Editor
         {
             if (!live)
             {
-                if (app != SampleApp || unit != SampleUnit)
-                    throw new BuildFailedException("QA requires Google's Android sample app and rewarded unit.");
+                if (app != BastionboundApp || unit != SampleUnit || hasConsentOverrides)
+                    throw new BuildFailedException("QA requires the Bastionbound app ID, Google's sample rewarded unit and no global UMP override.");
                 return;
             }
 

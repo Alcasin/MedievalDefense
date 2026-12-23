@@ -45,7 +45,7 @@ namespace MedievalDefense.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator CampaignBrandFitsPortraitHeaderAndUnpublishedPolicyIsHidden()
+        public IEnumerator CampaignBrandFitsPortraitHeaderAndPublishedPolicyIsAvailable()
         {
             var canvas = Selection.GetComponentInChildren<Canvas>() ?? UnityEngine.Object.FindFirstObjectByType<Canvas>();
             var safe = canvas.transform.Find("Safe Area");
@@ -57,7 +57,10 @@ namespace MedievalDefense.Tests.PlayMode
             Assert.AreEqual("BASTIONBOUND", title.text);
             Assert.IsNull(safe.Find("Age Screening"));
             audio.onClick.Invoke();
-            Assert.IsNull(safe.Find("Audio Settings Panel/Privacy Policy"));
+            var policy = safe.Find("Audio Settings Panel/Privacy Policy");
+            Assert.IsNotNull(policy);
+            Assert.IsTrue(policy.GetComponent<Button>().IsInteractable());
+            Assert.AreEqual("PRIVACY POLICY", policy.GetComponentInChildren<Text>().text);
             audio.onClick.Invoke();
 
             scaler.enabled = false;

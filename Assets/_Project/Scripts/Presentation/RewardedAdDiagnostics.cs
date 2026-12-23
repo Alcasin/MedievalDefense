@@ -196,9 +196,11 @@ namespace MedievalDefense.Presentation
                 Offline ? "Waiting for network" : retryAt > clock() ? Countdown : "None scheduled";
             text.AppendLine($"Next retry: {next}");
             text.AppendLine("\nBUILD");
-            text.AppendLine($"Version: {UnityEngine.Application.version}   M14-C.3.1");
+            text.AppendLine($"Version: {UnityEngine.Application.version}   M14-C.8");
 #if UNITY_ANDROID && !UNITY_EDITOR
-            text.AppendLine("Mode: QA • Google sample ads");
+            text.AppendLine("Mode: QA • Bastionbound UMP • Google sample ads");
+            if (provider is AdMobRewardedAds native)
+                text.AppendLine(native.ForceEeaForQa ? "UMP geography: EEA debug requested" : "UMP geography: device default");
             using var version = new AndroidJavaClass("android.os.Build$VERSION");
             text.AppendLine($"Android: {version.GetStatic<string>("RELEASE")}   API {version.GetStatic<int>("SDK_INT")}");
             text.AppendLine($"Model: {SystemInfo.deviceModel}");
